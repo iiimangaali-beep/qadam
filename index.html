@@ -700,6 +700,7 @@ input,select,textarea{font-size:16px}
 .cost-chip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 4px 2px 10px;font-weight:600}
 .cost-x{border:0;background:transparent;color:var(--muted);min-height:0;width:22px;height:22px;padding:0;font-size:15px;line-height:1;cursor:pointer}
 .cost-sum{color:var(--ink);font-weight:800}
+.grp-h{margin:18px 2px 0;font-family:var(--body);font-size:16px;font-weight:800}
 </style>
 
 <div class="wrap">
@@ -2164,8 +2165,24 @@ var Goals=(function(){
     ["Үй алу","Деньги",0,[],"Университеттен кейін"],
     ["+5 шет елге шығу","Жизнь",0,[],"Университеттен кейін"]
   ];
+  /* second import (2026-12-02): the owner's big plan from his note, shown under its own heading */
+  var SEED2_ID="2026-12-02";
+  var SEED2=[
+    {title:"Мамыр соңында Германияға Work and Travel бағдарламасымен аттану",area:"Жизнь",due:"2027-05-31",
+     why:"Күнделікті тәртіп: 8 сағат адал жұмыс істеп, бос уақытымды өзімді дамытуға және тіл үйренуге арнаймын. Сенбі мен жексенбі Европаның көрікті жерлерін аралаймын.",
+     steps:["Instagram мен TikTok-та сапалы контент жасап, белсенділікті арттыру","Саяхатта жаңа адамдармен танысып, Work and Travel сарапшыларымен байланыс орнату","Осы салада табыс табудың қыр-сырын зерттеп, білімім мен тәжірибемді тереңдету"]},
+    {title:"2027: қаржы бөліміне жауап бере алатын сауатты маман болу",area:"Работа",due:"2027-12-31",why:"",
+     steps:["Қаржылық білім алу (Financial Department)","Виза рәсімдеуді толық меңгеру","Клиенттермен жұмыс істеуді меңгеру","Аудитория жинауды меңгеру"]},
+    {title:"2028: Германияға оқуға түсу",area:"Учёба",due:"2028-12-31",
+     why:"Иншалла, 4-курсты аяқтаған соң. Оқумен қатар өзімнің жеке бизнесімді жүргіземін.",
+     steps:["4-курсты аяқтау","Германияға оқуға түсу","Жеке бизнесімді жүргізу"]}
+  ];
   function seedIn(){
-    if(state.goalsSeeded===SEED_ID||!goals)return false;
+    if(!goals)return false;var ch=false;
+    if(state.goalsSeeded2!==SEED2_ID){var hv={};goals.forEach(function(g){hv[(g.title||"").toLowerCase()]=1});
+      SEED2.forEach(function(r){if(hv[r.title.toLowerCase()])return;goals.push({id:uid(),title:r.title,area:r.area,why:r.why,due:r.due,big:true,future:false,created:today(),done:false,doneAt:null,steps:r.steps.map(function(t){return {t:t,done:false}})})});
+      state.goalsSeeded2=SEED2_ID;ch=true}
+    if(state.goalsSeeded===SEED_ID)return ch;
     var have={};goals.forEach(function(g){have[(g.title||"").toLowerCase()]=1});
     SEED.forEach(function(r){if(have[r[0].toLowerCase()])return;
       var g={id:uid(),title:r[0],area:r[1],why:r[4]||"",due:"",created:today(),done:!!r[2],doneAt:r[2]?today():null,steps:r[3].map(function(x){return {t:x[0],done:!!x[1]}})};
@@ -2185,10 +2202,12 @@ var Goals=(function(){
           return '<li class="'+(g.done?"on":"")+'"><button class="fut-c'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="Отметить"></button><span class="goal-t">'+esc(g.title)+'</span><button class="step-x" data-edit="'+g.id+'" aria-label="Изменить">✎</button></li>'}).join("")+'</ul></div>'})();
     el.innerHTML='<div class="goals"><div class="goals-head"><h3>🎯 Мақсаттар</h3><button class="btn ghost small-btn" data-g="lock">🔒 Закрыть</button></div>'+
       '<p class="small" style="margin:0 0 10px">Твои главные цели. Видишь только ты: всё зашифровано твоим PIN-кодом.</p>'+
-      (list.length?list.map(function(g){var p=pct(g);
-        if(editId===g.id)return editForm(g);
-        return '<div class="goal'+(g.done?" done":"")+'"><div class="goal-top"><span class="goal-area">'+esc(g.area||"Жизнь")+'</span><span class="goal-left">'+esc(g.done?"достигнуто ✓":left(g))+'</span></div>'+
-        '<div class="goal-row"><button class="goal-check'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="'+(g.done?"Снять отметку":"Отметить цель как достигнутую")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><b class="goal-t">'+esc(g.title)+'</b></div>'+(g.done?'<div class="goal-won">🏆 Достигнуто'+(g.doneAt?' · '+esc(nice(g.doneAt)):'')+'</div>':'')+(g.why?'<p class="goal-why">Зачем: '+esc(g.why)+'</p>':"")+costHtml(g)+
+      (function(){var nb=list.filter(function(g){return g.big}).length;if(!nb)return "";list=list.filter(function(g){return g.big}).concat(list.filter(function(g){return !g.big}));return "";})()+
+      (list.length?list.map(function(g,gi){var p=pct(g);
+        var hd=(g.big&&(gi===0||!list[gi-1].big))?'<h4 class="grp-h">Менің үлкен мақсатым мен болашаққа жоспарым</h4>':(!g.big&&gi>0&&list[gi-1].big)?'<h4 class="grp-h">Басқа мақсаттар</h4>':"";
+        if(editId===g.id)return hd+editForm(g);
+        return hd+'<div class="goal'+(g.done?" done":"")+'"><div class="goal-top"><span class="goal-area">'+esc(g.area||"Жизнь")+'</span><span class="goal-left">'+esc(g.done?"достигнуто ✓":left(g))+'</span></div>'+
+        '<div class="goal-row"><button class="goal-check'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="'+(g.done?"Снять отметку":"Отметить цель как достигнутую")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><b class="goal-t">'+esc(g.title)+'</b></div>'+(g.done?'<div class="goal-won">🏆 Достигнуто'+(g.doneAt?' · '+esc(nice(g.doneAt)):'')+'</div>':'')+(g.why?'<p class="goal-why">'+(g.big?'':'Зачем: ')+esc(g.why)+'</p>':"")+costHtml(g)+
         '<div class="goal-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс"><i style="width:'+p+'%"></i></div><span class="goal-pct">'+p+'%</span>'+
         (g.steps.length?'<ul class="goal-steps">'+g.steps.map(function(s,i){return '<li><label><input type="checkbox" data-step="'+g.id+'|'+i+'"'+(s.done?" checked":"")+'> <span>'+esc(s.t)+'</span></label><button class="step-x" data-delstep="'+g.id+'|'+i+'" aria-label="Удалить шаг">×</button></li>'}).join("")+'</ul>':"")+
         '<div class="goal-add"><input data-newstep="'+g.id+'" placeholder="Следующий шаг…" aria-label="Новый шаг" maxlength="100"><button class="chip" data-addstep="'+g.id+'">+ шаг</button></div>'+
