@@ -739,6 +739,8 @@ button.pc-head{width:100%;background:transparent;border:0;padding:0;margin:0;tex
 .dmore>summary::-webkit-details-marker{display:none}
 .dmore>summary::before{content:"› ";display:inline-block;transition:transform .2s}
 .dmore[open]>summary::before{transform:rotate(90deg)}
+.gh-btns{display:flex;gap:8px;flex:none}
+.gh-btns .btn{white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -2288,7 +2290,8 @@ var Goals=(function(){
         return '<div class="goal fut"><h4 class="fut-h">Будущий план</h4><ul class="fut-list">'+fut.map(function(g){
           if(editId===g.id)return '<li class="fut-edit">'+editForm(g)+'</li>';
           return '<li class="'+(g.done?"on":"")+'"><button class="fut-c'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="Отметить"></button><span class="goal-t">'+esc(g.title)+'</span><button class="step-x" data-edit="'+g.id+'" aria-label="Изменить">✎</button></li>'}).join("")+'</ul></div>'})();
-    el.innerHTML='<div class="goals"><div class="goals-head"><h3>🎯 Мақсаттар</h3><button class="btn ghost small-btn" data-g="lock">🔒 Закрыть</button></div>'+
+    el.innerHTML='<div class="goals"><div class="goals-head"><h3>🎯 Мақсаттар</h3><div class="gh-btns"><button class="btn accent small-btn" data-g="new">+ Мақсат</button><button class="btn ghost small-btn" data-g="lock">🔒 Закрыть</button></div></div>'+
+      (editId==="new"?editForm({id:"new",title:"",why:"",due:"",area:"Жизнь",steps:[]}):"")+
       '<p class="small" style="margin:0 0 10px">Твои главные цели. Видишь только ты: всё зашифровано твоим PIN-кодом.</p>'+
       (function(){var nb=list.filter(function(g){return g.big}).length;if(!nb)return "";list=list.filter(function(g){return g.big}).concat(list.filter(function(g){return !g.big}));return "";})()+
       (list.length?list.map(function(g,gi){var p=pct(g);
@@ -2300,7 +2303,7 @@ var Goals=(function(){
         (g.steps.length?'<ul class="goal-steps">'+g.steps.map(function(s,i){return '<li><label><input type="checkbox" data-step="'+g.id+'|'+i+'"'+(s.done?" checked":"")+'> <span>'+esc(s.t)+'</span></label><button class="step-x" data-delstep="'+g.id+'|'+i+'" aria-label="Удалить шаг">×</button></li>'}).join("")+'</ul>':"")+
         '<div class="goal-add"><input data-newstep="'+g.id+'" placeholder="Следующий шаг…" aria-label="Новый шаг" maxlength="100"><button class="chip" data-addstep="'+g.id+'">+ шаг</button></div>'+
         (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сома, мысалы: 5000 медсправка" aria-label="Шығын" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Қосу</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">+ шығын</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
-      futHtml+(editId==="new"?editForm({id:"new",title:"",why:"",due:"",area:"Жизнь",steps:[]}):'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+'</div>';
+      futHtml+(editId==="new"?"":'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+'</div>';
   }
   function editForm(g){
     return '<div class="goal edit" data-form="'+g.id+'"><label class="small">Цель<input id="gf-title" value="'+esc(g.title)+'" maxlength="120" placeholder="Например: выучить немецкий до уровня B1"></label>'+
@@ -2322,7 +2325,7 @@ var Goals=(function(){
       var a=b.dataset.g;
       if(a==="close"||a==="lock"){close();return}
       if(a==="forgot"){if(confirm("Сбросить PIN-код? Все записанные цели удалятся, потому что их нельзя расшифровать без PIN.")){state.goalsVault={};save();mode="new";drawPin("")}return}
-      if(a==="new"){editId="new";drawGoals();var t=el.querySelector("#gf-title");if(t)t.focus();return}
+      if(a==="new"){editId="new";drawGoals();el.scrollTop=0;var t=el.querySelector("#gf-title");if(t)t.focus({preventScroll:true});return}
       if(a==="cancel"){editId=null;drawGoals();return}
       if(a==="savegoal"){var f=el.querySelector("[data-form]"),title=f.querySelector("#gf-title").value.trim();if(!title){f.querySelector("#gf-title").focus();return}
         var g=editId==="new"?{id:uid(),steps:[],created:today()}:byId(editId);g.title=title;g.why=f.querySelector("#gf-why").value.trim();g.due=f.querySelector("#gf-due").value;g.area=f.querySelector("#gf-area").value;g.future=f.querySelector("#gf-fut").checked;
