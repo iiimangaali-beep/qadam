@@ -818,6 +818,10 @@ html,body{overscroll-behavior-y:none}
 .lay-sz button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;width:26px;height:28px;min-height:0;padding:0}
 .lay-sz button.on{background:var(--accent);color:#fff}
 .lay-row.tile-row .lay-n{flex:1}
+/* v28: motto on the goals tile */
+.tile.goals-t{min-height:0;padding-right:96px!important;justify-content:flex-start}
+.tile.goals-t .tile-s{margin-top:6px;white-space:normal;max-width:none}
+.motto{display:block;font-family:"Cormorant Garamond","Cormorant","Didot","Bodoni 72","Baskerville","Hoefler Text","Georgia",serif;font-style:italic;font-weight:300;font-size:16.5px;line-height:1.35;letter-spacing:.01em;color:var(--ink);opacity:.82;text-wrap:pretty}
 </style>
 
 <div class="wrap">
@@ -1161,7 +1165,7 @@ function bento(){
   function tile(cls,act,ico,title,sub){var sp=SP.map(function(s,i){return '<span class="spk s'+(i+1)+'" style="top:'+s[0]+';left:'+s[1]+'" aria-hidden="true">✦</span>'}).join("");var im=ICONS[ico];return '<button class="tile '+cls+'" data-tile="'+act+'"><span class="tile-t">'+title+'</span>'+(sub?'<span class="tile-s">'+sub+'</span>':"")+'<span class="ico" aria-hidden="true">'+(im&&ICON_DATA[im]?'<img src="'+ICON_DATA[im]+'" alt="" onerror="this.parentNode.textContent=this.dataset.e" data-e="'+ico+'">':ico)+'</span>'+sp+'</button>'}
   var on=tilesOn(),W=[],Q=[];
   var subs={goals:"Главные цели, под замком 🔒",plans:rest?rest+" "+plural(rest,"дело","дела","дел")+" осталось":"всё сделано",de:dd?dd+" "+plural(dd,"слово","слова","слов"):"на сегодня всё",debts:debts?debts+" "+plural(debts,"запись","записи","записей"):"никто не должен"};
-  TILES.forEach(function(t){if(!on[t[0]])return;if(t[3]==="w")W.push(tile("wide",t[0],t[2],t[1],subs[t[0]]||""));else Q.push(tile("sq"+(t[0]==="themes"?" gold":""),t[0],t[2],t[1],""))});
+  TILES.forEach(function(t){if(!on[t[0]])return;if(t[0]==="goals"){W.push(tile("wide goals-t",t[0],t[2],t[1],'<span class="motto">Арманға жетудің жалғыз жолы — әрекет ету. Сондықтан әрекетіңді тоқтатпа: міндетті түрде Аллаһ әрекетіңе берекет береді.</span>'));return}if(t[3]==="w")W.push(tile("wide",t[0],t[2],t[1],subs[t[0]]||""));else Q.push(tile("sq"+(t[0]==="themes"?" gold":""),t[0],t[2],t[1],""))});
   if(!W.length&&!Q.length)return "";
   return '<div class="bento2">'+W.join("")+Q.join("")+'</div>';
 }
@@ -2252,7 +2256,7 @@ function openThemes(){
   });
 }
 /* ---------- layout: the user orders and hides blocks on Today and orders the bottom tabs ---------- */
-var BLOCKS=[["date","📆 Дата и сделано"],["tiles","🔲 Плитки"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"],["quote","💬 Мудрость дня"]];
+var BLOCKS=[["date","📆 Дата и сделано"],["quote","💬 Мудрость дня"],["tiles","🔲 Плитки"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"]];
 var TABS=[["today","Сегодня"],["plans","Планы"],["de","Deutsch"],["week","Неделя"],["debts","Долги"],["fin","Финансы"]];
 function layoutOrder(){var o=(state.settings.layout||[]).filter(function(k){return BLOCKS.some(function(b){return b[0]===k})});BLOCKS.forEach(function(b){if(o.indexOf(b[0])<0)o.push(b[0])});return o}
 function tabOrder(){var o=(state.settings.tabs||[]).filter(function(k){return TABS.some(function(t){return t[0]===k})});TABS.forEach(function(t){if(o.indexOf(t[0])<0)o.push(t[0])});return o}
@@ -2556,13 +2560,14 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
 })();
 
 if(state.settings&&state.settings.layoutV!==27){delete state.settings.layout;state.settings.layoutV=27;save()}
+if(state.settings&&state.settings.layoutV2!==28){var LO=state.settings.layout;if(LO){LO=LO.filter(function(k){return k!=="quote"});var di=LO.indexOf("date");LO.splice(di<0?0:di+1,0,"quote");state.settings.layout=LO}if(state.settings.hidden)delete state.settings.hidden.quote;state.settings.layoutV2=28;save()}
 trashClean();
 housekeeping();
 /* first run: mark already-passed reminders as sent so the user isn't flooded */
 if(!state.settings.started){var n0=new Date(),T0=ymd(n0),H0=hm(n0);if(H0>=state.settings.morning)state.settings.sent.morning=T0;if(H0>=state.settings.evening)state.settings.sent.evening=T0;state.tasks.forEach(function(t){if(t.date===T0&&t.time&&H0>=t.time)t.notified=T0});state.settings.started=true;save()}
 var lastDay=today();
 setInterval(function(){tick();if(today()!==lastDay){lastDay=today();if(!plannerEl)render()}},20000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&!plannerEl){tick();render()}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){quoteIdx=null}if(!document.hidden&&!plannerEl){tick();render()}});
 window.__moiDen={parseQuick:parseQuick};
 I18N.start(state.settings.lang||"ru");applyTheme(true);applyTabs();
 render();tick();Cloud.start();
