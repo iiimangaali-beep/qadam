@@ -694,6 +694,12 @@ input,select,textarea{font-size:16px}
 .fut-list li.fut-edit{display:block}.fut-list li.fut-edit .goal{margin:6px 0!important;box-shadow:none}
 .goal.edit .fut-chk{display:flex!important;align-items:center;gap:8px;font-weight:500}
 .goal.edit .fut-chk input{width:20px;height:20px;min-height:0;margin:0}
+/* v19: costs (шығын) per goal */
+.cost-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 0 6px;font-size:13px;color:var(--muted)}
+.cost-l{font-weight:700}
+.cost-chip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 4px 2px 10px;font-weight:600}
+.cost-x{border:0;background:transparent;color:var(--muted);min-height:0;width:22px;height:22px;padding:0;font-size:15px;line-height:1;cursor:pointer}
+.cost-sum{color:var(--ink);font-weight:800}
 </style>
 
 <div class="wrap">
@@ -2093,7 +2099,7 @@ function celebrate(title,n){
 }
 /* ---------- Мақсаттар: goals page behind a PIN; goals are encrypted with the PIN (AES-GCM, PBKDF2) ---------- */
 var Goals=(function(){
-  var key=null,goals=null,el=null,pinBuf="",mode="",firstPin="",tries=0,lockUntil=0,editId=null,idleT=0;
+  var key=null,goals=null,el=null,pinBuf="",mode="",firstPin="",tries=0,lockUntil=0,editId=null,costOpen=null,idleT=0;
   var enc=new TextEncoder(),dec=new TextDecoder();
   function b64(u){var s="";u=new Uint8Array(u);for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
   function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -2182,11 +2188,11 @@ var Goals=(function(){
       (list.length?list.map(function(g){var p=pct(g);
         if(editId===g.id)return editForm(g);
         return '<div class="goal'+(g.done?" done":"")+'"><div class="goal-top"><span class="goal-area">'+esc(g.area||"Жизнь")+'</span><span class="goal-left">'+esc(g.done?"достигнуто ✓":left(g))+'</span></div>'+
-        '<div class="goal-row"><button class="goal-check'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="'+(g.done?"Снять отметку":"Отметить цель как достигнутую")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><b class="goal-t">'+esc(g.title)+'</b></div>'+(g.done?'<div class="goal-won">🏆 Достигнуто'+(g.doneAt?' · '+esc(nice(g.doneAt)):'')+'</div>':'')+(g.why?'<p class="goal-why">Зачем: '+esc(g.why)+'</p>':"")+
+        '<div class="goal-row"><button class="goal-check'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="'+(g.done?"Снять отметку":"Отметить цель как достигнутую")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><b class="goal-t">'+esc(g.title)+'</b></div>'+(g.done?'<div class="goal-won">🏆 Достигнуто'+(g.doneAt?' · '+esc(nice(g.doneAt)):'')+'</div>':'')+(g.why?'<p class="goal-why">Зачем: '+esc(g.why)+'</p>':"")+costHtml(g)+
         '<div class="goal-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс"><i style="width:'+p+'%"></i></div><span class="goal-pct">'+p+'%</span>'+
         (g.steps.length?'<ul class="goal-steps">'+g.steps.map(function(s,i){return '<li><label><input type="checkbox" data-step="'+g.id+'|'+i+'"'+(s.done?" checked":"")+'> <span>'+esc(s.t)+'</span></label><button class="step-x" data-delstep="'+g.id+'|'+i+'" aria-label="Удалить шаг">×</button></li>'}).join("")+'</ul>':"")+
         '<div class="goal-add"><input data-newstep="'+g.id+'" placeholder="Следующий шаг…" aria-label="Новый шаг" maxlength="100"><button class="chip" data-addstep="'+g.id+'">+ шаг</button></div>'+
-        '<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
+        (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сома, мысалы: 5000 медсправка" aria-label="Шығын" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Қосу</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">+ шығын</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
       futHtml+(editId==="new"?editForm({id:"new",title:"",why:"",due:"",area:"Жизнь",steps:[]}):'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+'</div>';
   }
   function editForm(g){
@@ -2196,6 +2202,11 @@ var Goals=(function(){
       '<label class="small fut-chk"><input type="checkbox" id="gf-fut"'+(g.future?" checked":"")+'> Будущий план (после университета)</label>'+'<div class="goal-act"><button class="btn accent" data-g="savegoal">Сохранить</button><button class="btn ghost" data-g="cancel">Отмена</button>'+(g.id!=="new"?'<button class="link danger" data-del="'+g.id+'">Удалить</button>':"")+'</div></div>';
   }
   function isFuture(g){if(g.future===undefined)g.future=(g.why||"")==="Университеттен кейін";return !!g.future}
+  function costsOf(g){if(!g.costs){g.costs=[];var m=/^\s*Шығын:\s*(.+?)\s*=/.exec(g.why||"");if(m){g.costs=m[1].split("+").map(function(x){return {a:+x.replace(/\D/g,"")}}).filter(function(x){return x.a>0});g.why=""}}return g.costs}
+  function costHtml(g){var c=costsOf(g);if(!c.length)return "";var sum=c.reduce(function(t,x){return t+x.a},0);
+    return '<div class="cost-line"><span class="cost-l">Шығын:</span>'+c.map(function(x,i){return '<span class="cost-chip">'+esc(money(x.a))+(x.n?' · '+esc(x.n):'')+'<button class="cost-x" data-delcost="'+g.id+'|'+i+'" aria-label="Өшіру">×</button></span>'}).join('<span class="cost-plus">+</span>')+'<b class="cost-sum">= '+esc(money(sum))+'</b></div>'}
+  function addCost(id){var inp=el.querySelector('[data-newcost="'+id+'"]'),v=inp.value.trim(),m=/^([\d\s.,]+)\s*(.*)$/.exec(v);var a=m?+m[1].replace(/[\s.,]/g,""):0;if(!a){inp.focus();toast("Соманы цифрмен жаз, мысалы: 5000");return}
+    costsOf(byId(id)).push({a:a,n:(m[2]||"").trim()});seal();drawGoals();var n=el.querySelector('[data-newcost="'+id+'"]');if(n)n.focus()}
   function byId(id){return goals.find(function(g){return g.id===id})}
   function bind(){
     el.addEventListener("click",function(e){
@@ -2213,10 +2224,13 @@ var Goals=(function(){
       if(b.dataset.del){if(confirm("Удалить эту цель?")){goals=goals.filter(function(g){return g.id!==b.dataset.del});editId=null;seal();drawGoals()}return}
       if(b.dataset.toggle){var gg=byId(b.dataset.toggle);gg.done=!gg.done;gg.doneAt=gg.done?today():null;if(gg.done){gg.steps.forEach(function(x){x.done=true});celebrate(gg.title,goals.filter(function(x){return x.done}).length)}seal();drawGoals();return}
       if(b.dataset.addstep){addStep(b.dataset.addstep);return}
+      if(b.dataset.costopen){costOpen=costOpen===b.dataset.costopen?null:b.dataset.costopen;drawGoals();var ci=el.querySelector('[data-newcost]');if(ci)ci.focus();return}
+      if(b.dataset.addcost){addCost(b.dataset.addcost);return}
+      if(b.dataset.delcost){var cq=b.dataset.delcost.split("|"),cg=byId(cq[0]),cix=+cq[1],cr=costsOf(cg).splice(cix,1)[0];seal();drawGoals();undoBar("Шығын өшірілді",function(){costsOf(cg).splice(cix,0,cr);seal();drawGoals()});return}
       if(b.dataset.delstep){var q=b.dataset.delstep.split("|"),gd=byId(q[0]),ix=+q[1],rm=gd.steps.splice(ix,1)[0];seal();drawGoals();undoBar("Шаг удалён",function(){gd.steps.splice(ix,0,rm);seal();drawGoals()});return}
     });
     el.addEventListener("change",function(e){var s=e.target.dataset.step;if(!s)return;var p=s.split("|"),g=byId(p[0]);g.steps[+p[1]].done=e.target.checked;if(e.target.checked){var rc=e.target.getBoundingClientRect();miniBurst(rc.left+rc.width/2,rc.top+rc.height/2);chime(false)}if(g.steps.every(function(x){return x.done})&&g.steps.length&&!g.done){toast("Все шаги сделаны! Отметь цель как достигнутую")}seal();drawGoals()});
-    el.addEventListener("keydown",function(e){touch();if(e.key==="Enter"&&e.target.dataset.newstep){addStep(e.target.dataset.newstep)}if(e.key==="Escape")close();
+    el.addEventListener("keydown",function(e){touch();if(e.key==="Enter"&&e.target.dataset.newstep){addStep(e.target.dataset.newstep)}if(e.key==="Enter"&&e.target.dataset.newcost){addCost(e.target.dataset.newcost)}if(e.key==="Escape")close();
       if(!key&&/^[0-9]$/.test(e.key))digit(e.key);if(!key&&e.key==="Backspace")digit("⌫")});
   }
   function undoBar(msg,fn){document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var d=document.createElement("div");d.className="undo-bar";d.setAttribute("role","status");var sp=document.createElement("span");sp.textContent=msg;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){d.remove();fn()};d.appendChild(sp);d.appendChild(bt);document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
