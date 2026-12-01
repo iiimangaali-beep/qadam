@@ -761,13 +761,29 @@ button.pc-head{width:100%;background:transparent;border:0;padding:0;margin:0;tex
 .cost-add .cost-close{align-self:center;font-size:22px;opacity:.8}
 .debt-sum{grid-template-columns:1fr!important}
 .goal-act .gdel{margin-left:auto;color:#E5484D!important;text-decoration:none}
+/* v24: trash (30 days) */
+.trash-btn{opacity:.45;font-size:15px;width:32px!important;height:32px!important;border-radius:10px!important}
+.trash-btn:active{opacity:1}
+.trash-sheet{max-height:80vh;overflow-y:auto}
+.tr-head{display:flex;justify-content:space-between;align-items:center}
+.tr-head h3{margin:0}
+.tr-list{list-style:none;margin:6px 0 0;padding:0}
+.tr-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tr-txt{flex:1;min-width:0;display:grid;gap:1px}
+.tr-txt b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.tr-type{font-size:11px;color:var(--muted);font-weight:700}
+.tr-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.tr-list .btn{flex:none;font-size:13px;padding:6px 12px;min-height:0}
+.g-trash{margin-top:18px;opacity:.85}
+.g-trash>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);padding:6px 2px;list-style:none}
+.g-trash>summary::-webkit-details-marker{display:none}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand"><i></i>Qadam<small id="today-label"></small></div>
     <div class="top-btns"><button class="icon-btn lang-btn" id="open-lang" aria-label="Язык"><img data-icon="globe_with_meridians" alt=""></button><button class="icon-btn acct" id="acct" hidden aria-label="Аккаунт и синхронизация"><span class="acct-i">☁</span><i aria-hidden="true"></i></button><button class="icon-btn goals-btn" id="open-goals" aria-label="Мақсаттар (с замком)"><img data-icon="bullseye" alt="" style="width:24px;height:24px"><i aria-hidden="true">🔒</i></button>
-    <button class="icon-btn" id="open-settings" aria-label="Напоминания и настройки">
+    <button class="icon-btn trash-btn" id="open-trash" aria-label="Өшірілгендер">🗑</button><button class="icon-btn" id="open-settings" aria-label="Напоминания и настройки">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
     </button></div>
   </header>
@@ -950,7 +966,29 @@ var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function toast(msg){document.querySelectorAll(".toast").forEach(function(x){x.remove()});var t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},3800)}
 function day(s){return state.days[s]||(state.days[s]={energy:0,note:"",learned:""})}
 function sortTasks(a,b){if(a.done!==b.done)return a.done?1:-1;return (a.time||"99").localeCompare(b.time||"99")}
-function removeTask(t){if(t.rid)state.skip[t.rid+"@"+t.date]=1;state.tasks=state.tasks.filter(function(x){return x!==t})}
+/* ---------- 🗑 Корзина: deleted things are kept for 30 days ---------- */
+var TRASH_DAYS=30;
+function trashPut(type,title,sub,data){if(!state.trash)state.trash=[];state.trash.unshift({id:uid(),type:type,title:title,sub:sub||"",at:Date.now(),data:data});}
+function trashClean(){if(!state.trash)state.trash=[];var lim=Date.now()-TRASH_DAYS*864e5;state.trash=state.trash.filter(function(x){return x.at>lim})}
+function trashLeft(at){return Math.max(1,Math.ceil((at+TRASH_DAYS*864e5-Date.now())/864e5))}
+function trashRestore(x){
+  if(x.type==="task")state.tasks.push(x.data);
+  else if(x.type==="routine")state.routines.push(x.data);
+  else if(x.type==="debt")state.debts.push(x.data);
+  else if(x.type==="dnote"){if(!state.dnotes)state.dnotes={in:"",out:""};var t=state.dnotes[x.data.dir]||"";state.dnotes[x.data.dir]=t+(t&&!/\n$/.test(t)?"\n":"")+x.data.line}
+  state.trash=state.trash.filter(function(y){return y!==x});save()}
+var TRASH_T={task:"📅 Іс",routine:"↻ Қайталанатын іс",debt:"💸 Қарыз",dnote:"💸 Қарыз жазбасы"};
+function openTrash(){trashClean();
+  var bg=document.createElement("div");bg.className="sheet-bg";document.body.appendChild(bg);
+  function draw(){var L=state.trash;
+    bg.innerHTML='<div class="sheet trash-sheet" role="dialog" aria-modal="true" aria-labelledby="tr-h"><div class="tr-head"><h3 id="tr-h">🗑 Өшірілгендер</h3><button class="step-x" id="tr-x" aria-label="Жабу">×</button></div>'+
+      '<p class="small" style="margin:0 0 6px">Өшірілген нәрсе осында '+TRASH_DAYS+' күн сақталады, сосын өзі жойылады. Мақсаттардан өшірілгендер PIN-мен қорғалған, олар «Мақсаттар» бөлімінің ең астында тұр.</p>'+
+      (L.length?'<ul class="tr-list">'+L.map(function(x){return '<li><div class="tr-txt"><span class="tr-type">'+esc(TRASH_T[x.type]||x.type)+' · тағы '+trashLeft(x.at)+' күн</span><b>'+esc(x.title)+'</b>'+(x.sub?'<span class="tr-sub">'+esc(x.sub)+'</span>':'')+'</div><button class="btn small-btn" data-tr="'+x.id+'">Қайтару</button></li>'}).join("")+'</ul>':'<p class="empty">Әзірге бос. Өшірілген нәрсе осында пайда болады.</p>')+'</div>'}
+  draw();
+  bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="tr-x"){bg.remove();render();return}
+    var b=e.target.closest("[data-tr]");if(!b)return;var x=state.trash.find(function(y){return y.id===b.dataset.tr});if(x){trashRestore(x);toast("Қайтарылды: "+x.title);draw()}});
+}
+function removeTask(t){if(!t.ex)trashPut("task",t.title,t.date?nice(t.date)+(t.time?" "+t.time:""):"",t);if(t.rid)state.skip[t.rid+"@"+t.date]=1;state.tasks=state.tasks.filter(function(x){return x!==t})}
 
 function taskLi(t,opts){
   opts=opts||{};
@@ -1293,8 +1331,8 @@ function onDebtClick(b){
   if(a==="part"){debtPay=d.id;renderDebtList();var i=document.getElementById("pay-amt");if(i)i.focus();return true}
   if(a==="close"){d.closed=true;d.closedAt=today();save();render();toast("Долг закрыт: "+d.name);return true}
   if(a==="reopen"){d.closed=false;d.pays=[];save();render();return true}
-  if(a==="del"){var di=state.debts.indexOf(d);state.debts.splice(di,1);save();render();
-    document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var ub=document.createElement("div");ub.className="undo-bar";var us=document.createElement("span");us.textContent="Өшірілді: "+d.name;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){ub.remove();state.debts.splice(di,0,d);save();render()};ub.appendChild(us);ub.appendChild(bt);document.body.appendChild(ub);setTimeout(function(){ub.remove()},5000);return true}
+  if(a==="del"){var di=state.debts.indexOf(d);state.debts.splice(di,1);if(!d.ex)trashPut("debt",d.name,money(d.amount)+(d.note?" · "+d.note:""),d);save();render();
+    document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var ub=document.createElement("div");ub.className="undo-bar";var us=document.createElement("span");us.textContent="Өшірілді: "+d.name;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){ub.remove();state.trash=state.trash.filter(function(x){return x.data!==d});state.debts.splice(di,0,d);save();render()};ub.appendChild(us);ub.appendChild(bt);document.body.appendChild(ub);setTimeout(function(){ub.remove()},5000);return true}
   return true;
 }
 function onPaySubmit(form){
@@ -1914,6 +1952,11 @@ function onReadClick(e){
   var rt=0;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(document.body.classList.contains("reading"))layoutPage()},150)})})();
 view.addEventListener("keydown",function(e){if(tab==="read"&&e.key==="Enter"&&e.target.classList.contains("w")){e.preventDefault();e.target.click()}});
 view.addEventListener("change",function(e){if(e.target.id==="book-file"&&e.target.files[0]){var f=e.target.files[0],rd=new FileReader();rd.onload=function(){setOwn(String(rd.result));openBook("own")};rd.readAsText(f)}});
+var dnBefore={};
+view.addEventListener("focusin",function(e){if(e.target.id==="dn-in"||e.target.id==="dn-out")dnBefore[e.target.id]=e.target.value});
+view.addEventListener("focusout",function(e){var id=e.target.id;if((id!=="dn-in"&&id!=="dn-out")||dnBefore[id]===undefined)return;var dir=id.slice(3),now={};
+  e.target.value.split("\n").forEach(function(l){now[l.trim()]=1});var gone=dnBefore[id].split("\n").map(function(l){return l.trim()}).filter(function(l){return l&&!now[l]&&/\d/.test(l)});
+  delete dnBefore[id];if(gone.length){gone.forEach(function(l){trashPut("dnote",l,dir==="in"?"Менен қарыз алғандар":"Мен қарыз алғандар",{dir:dir,line:l})});save()}});
 view.addEventListener("keydown",function(e){if(e.target.id==="dq-in"&&e.key==="Enter"){e.preventDefault();quickDebt("in")}});
 view.addEventListener("input",function(e){if(e.target.id==="bw-q"){var l=document.getElementById("bw-list");if(l)l.innerHTML=bwItems(e.target.value)}});
 view.addEventListener("submit",function(e){if(e.target.id==="tr-form"){e.preventDefault();var q=document.getElementById("tr-q").value.trim();if(q)showTr(q,q,document.getElementById("tr-q"))}});
@@ -1981,7 +2024,7 @@ view.addEventListener("click",function(e){
   if(b.dataset.tile){var tl=b.dataset.tile;if(tl==="goals")Goals.open();else if(tl==="rems")openRems(true);else if(tl==="themes")openThemes();else{tab=tl;render();scrollTo(0,0)}return}
   if(b.dataset.week){weekOffset=Math.min(0,weekOffset+(+b.dataset.week));render();return}
   if(b.dataset.energy){var d=day(today()),v=+b.dataset.energy;d.energy=d.energy===v?0:v;save();render();return}
-  if(b.dataset.act==="delr"){var rid=b.closest("li").dataset.rid;state.routines=state.routines.filter(function(r){return r.id!==rid});state.tasks=state.tasks.filter(function(t){return !(t.rid===rid&&!t.done&&t.date>=today())});save();render();toast("Больше не повторяется");return}
+  if(b.dataset.act==="delr"){var rid=b.closest("li").dataset.rid;var rr=state.routines.find(function(r){return r.id===rid});if(rr&&!rr.ex)trashPut("routine",rr.title||"",rr.time||"",rr);state.routines=state.routines.filter(function(r){return r.id!==rid});state.tasks=state.tasks.filter(function(t){return !(t.rid===rid&&!t.done&&t.date>=today())});save();render();toast("Больше не повторяется");return}
   var li=b.closest("li[data-id]");if(!li)return;
   var t=state.tasks.find(function(x){return x.id===li.dataset.id});if(!t)return;
   if(b.dataset.act==="toggle"){t.done=!t.done;t.doneAt=t.done?today():null;save();render();if(t.done)toast("Готово! Молодец.")}
@@ -2235,7 +2278,7 @@ var Goals=(function(){
     if(!hasCrypto()){el.innerHTML='<div class="goals"><p>Этот браузер не умеет шифровать. Открой приложение в Chrome или Safari.</p><button class="btn" data-g="close">Закрыть</button></div>';bind();return}
     mode=state.goalsVault.salt?"unlock":"new";pinBuf="";firstPin="";drawPin("");bind();
   }
-  function close(){if(goals&&key)seal();key=null;goals=null;editId=null;clearTimeout(idleT);if(el){el.remove();el=null}document.body.classList.remove("noscroll")}
+  function close(){document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});if(goals&&key)seal();key=null;goals=null;editId=null;clearTimeout(idleT);if(el){el.remove();el=null}document.body.classList.remove("noscroll")}
   function touch(){clearTimeout(idleT);idleT=setTimeout(function(){if(el&&key){toast("Мақсаттар закрыты на замок");close()}},120000)}
   function drawPin(msg){
     var title=mode==="new"?"Придумай PIN-код":mode==="confirm"?"Повтори PIN-код":"Введи PIN-код";
@@ -2317,7 +2360,7 @@ var Goals=(function(){
   var AREAS=["Жизнь","Здоровье","Деньги","Работа","Учёба","Семья"];
   function drawGoals(){
     touch();
-    var list=goals.slice().sort(function(a,b){var d=(a.done?1:0)-(b.done?1:0);if(d)return d;return (a.due||"9")<(b.due||"9")?-1:1});
+    var list=realGoals().sort(function(a,b){var d=(a.done?1:0)-(b.done?1:0);if(d)return d;return (a.due||"9")<(b.due||"9")?-1:1});
     var futHtml=(function(){var fut=list.filter(isFuture);list=list.filter(function(g){return !isFuture(g)});
         if(!fut.length)return "";
         return '<div class="goal fut"><h4 class="fut-h">Будущий план</h4><ul class="fut-list">'+fut.map(function(g){
@@ -2336,7 +2379,7 @@ var Goals=(function(){
         (g.steps.length?'<ul class="goal-steps">'+g.steps.map(function(s,i){return '<li><label><input type="checkbox" data-step="'+g.id+'|'+i+'"'+(s.done?" checked":"")+'> <span>'+esc(s.t)+'</span></label><button class="step-x" data-delstep="'+g.id+'|'+i+'" aria-label="Удалить шаг">×</button></li>'}).join("")+'</ul>':"")+
         '<div class="goal-add"><input data-newstep="'+g.id+'" placeholder="Следующий шаг…" aria-label="Новый шаг" maxlength="100"><button class="chip" data-addstep="'+g.id+'">+ шаг</button></div>'+
         (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сома, мысалы: 5000 медсправка" aria-label="Шығын" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Қосу</button><button class="step-x cost-close" data-costopen="'+g.id+'" aria-label="Жабу">×</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">'+(costOpen===g.id?'× шығынды жабу':'+ шығын')+'</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button><button class="link gdel" data-gdel="'+g.id+'">🗑 өшіру</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
-      futHtml+(editId==="new"?"":'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+'</div>';
+      futHtml+(editId==="new"?"":'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+gTrashHtml()+'</div>';
   }
   function editForm(g){
     return '<div class="goal edit" data-form="'+g.id+'"><label class="small">Цель<input id="gf-title" value="'+esc(g.title)+'" maxlength="120" placeholder="Например: выучить немецкий до уровня B1"></label>'+
@@ -2350,6 +2393,12 @@ var Goals=(function(){
     return '<div class="cost-line"><span class="cost-l">Шығын:</span>'+c.map(function(x,i){return '<span class="cost-chip">'+esc(money(x.a))+(x.n?' · '+esc(x.n):'')+'<button class="cost-x" data-delcost="'+g.id+'|'+i+'" aria-label="Өшіру">×</button></span>'}).join('<span class="cost-plus">+</span>')+'<b class="cost-sum">= '+esc(money(sum))+'</b></div>'}
   function addCost(id){var inp=el.querySelector('[data-newcost="'+id+'"]'),v=inp.value.trim(),m=/^([\d\s.,]+)\s*(.*)$/.exec(v);var a=m?+m[1].replace(/[\s.,]/g,""):0;if(!a){inp.focus();toast("Соманы цифрмен жаз, мысалы: 5000");return}
     costsOf(byId(id)).push({a:a,n:(m[2]||"").trim()});costOpen=null;seal();drawGoals()}
+  function gT(){var t=goals.find(function(g){return g.id==="__trash"});if(!t){t={id:"__trash",title:"",steps:[],items:[]};goals.push(t)}var lim=Date.now()-TRASH_DAYS*864e5;t.items=t.items.filter(function(x){return x.at>lim});return t}
+  function gTrash(kind,data,gid){gT().items.unshift({id:uid(),kind:kind,at:Date.now(),data:data,gid:gid||""})}
+  function gTrashHtml(){var t=gT(),L=t.items;if(!L.length)return "";var K={goal:"🎯 Мақсат",step:"• Қадам",cost:"₸ Шығын"};
+    return '<details class="g-trash"><summary>🗑 Өшірілгендер ('+L.length+') · '+TRASH_DAYS+' күн сақталады</summary><ul class="tr-list">'+L.map(function(x){var pg=x.gid&&byId(x.gid),nm=x.kind==="goal"?x.data.title:x.kind==="step"?x.data.t:money(x.data.a)+(x.data.n?" · "+x.data.n:"");
+      return '<li><div class="tr-txt"><span class="tr-type">'+K[x.kind]+' · тағы '+trashLeft(x.at)+' күн</span><b>'+esc(nm)+'</b>'+(pg?'<span class="tr-sub">'+esc(pg.title)+'</span>':'')+'</div><button class="btn small-btn" data-grest="'+x.id+'">Қайтару</button></li>'}).join("")+'</ul></details>'}
+  function realGoals(){return goals.filter(function(g){return g.id!=="__trash"})}
   function byId(id){return goals.find(function(g){return g.id===id})}
   function bind(){
     el.addEventListener("click",function(e){
@@ -2364,14 +2413,17 @@ var Goals=(function(){
         var g=editId==="new"?{id:uid(),steps:[],created:today()}:byId(editId);g.title=title;g.why=f.querySelector("#gf-why").value.trim();g.due=f.querySelector("#gf-due").value;g.area=f.querySelector("#gf-area").value;g.future=f.querySelector("#gf-fut").checked;
         if(editId==="new")goals.push(g);editId=null;seal();drawGoals();return}
       if(b.dataset.edit){editId=b.dataset.edit;drawGoals();return}
-      if(b.dataset.del){if(confirm("Удалить эту цель?")){goals=goals.filter(function(g){return g.id!==b.dataset.del});editId=null;seal();drawGoals()}return}
+      if(b.dataset.del){var gd2=byId(b.dataset.del);if(gd2){gTrash("goal",gd2);goals=goals.filter(function(g){return g!==gd2})}editId=null;seal();drawGoals();toast("Өшірілді. 30 күн бойы «Өшірілгендерде» тұрады");return}
       if(b.dataset.toggle){var gg=byId(b.dataset.toggle);gg.done=!gg.done;gg.doneAt=gg.done?today():null;if(gg.done){gg.steps.forEach(function(x){x.done=true});celebrate(gg.title,goals.filter(function(x){return x.done}).length)}seal();drawGoals();return}
       if(b.dataset.addstep){addStep(b.dataset.addstep);return}
       if(b.dataset.costopen){costOpen=costOpen===b.dataset.costopen?null:b.dataset.costopen;drawGoals();var ci=costOpen&&el.querySelector('[data-newcost]');if(ci)ci.focus();return}
       if(b.dataset.addcost){addCost(b.dataset.addcost);return}
-      if(b.dataset.gdel){var gi2=goals.findIndex(function(x){return x.id===b.dataset.gdel});if(gi2<0)return;var gr=goals.splice(gi2,1)[0];editId=null;seal();drawGoals();undoBar("Мақсат өшірілді",function(){goals.splice(gi2,0,gr);seal();drawGoals()});return}
-      if(b.dataset.delcost){var cq=b.dataset.delcost.split("|"),cg=byId(cq[0]),cix=+cq[1],cr=costsOf(cg).splice(cix,1)[0];seal();drawGoals();undoBar("Шығын өшірілді",function(){costsOf(cg).splice(cix,0,cr);seal();drawGoals()});return}
-      if(b.dataset.delstep){var q=b.dataset.delstep.split("|"),gd=byId(q[0]),ix=+q[1],rm=gd.steps.splice(ix,1)[0];seal();drawGoals();undoBar("Шаг удалён",function(){gd.steps.splice(ix,0,rm);seal();drawGoals()});return}
+      if(b.dataset.grest){var t=gT(),it=t.items.find(function(x){return x.id===b.dataset.grest});if(!it)return;t.items=t.items.filter(function(x){return x!==it});
+        var pg=it.gid&&byId(it.gid);if(it.kind==="goal")goals.push(it.data);else if(it.kind==="step"){if(!pg){toast("Ол мақсат өшірілген. Алдымен мақсатты қайтар.");t.items.unshift(it);return}pg.steps.push(it.data)}else if(it.kind==="cost"){if(!pg){toast("Ол мақсат өшірілген. Алдымен мақсатты қайтар.");t.items.unshift(it);return}costsOf(pg).push(it.data)}
+        seal();drawGoals();toast("Қайтарылды");return}
+      if(b.dataset.gdel){var gi2=goals.findIndex(function(x){return x.id===b.dataset.gdel});if(gi2<0)return;var gr=goals.splice(gi2,1)[0];gTrash("goal",gr);editId=null;seal();drawGoals();undoBar("Мақсат өшірілді",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==gr});goals.splice(gi2,0,gr);seal();drawGoals()});return}
+      if(b.dataset.delcost){var cq=b.dataset.delcost.split("|"),cg=byId(cq[0]),cix=+cq[1],cr=costsOf(cg).splice(cix,1)[0];gTrash("cost",cr,cg.id);seal();drawGoals();undoBar("Шығын өшірілді",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==cr});costsOf(cg).splice(cix,0,cr);seal();drawGoals()});return}
+      if(b.dataset.delstep){var q=b.dataset.delstep.split("|"),gd=byId(q[0]),ix=+q[1],rm=gd.steps.splice(ix,1)[0];gTrash("step",rm,gd.id);seal();drawGoals();undoBar("Шаг удалён",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==rm});gd.steps.splice(ix,0,rm);seal();drawGoals()});return}
     });
     el.addEventListener("change",function(e){var s=e.target.dataset.step;if(!s)return;var p=s.split("|"),g=byId(p[0]);g.steps[+p[1]].done=e.target.checked;if(e.target.checked){var rc=e.target.getBoundingClientRect();miniBurst(rc.left+rc.width/2,rc.top+rc.height/2);chime(false)}if(g.steps.every(function(x){return x.done})&&g.steps.length&&!g.done){toast("Все шаги сделаны! Отметь цель как достигнутую")}seal();drawGoals()});
     el.addEventListener("keydown",function(e){touch();if(e.key==="Enter"&&e.target.dataset.newstep){addStep(e.target.dataset.newstep)}if(e.key==="Enter"&&e.target.dataset.newcost){addCost(e.target.dataset.newcost)}if(e.key==="Escape")close();
@@ -2383,6 +2435,7 @@ var Goals=(function(){
   return {open:open};
 })();
 document.getElementById("open-goals").addEventListener("click",function(){Goals.open()});
+document.getElementById("open-trash").addEventListener("click",openTrash);
 document.getElementById("acct").addEventListener("click",function(){var i=Cloud.info();toast(i.status==="on"?"✓ Всё сохранено в аккаунте"+(i.email?" "+i.email:"")+". Открой на любом устройстве, данные будут те же.":i.status==="wait"?"Сохраняю в аккаунт…":"Нет связи с аккаунтом. Данные пока сохраняются на этом устройстве.")});
 
 var swReg=null;
@@ -2408,6 +2461,7 @@ function tick(){
   if(changed)save();
 }
 if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex});state.debts=state.debts.filter(function(d){return !d.ex});state.routines=state.routines.filter(function(r){return !r.ex});Object.keys(state.days).forEach(function(k){var d=state.days[k];if(d.learned&&d.learned.indexOf("Пример:")===0)delete state.days[k]});state.examples=false;state.exCleared2=1;save()}
+trashClean();
 housekeeping();
 /* first run: mark already-passed reminders as sent so the user isn't flooded */
 if(!state.settings.started){var n0=new Date(),T0=ymd(n0),H0=hm(n0);if(H0>=state.settings.morning)state.settings.sent.morning=T0;if(H0>=state.settings.evening)state.settings.sent.evening=T0;state.tasks.forEach(function(t){if(t.date===T0&&t.time&&H0>=t.time)t.notified=T0});state.settings.started=true;save()}
