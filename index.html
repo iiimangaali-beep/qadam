@@ -876,6 +876,11 @@ html,body{overscroll-behavior-y:none}
 .es-d small{font-size:10px;color:var(--muted);font-weight:700}
 .es-avg{display:grid;justify-items:end;gap:2px}.es-avg small{font-size:10.5px;color:var(--muted);font-weight:700}
 .es-avg b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+/* v31: drag blocks on home */
+.blk{-webkit-touch-callout:none;transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.dragging-blk .blk{-webkit-user-select:none;user-select:none}
+.blk.lift{position:relative;z-index:15;transition:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.28))}
+.dragging-blk{overflow-anchor:none}
 </style>
 
 <div class="wrap">
@@ -1172,7 +1177,7 @@ function renderToday(){
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
     learned:function(){return '<h2>Что я узнал сегодня?</h2><textarea class="note" id="learned" rows="2" placeholder="Одна строка: новая мысль, навык, факт">'+esc(d.learned||"")+'</textarea>'}
   };
-  var SZ=state.settings.sizes||{};view.innerHTML=examplesBar()+layoutOrder().filter(function(k){return !(state.settings.hidden||{})[k]&&B[k]}).map(function(k){var h=B[k]();return h?'<div class="blk sz-'+(SZ[k]||"m")+'">'+h+'</div>':""}).join("");
+  var SZ=state.settings.sizes||{};view.innerHTML=examplesBar()+layoutOrder().filter(function(k){return !(state.settings.hidden||{})[k]&&B[k]}).map(function(k){var h=B[k]();return h?'<div class="blk sz-'+(SZ[k]||"m")+'" data-k="'+k+'">'+h+'</div>':""}).join("");
 }
 var QUOTES=[
  ["Білекті бірді жығар, білімді мыңды жығар.","Қазақ мақалы"],
@@ -2338,7 +2343,7 @@ function openLayout(){
       (kind==="b"?'<button class="lay-b" data-hide="'+k+'" aria-pressed="'+!hid+'" aria-label="'+(hid?"Показать":"Скрыть")+'">'+(hid?"🙈":"👁")+'</button>':"")+
       '<button class="lay-b" data-mv="'+kind+'|'+i+'|-1" aria-label="Выше"'+(i?"":" disabled")+'>↑</button><button class="lay-b" data-mv="'+kind+'|'+i+'|1" aria-label="Ниже"'+(i<order.length-1?"":" disabled")+'>↓</button></li>'}).join("")}
   function draw(){
-    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ly-h"><h3 id="ly-h">🧩 Орналасу</h3><p class="small" style="margin:0">Стрелкалармен ретін ауыстыр, 👁 арқылы жасыр не көрсет, S · M · L арқылы өлшемін таңда.</p>'+
+    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ly-h"><h3 id="ly-h">🧩 Орналасу</h3><p class="small" style="margin:0">Кеңес: басты бетте блокты саусақпен басып тұрып, жоғары-төмен жылжытуға болады. Мұнда стрелкалармен ретін ауыстыр, 👁 арқылы жасыр не көрсет, S · M · L арқылы өлшемін таңда.</p>'+
       '<h4 class="th-h">Экран «Сегодня»</h4><ul class="lay">'+rows("b",layoutOrder(),BLOCKS)+'</ul>'+
       '<h4 class="th-h">Плиткалар (басты бетте)</h4><ul class="lay">'+TILES.map(function(t){var o=!!tilesOn()[t[0]];return '<li class="lay-row tile-row'+(o?"":" off")+'"><span class="lay-n">'+t[2]+' '+esc(t[1])+'</span><button class="lay-b" data-tl="'+t[0]+'" aria-pressed="'+o+'">'+(o?"👁":"🙈")+'</button></li>'}).join("")+'</ul>'+
       '<h4 class="th-h">Нижнее меню</h4><ul class="lay">'+rows("t",tabOrder(),TABS)+'</ul>'+
@@ -2612,6 +2617,31 @@ function tick(){
   if(changed)save();
 }
 if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex});state.debts=state.debts.filter(function(d){return !d.ex});state.routines=state.routines.filter(function(r){return !r.ex});Object.keys(state.days).forEach(function(k){var d=state.days[k];if(d.learned&&d.learned.indexOf("Пример:")===0)delete state.days[k]});state.examples=false;state.exCleared2=1;save()}
+/* ---------- home: press and hold a block, then drag it up or down ---------- */
+(function(){var lp=null,dg=null,noClick=0;
+  function cancel(){if(lp){clearTimeout(lp.timer);lp=null}}
+  function start(blk,y){var all=[].slice.call(view.querySelectorAll(".blk"));if(all.length<2)return;
+    dg={blk:blk,all:all,y0:y,idx:all.indexOf(blk),to:all.indexOf(blk),rects:all.map(function(b){return b.getBoundingClientRect()}),scr:window.scrollY};
+    document.body.classList.add("dragging-blk");blk.classList.add("lift");try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  function move(y){if(!dg)return;var dy=y-dg.y0+(window.scrollY-dg.scr);dg.blk.style.transform="translateY("+dy+"px) scale(1.02)";
+    var r=dg.rects[dg.idx],mid=r.top+r.height/2+dy,to=dg.idx;
+    dg.rects.forEach(function(rc,i){var m=rc.top+rc.height/2;if(i<dg.idx&&mid<m)to=Math.min(to,i);if(i>dg.idx&&mid>m)to=Math.max(to,i)});
+    dg.to=to;var h=r.height+12;
+    dg.all.forEach(function(b,i){if(b===dg.blk)return;var s=0;if(dg.idx<to&&i>dg.idx&&i<=to)s=-h;if(dg.idx>to&&i<dg.idx&&i>=to)s=h;b.style.transform=s?"translateY("+s+"px)":""});
+    if(y<80)window.scrollBy(0,-8);else if(y>window.innerHeight-120)window.scrollBy(0,8)}
+  function end(){if(!dg)return;var d=dg;dg=null;document.body.classList.remove("dragging-blk");noClick=Date.now();
+    d.all.forEach(function(b){b.style.transform="";b.classList.remove("lift")});
+    if(d.to!==d.idx){var vis=d.all.map(function(b){return b.dataset.k}),k=vis.splice(d.idx,1)[0];vis.splice(d.to,0,k);
+      var full=layoutOrder(),slots=[];full.forEach(function(x,i){if(d.all.some(function(b){return b.dataset.k===x}))slots.push(i)});
+      slots.forEach(function(pos,i){full[pos]=vis[i]});state.settings.layout=full;save();render();toast("Орны ауысты")}}
+  view.addEventListener("touchstart",function(e){if(tab!=="today"||e.touches.length!==1)return;var blk=e.target.closest(".blk");if(!blk||e.target.closest("input,textarea,select"))return;
+    var t=e.touches[0];cancel();lp={x:t.clientX,y:t.clientY,timer:setTimeout(function(){lp=null;start(blk,t.clientY)},450)}},{passive:true});
+  view.addEventListener("touchmove",function(e){var t=e.touches[0];if(lp&&(Math.abs(t.clientX-lp.x)>10||Math.abs(t.clientY-lp.y)>10))cancel();if(dg){e.preventDefault();move(t.clientY)}},{passive:false});
+  view.addEventListener("touchend",function(){cancel();end()});view.addEventListener("touchcancel",function(){cancel();end()});
+  view.addEventListener("click",function(e){if(Date.now()-noClick<400){e.stopPropagation();e.preventDefault()}},true);
+  view.addEventListener("contextmenu",function(e){if(e.target.closest(".blk")&&tab==="today")e.preventDefault()});
+})();
+
 /* ---------- pull down at the top to refresh (iPhone-style spinner) ---------- */
 (function(){
   var bars="";for(var i=0;i<12;i++)bars+='<rect x="13" y="2" width="2.6" height="7.5" rx="1.3" fill="currentColor" opacity="'+(0.25+i*0.0625).toFixed(2)+'" transform="rotate('+(i*30)+' 14.3 14)"/>';
@@ -2621,7 +2651,7 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
   function setPos(d){var k=Math.min(1,d/GO);ptr.style.transform="translate(-50%,"+(d*0.6-40)+"px) rotate("+(d*3)+"deg)";ptr.style.opacity=k}
   document.addEventListener("touchstart",function(e){if(blocked()||window.scrollY>0||e.touches.length!==1){sy=null;return}var t=e.target;if(t.closest&&t.closest("textarea,input,select,.dn-wrap"))
     {sy=null;return}sy=e.touches[0].clientY;dy=0;ptr.classList.remove("spin","back")},{passive:true});
-  document.addEventListener("touchmove",function(e){if(sy===null)return;var d=e.touches[0].clientY-sy;if(d<=0||window.scrollY>0){dy=0;setPos(0);return}dy=Math.min(MAX,d*0.55);setPos(dy)},{passive:true});
+  document.addEventListener("touchmove",function(e){if(sy===null)return;if(document.body.classList.contains("dragging-blk")){sy=null;dy=0;setPos(0);return}var d=e.touches[0].clientY-sy;if(d<=0||window.scrollY>0){dy=0;setPos(0);return}dy=Math.min(MAX,d*0.55);setPos(dy)},{passive:true});
   document.addEventListener("touchend",function(){if(sy===null)return;sy=null;
     if(dy>=GO){busy=true;ptr.classList.add("spin");ptr.style.transform="translate(-50%,"+(GO*0.6-40)+"px)";ptr.style.opacity=1;
       var done=function(){location.reload()};try{if(swReg&&swReg.update)swReg.update().then(function(){setTimeout(done,350)},function(){setTimeout(done,350)});else setTimeout(done,600)}catch(e){setTimeout(done,600)}}
