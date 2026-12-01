@@ -811,6 +811,13 @@ html,body{overscroll-behavior-y:none}
 .fc.on{background:var(--accent);color:#fff}
 .fc.add{background:transparent;border:1.5px dashed var(--line);box-shadow:none;color:var(--muted)}
 .fc-tools{display:flex;gap:16px;margin:-4px 4px 0;font-size:13px}
+/* v27: clean header, settings menu, block sizes */
+#open-lang,#open-goals,#open-trash{display:none!important}
+.blk.sz-s{zoom:.86}.blk.sz-l{zoom:1.14}
+.lay-sz{display:inline-flex;border-radius:8px;overflow:hidden;background:var(--soft);flex:none}
+.lay-sz button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;width:26px;height:28px;min-height:0;padding:0}
+.lay-sz button.on{background:var(--accent);color:#fff}
+.lay-row.tile-row .lay-n{flex:1}
 </style>
 
 <div class="wrap">
@@ -1099,7 +1106,7 @@ function renderToday(){
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
     learned:function(){return '<h2>Что я узнал сегодня?</h2><textarea class="note" id="learned" rows="2" placeholder="Одна строка: новая мысль, навык, факт">'+esc(d.learned||"")+'</textarea>'}
   };
-  view.innerHTML=examplesBar()+layoutOrder().filter(function(k){return !(state.settings.hidden||{})[k]&&B[k]}).map(function(k){return B[k]()}).join("");
+  var SZ=state.settings.sizes||{};view.innerHTML=examplesBar()+layoutOrder().filter(function(k){return !(state.settings.hidden||{})[k]&&B[k]}).map(function(k){var h=B[k]();return h?'<div class="blk sz-'+(SZ[k]||"m")+'">'+h+'</div>':""}).join("");
 }
 var QUOTES=[
  ["Білекті бірді жығар, білімді мыңды жығар.","Қазақ мақалы"],
@@ -1152,14 +1159,14 @@ function bento(){
   var rems=state.rems.filter(function(r){return remToday(r,T)}).length;
   var SP=[["12%","62%"],["30%","88%"],["70%","74%"]];
   function tile(cls,act,ico,title,sub){var sp=SP.map(function(s,i){return '<span class="spk s'+(i+1)+'" style="top:'+s[0]+';left:'+s[1]+'" aria-hidden="true">✦</span>'}).join("");var im=ICONS[ico];return '<button class="tile '+cls+'" data-tile="'+act+'"><span class="tile-t">'+title+'</span>'+(sub?'<span class="tile-s">'+sub+'</span>':"")+'<span class="ico" aria-hidden="true">'+(im&&ICON_DATA[im]?'<img src="'+ICON_DATA[im]+'" alt="" onerror="this.parentNode.textContent=this.dataset.e" data-e="'+ico+'">':ico)+'</span>'+sp+'</button>'}
-  return '<div class="bento">'+
-    tile("big","goals","🎯","Мақсаттар","Главные цели, под замком 🔒")+
-    tile("mid","plans","📅","Планы",rest?rest+" "+plural(rest,"дело","дела","дел")+" осталось":"всё сделано")+
-    tile("mid","de","📘","Deutsch",dd?dd+" "+plural(dd,"слово","слова","слов"):"на сегодня всё")+
-    '</div><div class="bento2">'+
-    tile("wide","debts","💰","Долги",debts?debts+" "+plural(debts,"запись","записи","записей"):"никто не должен")+
-    tile("sq","read","📖","Кітап","")+tile("sq","week","🏆","Неделя","")+tile("sq","rems","⏰","Напомнить","")+tile("sq gold","themes","🎨","Фон","")+'</div>';
+  var on=tilesOn(),W=[],Q=[];
+  var subs={goals:"Главные цели, под замком 🔒",plans:rest?rest+" "+plural(rest,"дело","дела","дел")+" осталось":"всё сделано",de:dd?dd+" "+plural(dd,"слово","слова","слов"):"на сегодня всё",debts:debts?debts+" "+plural(debts,"запись","записи","записей"):"никто не должен"};
+  TILES.forEach(function(t){if(!on[t[0]])return;if(t[3]==="w")W.push(tile("wide",t[0],t[2],t[1],subs[t[0]]||""));else Q.push(tile("sq"+(t[0]==="themes"?" gold":""),t[0],t[2],t[1],""))});
+  if(!W.length&&!Q.length)return "";
+  return '<div class="bento2">'+W.join("")+Q.join("")+'</div>';
 }
+var TILES=[["goals","Мақсаттар","🎯","w"],["plans","Планы","📅","w"],["de","Deutsch","📘","w"],["debts","Долги","💰","w"],["read","Кітап","📖","q"],["week","Неделя","🏆","q"],["rems","Напомнить","⏰","q"],["themes","Фон","🎨","q"]];
+function tilesOn(){var s=state.settings;if(!s.tilesOn)s.tilesOn={goals:1,read:1,rems:1};return s.tilesOn}
 function dueDebtsLine(){var T=today(),l=state.debts.filter(function(d){return left(d)>0&&d.due&&d.due<=T});if(!l.length)return "";var d=l[0];return '<button class="due-line" data-goto="debts"><span>💸 '+(l.length>1?"Сроки долгов: "+l.length+" "+plural(l.length,"запись","записи","записей"):(d.dir==="in"?esc(d.name)+" должен вернуть "+money(left(d)):"Вернуть "+esc(d.name)+" "+money(left(d))))+'</span><span class="go" style="color:var(--warn)">›</span></button>'}
 function eveStart(){var e=state.settings.evening||"21:00";var h=Math.max(0,+e.slice(0,2)-3);return pad(h)+e.slice(2)}
 
@@ -2245,7 +2252,7 @@ function openThemes(){
   });
 }
 /* ---------- layout: the user orders and hides blocks on Today and orders the bottom tabs ---------- */
-var BLOCKS=[["date","📆 Дата и сделано"],["tiles","🔲 Плитки"],["quote","💬 Мудрость дня"],["rems","⏰ Еске салғыштар"],["fin","💳 Финансы за день"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["energy","🔋 Энергия"],["de","🇩🇪 Немецкий"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["learned","💡 Что я узнал"]];
+var BLOCKS=[["date","📆 Дата и сделано"],["tiles","🔲 Плитки"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"],["quote","💬 Мудрость дня"]];
 var TABS=[["today","Сегодня"],["plans","Планы"],["de","Deutsch"],["week","Неделя"],["debts","Долги"],["fin","Финансы"]];
 function layoutOrder(){var o=(state.settings.layout||[]).filter(function(k){return BLOCKS.some(function(b){return b[0]===k})});BLOCKS.forEach(function(b){if(o.indexOf(b[0])<0)o.push(b[0])});return o}
 function tabOrder(){var o=(state.settings.tabs||[]).filter(function(k){return TABS.some(function(t){return t[0]===k})});TABS.forEach(function(t){if(o.indexOf(t[0])<0)o.push(t[0])});return o}
@@ -2254,20 +2261,24 @@ function openLayout(){
   var s=state.settings,bg=document.createElement("div");bg.className="sheet-bg";
   function name(list,k){var f=list.find(function(x){return x[0]===k});return f?f[1]:k}
   function rows(kind,order,list){return order.map(function(k,i){var hid=kind==="b"&&(s.hidden||{})[k];
-    return '<li class="lay-row'+(hid?" off":"")+'"><span class="lay-n">'+esc(name(list,k))+'</span>'+
+    var sz=(s.sizes||{})[k]||"m";
+    return '<li class="lay-row'+(hid?" off":"")+'"><span class="lay-n">'+esc(name(list,k))+'</span>'+(kind==="b"?'<span class="lay-sz" role="group" aria-label="Өлшемі">'+["s","m","l"].map(function(z){return '<button data-sz="'+k+'|'+z+'" class="'+(sz===z?"on":"")+'" aria-label="'+(z==="s"?"Кішкентай":z==="m"?"Орташа":"Үлкен")+'">'+(z==="s"?"S":z==="m"?"M":"L")+'</button>'}).join("")+'</span>':"")+
       (kind==="b"?'<button class="lay-b" data-hide="'+k+'" aria-pressed="'+!hid+'" aria-label="'+(hid?"Показать":"Скрыть")+'">'+(hid?"🙈":"👁")+'</button>':"")+
       '<button class="lay-b" data-mv="'+kind+'|'+i+'|-1" aria-label="Выше"'+(i?"":" disabled")+'>↑</button><button class="lay-b" data-mv="'+kind+'|'+i+'|1" aria-label="Ниже"'+(i<order.length-1?"":" disabled")+'>↓</button></li>'}).join("")}
   function draw(){
-    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ly-h"><h3 id="ly-h">🧩 Орналасу</h3><p class="small" style="margin:0">Стрелками меняй порядок, глазом скрывай ненужное. Всё сразу видно на экране.</p>'+
+    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ly-h"><h3 id="ly-h">🧩 Орналасу</h3><p class="small" style="margin:0">Стрелкалармен ретін ауыстыр, 👁 арқылы жасыр не көрсет, S · M · L арқылы өлшемін таңда.</p>'+
       '<h4 class="th-h">Экран «Сегодня»</h4><ul class="lay">'+rows("b",layoutOrder(),BLOCKS)+'</ul>'+
+      '<h4 class="th-h">Плиткалар (басты бетте)</h4><ul class="lay">'+TILES.map(function(t){var o=!!tilesOn()[t[0]];return '<li class="lay-row tile-row'+(o?"":" off")+'"><span class="lay-n">'+t[2]+' '+esc(t[1])+'</span><button class="lay-b" data-tl="'+t[0]+'" aria-pressed="'+o+'">'+(o?"👁":"🙈")+'</button></li>'}).join("")+'</ul>'+
       '<h4 class="th-h">Нижнее меню</h4><ul class="lay">'+rows("t",tabOrder(),TABS)+'</ul>'+
       '<div class="goal-act"><button class="btn accent" id="ly-done" style="flex:1">Готово</button><button class="link" id="ly-reset">Как было</button></div></div>';
   }
   draw();document.body.appendChild(bg);
   bg.addEventListener("click",function(e){
     if(e.target===bg||e.target.id==="ly-done"){bg.remove();render();return}
-    if(e.target.id==="ly-reset"){delete s.layout;delete s.tabs;s.hidden={};save();applyTabs();render();draw();return}
+    if(e.target.id==="ly-reset"){delete s.layout;delete s.tabs;delete s.sizes;delete s.tilesOn;s.hidden={};save();applyTabs();render();draw();return}
     var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.sz){var q=b.dataset.sz.split("|");s.sizes=s.sizes||{};s.sizes[q[0]]=q[1];save();render();draw();return}
+    if(b.dataset.tl){var to=tilesOn();if(to[b.dataset.tl])delete to[b.dataset.tl];else to[b.dataset.tl]=1;save();render();draw();return}
     if(b.dataset.hide){s.hidden=s.hidden||{};s.hidden[b.dataset.hide]=!s.hidden[b.dataset.hide];save();render();draw();return}
     if(b.dataset.mv){var p=b.dataset.mv.split("|"),i=+p[1],d=+p[2],arr=p[0]==="b"?layoutOrder():tabOrder(),j=i+d;if(j<0||j>=arr.length)return;var t=arr[i];arr[i]=arr[j];arr[j]=t;
       if(p[0]==="b")s.layout=arr;else{s.tabs=arr;applyTabs()}save();render();draw();
@@ -2278,10 +2289,12 @@ function openSettings(){
   var s=state.settings,st=notifStatus();
   var stTxt=st==="granted"?"Включены":st==="denied"?"Заблокированы в браузере":st==="unsupported"?"Этот браузер не умеет":"Ещё не включены";
   var bg=document.createElement("div");bg.className="sheet-bg";
-  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st-h"><h3 id="st-h">Напоминания</h3>'+
+  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st-h"><h3 id="st-h">⚙️ Баптаулар</h3>'+
     '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
+    '<div class="row"><div><b>🗑 Өшірілгендер</b><p>Өшірілген нәрселер 30 күн сақталады</p></div><button class="btn ghost" id="st-trash">Ашу</button></div>'+
+    '<div class="row"><div><b>🎯 Мақсаттар</b><p>PIN-кодпен құлыпталған</p></div><button class="btn ghost" id="st-goals">Ашу</button></div>'+
     '<div class="row"><div><b>🌐 Язык</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div>'+
-    '<div class="row"><div><b>🧩 Орналасу</b><p>Порядок блоков и меню, скрыть лишнее</p></div><button class="btn ghost" id="open-layout">Изменить</button></div>'+
+    '<div class="row"><div><b>🧩 Басты бет пен батырмалар</b><p>Ретін, өлшемін өзгерту, керек емесін жасыру</p></div><button class="btn accent" id="open-layout">Изменить</button></div>'+
     '<div class="row"><div><b>🎨 Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div>'+
     '<div class="row"><div><b>Утром: план на день</b><p>Сколько дел сегодня</p></div><input type="time" id="s-morning" value="'+s.morning+'"></div>'+
     '<div class="row"><div><b>Вечером: план на завтра</b><p>Энергия, что узнал, план на завтра</p></div><input type="time" id="s-evening" value="'+s.evening+'"></div>'+
@@ -2297,6 +2310,8 @@ function openSettings(){
     if(e.target===bg||e.target.id==="close-st")close();
     if(e.target.id==="open-themes"){close();openThemes();return}
     if(e.target.id==="open-layout"){close();openLayout();return}
+    if(e.target.id==="st-trash"){close();openTrash();return}
+    if(e.target.id==="st-goals"){close();Goals.open();return}
     if(e.target.id==="open-lang2"){close();openLang();return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
     if(e.target.id==="ask-perm"){try{Notification.requestPermission().then(function(p){close();openSettings();if(p==="granted")notify("Уведомления включены","Теперь я буду напоминать о делах.")})}catch(err){toast("Не получилось включить уведомления здесь.")}}
@@ -2540,6 +2555,7 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
     else{ptr.classList.add("back");setPos(0)}dy=0},{passive:true});
 })();
 
+if(state.settings&&state.settings.layoutV!==27){delete state.settings.layout;state.settings.layoutV=27;save()}
 trashClean();
 housekeeping();
 /* first run: mark already-passed reminders as sent so the user isn't flooded */
