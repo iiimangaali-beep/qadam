@@ -956,6 +956,12 @@ body{zoom:var(--fz,1)}
 .ff b{font-weight:700;font-size:15px}.ff span{color:var(--muted);font-size:14px;white-space:nowrap}
 .ff.on{box-shadow:inset 0 0 0 2px var(--accent)}.ff.on b::after{content:" ✓";color:var(--accent)}
 .tile.sq .tile-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:min(14px,3.4vw)}
+/* v37: small tiles always fill the row */
+.bento-q{display:grid;gap:12px;margin-top:12px}
+.bento-q.n2{grid-template-columns:1fr 1fr}.bento-q.n3{grid-template-columns:repeat(3,1fr)}.bento-q.n4{grid-template-columns:repeat(4,1fr)}
+.bento-q.n5,.bento-q.n6,.bento-q.n7,.bento-q.n8{grid-template-columns:repeat(4,1fr)}
+.bento-q .tile{grid-column:auto!important}
+.bento2:empty{display:none}
 </style>
 
 <div class="wrap">
@@ -1312,7 +1318,9 @@ function bento(){
   var subs={goals:"Главные цели, под замком 🔒",plans:rest?rest+" "+plural(rest,"дело","дела","дел")+" осталось":"всё сделано",de:dd?dd+" "+plural(dd,"слово","слова","слов"):"на сегодня всё",debts:debts?debts+" "+plural(debts,"запись","записи","записей"):"никто не должен"};
   TILES.forEach(function(t){if(!on[t[0]])return;if(t[0]==="goals"){W.push(tile("wide goals-t",t[0],t[2],t[1],'<span class="motto">Арманға жетудің жалғыз жолы — әрекет ету. Сондықтан әрекетіңді тоқтатпа: міндетті түрде Аллаһ әрекетіңе берекет береді.</span>'));return}if(t[3]==="w")W.push(tile("wide",t[0],t[2],t[1],subs[t[0]]||""));else Q.push(tile("sq"+(t[0]==="themes"?" gold":""),t[0],t[2],t[1],""))});
   if(!W.length&&!Q.length)return "";
-  return '<div class="bento2">'+W.join("")+Q.join("")+'</div>';
+  var QK=TILES.filter(function(t){return on[t[0]]&&t[3]!=="w"});
+  if(QK.length===1){var t1=QK[0];return '<div class="bento2">'+W.join("")+tile("wide"+(t1[0]==="themes"?" gold":""),t1[0],t1[2],t1[1],t1[0]==="gym"?"Тренировка, прогресс, план":t1[0]==="read"?"Читать и учить слова":t1[0]==="rems"?"Напоминания на сегодня":t1[0]==="week"?"Итоги недели":"")+'</div>'}
+  return '<div class="bento2">'+W.join("")+'</div>'+(Q.length?'<div class="bento-q n'+Q.length+'">'+Q.join("")+'</div>':'');
 }
 var TILES=[["goals","Мақсаттар","🎯","w"],["plans","Планы","📅","w"],["de","Deutsch","📘","w"],["debts","Долги","💰","w"],["read","Кітап","📖","q"],["week","Неделя","🏆","q"],["rems","Напомнить","⏰","q"],["themes","Фон","🎨","q"],["gym","Зал","💪","q"]];
 function tilesOn(){var s=state.settings;if(!s.tilesOn)s.tilesOn={goals:1,read:1,rems:1};return s.tilesOn}
