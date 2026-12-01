@@ -822,6 +822,8 @@ html,body{overscroll-behavior-y:none}
 .tile.goals-t{min-height:0;padding-right:96px!important;justify-content:flex-start}
 .tile.goals-t .tile-s{margin-top:6px;white-space:normal;max-width:none}
 .motto{display:block;font-family:"Cormorant Garamond","Cormorant","Didot","Bodoni 72","Baskerville","Hoefler Text","Georgia",serif;font-style:italic;font-weight:300;font-size:16.5px;line-height:1.35;letter-spacing:.01em;color:var(--ink);opacity:.82;text-wrap:pretty}
+.qs label{font-weight:800;font-size:15px;display:block;margin-bottom:6px}
+.qs-row{display:flex;gap:8px}.qs-row input{flex:1;min-width:0;font-size:16px}
 </style>
 
 <div class="wrap">
@@ -1450,12 +1452,13 @@ function finDayReport(T){var s=finSum(function(t){return t.date===T});var top={}
 function finAvgOut(days){var T=new Date(),sum=0;for(var i=1;i<=days;i++){var d=ymd(addDays(T,-i));sum+=finSum(function(t){return t.date===d}).o}return sum/days}
 function finCard(){
   var F=finInit(),T=today(),r=finDayReport(T),mr=monthRange(0),m=finSum(function(t){return t.date>=mr[0]&&t.date<=mr[1]}),avg=finAvgOut(7);
-  if(!F.tx.length)return '<button class="plan-cta" data-goto="fin"><div><b>💳 Финансы</b><span>Загрузи выписку карты, и я буду считать доходы и расходы</span></div><span class="go">›</span></button>';
+  var qs='<form class="qs" id="qs-form"><label for="qs-amt">💸 Бүгін қанша жұмсадың?</label><div class="qs-row"><input id="qs-amt" inputmode="numeric" placeholder="мысалы 3500 такси" autocomplete="off"><button class="btn accent" type="submit">Қосу</button></div>'+(r.o?'<p class="small" style="margin:4px 0 0">Бүгін жазылғаны: '+mneg(r.o)+'</p>':'')+'</form>';
+  if(!F.tx.length)return '<div class="card">'+qs+'</div>';
   var cmp=avg>0&&r.o>0?(r.o>avg*1.2?'<span class="neg">больше обычного</span>':r.o<avg*0.8?'<span class="pos">меньше обычного</span>':'<span class="small">как обычно</span>'):"";
   return '<button class="card fin-today" data-goto="fin"><div class="energy-head"><strong>💳 Финансы за сегодня</strong><span>'+cmp+'</span></div>'+
     '<div class="fin-2"><div><span class="small">Доход</span><b class="pos">'+mpos(r.i)+'</b></div><div><span class="small">Расход</span><b class="neg">'+mneg(r.o)+'</b></div></div>'+
     (r.top?'<p class="small" style="margin:8px 0 0">Больше всего: '+finCat(r.top)[1]+' '+esc(finCat(r.top)[2])+' · '+money(r.topAmt)+'</p>':'')+
-    '<p class="small" style="margin:4px 0 0">За месяц: '+mpos(m.i)+' · '+mneg(m.o)+'</p></button>';
+    '<p class="small" style="margin:4px 0 0">За месяц: '+mpos(m.i)+' · '+mneg(m.o)+'</p></button>'+'<div class="card" style="margin-top:8px">'+qs+'</div>';
 }
 var finSide=-1;
 function renderFin(){
@@ -1465,7 +1468,7 @@ function renderFin(){
   var m=finSum(inM),bal=m.i-m.o,md=parse(mr[0]);
   var pr=monthRange(finMonth-1),dom=finMonth===0?new Date().getDate():31,prEnd=ymd(new Date(parse(pr[0]).getFullYear(),parse(pr[0]).getMonth(),Math.min(dom,parse(pr[1]).getDate())));
   var pm=finSum(function(t){return inC(t)&&t.date>=pr[0]&&t.date<=prEnd});
-  var ch=pm.o>0?Math.round((m.o-pm.o)/pm.o*100):null;
+  var ch=pm.o>0&&m.o>0?Math.round((m.o-pm.o)/pm.o*100):null;
   var d3=finSum(function(t){return inC(t)&&t.date>ymd(addDays(new Date(),-3))&&t.date<=T});
   var share=m.i>0?Math.min(1,m.o/m.i):(m.o>0?1:0),C=2*Math.PI*44;
   var cats={};F.tx.forEach(function(t){if(inM(t)&&t.cat!=="own"&&(finSide<0?t.amt<0:t.amt>0))cats[t.cat]=(cats[t.cat]||0)+Math.abs(t.amt)});
@@ -2031,6 +2034,8 @@ view.addEventListener("focusin",function(e){if(e.target.id==="dn-in"||e.target.i
 view.addEventListener("focusout",function(e){var id=e.target.id;if((id!=="dn-in"&&id!=="dn-out")||dnBefore[id]===undefined)return;var dir=id.slice(3),now={};
   e.target.value.split("\n").forEach(function(l){now[l.trim()]=1});var gone=dnBefore[id].split("\n").map(function(l){return l.trim()}).filter(function(l){return l&&!now[l]&&/\d/.test(l)});
   delete dnBefore[id];if(gone.length){gone.forEach(function(l){trashPut("dnote",l,dir==="in"?"Менен қарыз алғандар":"Мен қарыз алғандар",{dir:dir,line:l})});save()}});
+view.addEventListener("submit",function(e){if(e.target.id!=="qs-form")return;e.preventDefault();var v=document.getElementById("qs-amt").value.trim(),m=/^([\d\s.,]+)\s*(к|k)?\s*(.*)$/i.exec(v);var a=m?num(m[1])*(m[2]?1000:1):0;
+  if(!(a>0)){toast("Соманы жаз, мысалы: 3500 такси");return}var note=(m[3]||"").trim();finInit().tx.push({id:uid(),date:today(),amt:-a,cat:finGuess(note,note,-a),note:note||"Күндік шығын",src:"hand",card:finTarget()});save();render();toast("Жазылды: −"+money(a))});
 view.addEventListener("keydown",function(e){if(e.target.id==="dq-in"&&e.key==="Enter"){e.preventDefault();quickDebt("in")}});
 view.addEventListener("input",function(e){if(e.target.id==="bw-q"){var l=document.getElementById("bw-list");if(l)l.innerHTML=bwItems(e.target.value)}});
 view.addEventListener("submit",function(e){if(e.target.id==="tr-form"){e.preventDefault();var q=document.getElementById("tr-q").value.trim();if(q)showTr(q,q,document.getElementById("tr-q"))}});
@@ -2537,6 +2542,7 @@ function tick(){
   state.debts.forEach(function(d){if(left(d)>0&&d.due===T&&H>=s.morning&&d.dueNote!==T){d.dueNote=T;changed=true;notify("Срок долга сегодня",d.dir==="in"?d.name+" должен вернуть "+money(left(d)):"Вернуть "+d.name+" "+money(left(d)))}});
   if(medTick(T,H))changed=true;
   if(remTick(T,H))changed=true;
+  if(H>=s.evening&&sent.finAsk!==T&&!(state.fin&&state.fin.tx.some(function(t){return t.date===T&&t.amt<0}))){sent.finAsk=T;changed=true;notify("💸 Бүгін қанша жұмсадың?","Басты бетте соманы жаз, бір секунд.")}
   if(H>=s.evening&&sent.fin!==T&&state.fin&&state.fin.tx.length){sent.fin=T;changed=true;var fr=finDayReport(T);notify("💳 Отчёт за день","Доход +"+money(fr.i)+", расход −"+money(fr.o)+(fr.top?". Больше всего: "+finCat(fr.top)[2]:""))}
   deInit();if(H>="19:00"&&sent.de!==T&&!state.de.streakDays[T]&&deDue().length){sent.de=T;changed=true;notify("🇩🇪 Время немецкого","Сегодня "+deDue().length+" "+plural(deDue().length,"слово","слова","слов")+". Пять минут!")}
   applyTheme();
