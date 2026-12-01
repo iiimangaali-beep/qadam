@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0D0C22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -673,6 +673,10 @@ body.noscroll{overflow:hidden}
 .goal-act .link{font-size:13px}
 .undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;gap:14px;background:#1C1C1E;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;font-size:14px;max-width:calc(100% - 32px)}
 .undo-bar button{background:transparent;border:0;color:#FFD86B;font:inherit;font-weight:800;padding:4px 2px;min-height:0;cursor:pointer}
+/* v17: no zoom when tapping fast (PIN keys, buttons) */
+html,body,button,a,input,select,textarea,label,.pin-k{touch-action:manipulation}
+.pin-k{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:16px}
 </style>
 
 <div class="wrap">
@@ -698,6 +702,7 @@ body.noscroll{overflow:hidden}
 </nav>
 
 
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()});var __lt=0;document.addEventListener("touchend",function(e){var n=Date.now();if(n-__lt<350&&e.target.closest&&e.target.closest(".pin-k,button")){e.preventDefault();e.target.closest(".pin-k,button").click()}__lt=n},{passive:false});</script>
 <script>
 (function(){
 "use strict";
