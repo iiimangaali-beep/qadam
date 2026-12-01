@@ -898,13 +898,24 @@ html,body{overscroll-behavior-y:none}
 .sheet::before{content:"";position:sticky;top:-12px;display:block;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:-10px auto 12px}
 .pl-date{display:flex;align-items:center;gap:10px;margin-top:6px}.pl-date span{font-weight:700}.pl-date input{flex:1;min-height:40px;font-size:16px}
 .wk-phone{display:block;margin:10px 4px 0;font-size:13.5px;text-align:left}
+/* v34: settings menu grouped */
+.st-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.st-q{display:grid;justify-items:start;gap:2px;text-align:left;background:var(--card);border:0;border-radius:16px;padding:12px 14px;color:var(--ink);min-height:0;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.06);cursor:pointer}
+.st-qi{font-size:24px;line-height:1.1}.st-q b{font-size:15px}.st-q small{font-size:12px;color:var(--muted)}
+.st-h{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.st-g{background:var(--card);border-radius:16px;padding:2px 14px;margin-top:10px}
+.st-gt{font-size:12px;font-weight:800;color:var(--muted);padding:10px 0 2px;letter-spacing:.03em}
+.st-g .row{border-top:1px solid var(--line)!important;padding:10px 0}
+.st-g .st-vis{border-top:1px solid var(--line)}
+.st-g .row:first-of-type{border-top:0}
+.st-g .row:has(#bk-save){flex-wrap:wrap}.st-g .row:has(#bk-save)>div:last-child{width:100%;justify-content:flex-end}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand"><i></i>Qadam<small id="today-label"></small></div>
     <div class="top-btns"><button class="icon-btn lang-btn" id="open-lang" aria-label="Язык"><img data-icon="globe_with_meridians" alt=""></button><button class="icon-btn acct" id="acct" hidden aria-label="Аккаунт и синхронизация"><span class="acct-i">☁</span><i aria-hidden="true"></i></button><button class="icon-btn goals-btn" id="open-goals" aria-label="Мақсаттар (с замком)"><img data-icon="bullseye" alt="" style="width:24px;height:24px"><i aria-hidden="true">🔒</i></button>
-    <button class="icon-btn trash-btn" id="open-trash" aria-label="Өшірілгендер">🗑</button><button class="icon-btn" id="open-settings" aria-label="Напоминания и настройки">
+    <button class="icon-btn trash-btn" id="open-trash" aria-label="Удалённые">🗑</button><button class="icon-btn" id="open-settings" aria-label="Напоминания и настройки">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
     </button></div>
   </header>
@@ -974,7 +985,7 @@ function load(){
 }
 var userTouched=false;document.addEventListener("pointerdown",function(){userTouched=true},true);document.addEventListener("keydown",function(){userTouched=true},true);
 var saveWarned=0;
-function save(){if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Сақталмады: телефондағы орын толды. Кітаптардан үлкен мәтінді өшіріп көр")},50)}}Cloud.push()}
+function save(){if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Не сохранилось: на телефоне кончилось место. Попробуй удалить большой текст из «Книг»")},50)}}Cloud.push()}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* ---------- account sync: signed in with your Claude account (Google/Gmail); data saved privately to it ---------- */
 var Cloud=(function(){
@@ -1101,16 +1112,16 @@ function trashRestore(x){
   else if(x.type==="fincard"){var F3=finInit();F3.cards.push(x.data.card);x.data.tx.forEach(function(t){F3.tx.push(t)})}
   else if(x.type==="dnote"){if(!state.dnotes)state.dnotes={in:"",out:""};var t=state.dnotes[x.data.dir]||"";state.dnotes[x.data.dir]=t+(t&&!/\n$/.test(t)?"\n":"")+x.data.line}
   state.trash=state.trash.filter(function(y){return y!==x});save()}
-var TRASH_T={fincard:"💳 Карта",task:"📅 Іс",routine:"↻ Қайталанатын іс",debt:"💸 Қарыз",dnote:"💸 Қарыз жазбасы"};
+var TRASH_T={fincard:"💳 Карта",task:"📅 Дело",routine:"↻ Повторяющееся дело",debt:"💸 Долг",dnote:"💸 Строка из долгов"};
 function openTrash(){trashClean();
   var bg=document.createElement("div");bg.className="sheet-bg";document.body.appendChild(bg);
   function draw(){var L=state.trash;
-    bg.innerHTML='<div class="sheet trash-sheet" role="dialog" aria-modal="true" aria-labelledby="tr-h"><div class="tr-head"><h3 id="tr-h">🗑 Өшірілгендер</h3><button class="step-x" id="tr-x" aria-label="Жабу">×</button></div>'+
-      '<p class="small" style="margin:0 0 6px">Өшірілген нәрсе осында '+TRASH_DAYS+' күн сақталады, сосын өзі жойылады. Мақсаттардан өшірілгендер PIN-мен қорғалған, олар «Мақсаттар» бөлімінің ең астында тұр.</p>'+
-      (L.length?'<ul class="tr-list">'+L.map(function(x){return '<li><div class="tr-txt"><span class="tr-type">'+esc(TRASH_T[x.type]||x.type)+' · тағы '+trashLeft(x.at)+' күн</span><b>'+esc(x.title)+'</b>'+(x.sub?'<span class="tr-sub">'+esc(x.sub)+'</span>':'')+'</div><button class="btn small-btn" data-tr="'+x.id+'">Қайтару</button></li>'}).join("")+'</ul>':'<p class="empty">Әзірге бос. Өшірілген нәрсе осында пайда болады.</p>')+'</div>'}
+    bg.innerHTML='<div class="sheet trash-sheet" role="dialog" aria-modal="true" aria-labelledby="tr-h"><div class="tr-head"><h3 id="tr-h">🗑 Удалённые</h3><button class="step-x" id="tr-x" aria-label="Закрыть">×</button></div>'+
+      '<p class="small" style="margin:0 0 6px">Удалённое хранится здесь '+TRASH_DAYS+' дней, потом исчезает само. Удалённое из целей защищено PIN-кодом и лежит в самом низу раздела «Цели».</p>'+
+      (L.length?'<ul class="tr-list">'+L.map(function(x){return '<li><div class="tr-txt"><span class="tr-type">'+esc(TRASH_T[x.type]||x.type)+' · ещё '+trashLeft(x.at)+' дн.</span><b>'+esc(x.title)+'</b>'+(x.sub?'<span class="tr-sub">'+esc(x.sub)+'</span>':'')+'</div><button class="btn small-btn" data-tr="'+x.id+'">Вернуть</button></li>'}).join("")+'</ul>':'<p class="empty">Пока пусто. Здесь появится то, что удалишь.</p>')+'</div>'}
   draw();
   bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="tr-x"){bg.remove();render();return}
-    var b=e.target.closest("[data-tr]");if(!b)return;var x=state.trash.find(function(y){return y.id===b.dataset.tr});if(x){trashRestore(x);toast("Қайтарылды: "+x.title);draw()}});
+    var b=e.target.closest("[data-tr]");if(!b)return;var x=state.trash.find(function(y){return y.id===b.dataset.tr});if(x){trashRestore(x);toast("Возвращено: "+x.title);draw()}});
 }
 function removeTask(t){if(!t.ex)trashPut("task",t.title,t.date?nice(t.date)+(t.time?" "+t.time:""):"",t);if(t.rid)state.skip[t.rid+"@"+t.date]=1;state.tasks=state.tasks.filter(function(x){return x!==t})}
 
@@ -1182,15 +1193,15 @@ function renderToday(){
     meds:function(){return medsCard()},
     fin:function(){return finCard()},
     debts:function(){return dueDebtsLine()+(isSunEve?'<div class="banner"><span>Итог недели готов</span><button data-goto="week">Открыть</button></div>':"")},
-    energy:function(){var LBL=["Белгіленбеген","Өте төмен","Төмен","Орташа","Жоғары","Өте жоғары"];
-      var wk="",avg=0,cnt=0;for(var j=6;j>=0;j--){var dk=ymd(addDays(new Date(),-j)),ev=(state.days[dk]||{}).energy||0;if(ev){avg+=ev;cnt++}wk+='<span class="es-d'+(j===0?" now":"")+'"><i style="height:'+(ev?ev*20:6)+'%" class="'+(ev?"":"no")+'"></i><small>'+(["Жс","Дс","Сс","Ср","Бс","Жм","Сн"])[parse(dk).getDay()]+'</small></span>'}
+    energy:function(){var LBL=["Не отмечено","Очень низкая","Низкая","Средняя","Высокая","Очень высокая"];
+      var wk="",avg=0,cnt=0;for(var j=6;j>=0;j--){var dk=ymd(addDays(new Date(),-j)),ev=(state.days[dk]||{}).energy||0;if(ev){avg+=ev;cnt++}wk+='<span class="es-d'+(j===0?" now":"")+'"><i style="height:'+(ev?ev*20:6)+'%" class="'+(ev?"":"no")+'"></i><small>'+(["Вс","Пн","Вт","Ср","Чт","Пт","Сб"])[parse(dk).getDay()]+'</small></span>'}
       var seg="";for(var k=1;k<=5;k++)seg+='<button data-energy="'+k+'" class="es-s'+(e&&k<=e?" on":"")+'" aria-pressed="'+(e===k)+'" aria-label="Энергия '+k+' из 5"><i></i><small>'+k+'</small></button>';
       return '<div class="card energy3"><div class="es-top"><span class="es-k">Энергия</span><span class="es-v">'+(e?'<b>'+e+'</b><span>/5</span>':'<span>—</span>')+'</span></div>'+
         '<div class="es-l">'+LBL[e]+'</div>'+
-        '<div class="es-bar" role="group" aria-label="Энергия деңгейі">'+seg+'</div>'+
-        '<p class="es-hint">'+(e?ENERGY_TXT[e]:"Бүгінгі деңгейді белгіле.")+'</p>'+
-        '<div class="es-foot"><div class="es-week">'+wk+'</div><div class="es-avg"><small>7 күн орташа</small><b>'+(cnt?(avg/cnt).toFixed(1):"—")+'</b></div></div>'+
-        '<details class="en-why"'+(d.note?" open":"")+'><summary>Ескертпе қосу</summary><textarea class="note" id="energy-note" rows="1" placeholder="Мысалы: аз ұйықтадым">'+esc(d.note||"")+'</textarea></details></div>'},
+        '<div class="es-bar" role="group" aria-label="Уровень энергии">'+seg+'</div>'+
+        '<p class="es-hint">'+(e?ENERGY_TXT[e]:"Отметь уровень на сегодня.")+'</p>'+
+        '<div class="es-foot"><div class="es-week">'+wk+'</div><div class="es-avg"><small>Среднее за 7 дней</small><b>'+(cnt?(avg/cnt).toFixed(1):"—")+'</b></div></div>'+
+        '<details class="en-why"'+(d.note?" open":"")+'><summary>Добавить заметку</summary><textarea class="note" id="energy-note" rows="1" placeholder="Например: мало спал">'+esc(d.note||"")+'</textarea></details></div>'},
     de:function(){return deCardLine()},
     planner:function(){return '<button class="plan-cta'+(eve?" hot":"")+'" id="open-planner"><div><b>План на завтра</b><span>'+(tmN?"Уже "+tmN+" "+plural(tmN,"дело","дела","дел")+". Добавить ещё в пару касаний":"Спланируй завтра в пару касаний")+'</span></div><span class="go">›</span></button>'},
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
@@ -1268,7 +1279,7 @@ function renderPlans(){
   future.forEach(function(t){if(!groups[t.date]){groups[t.date]=[];order.push(t.date)}groups[t.date].push(t)});
   view.innerHTML=examplesBar()+
     '<button class="plan-cta" id="open-planner"><div><b>🌙 План на завтра</b><span>Перенести, выбрать из подсказок, добавить</span></div><span class="go">›</span></button>'+
-    '<button class="link wk-phone" id="wk-phone">📲 Жексенбі сайын кешке iPhone жоспарды еске салсын</button>'+
+    '<button class="link wk-phone" id="wk-phone">📲 Каждое воскресенье вечером iPhone напомнит о планах</button>'+
     '<h2>Запланировать</h2><form id="plan-add" class="card"><input id="p-title" style="width:100%" placeholder="Что нужно сделать?" autocomplete="off" aria-label="Что нужно сделать">'+
     '<div class="form-grid"><label class="small">Дата<br><input id="p-date" type="date" value="'+tomorrow()+'" style="width:100%"></label><label class="small">Время напоминания<br><input id="p-time" type="time" style="width:100%"></label>'+
     '<label class="small full">Повторять<br><select id="p-rep" style="width:100%"><option value="">Не повторять</option><option value="all">Каждый день</option><option value="wk">По будням</option><option value="we">По выходным</option><option value="day">Каждую неделю в этот день</option></select></label>'+
@@ -1342,9 +1353,9 @@ function renderDebts(){
   view.innerHTML=examplesBar()+
     '<div class="debt-sum"><button class="ds in" data-df="in"><span>Мне должны</span><b>'+money(ins)+'</b><small>'+cIn+' '+plural(cIn,"человек","человека","человек")+'</small></button>'+
     '</div>'+
-    '<div class="dnote in"><h4>Менен қарыз алғандар</h4><div class="dn-wrap"><div class="dn-bd" id="dn-in-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.in)+'</div><textarea id="dn-in" class="dn-ta" rows="3" placeholder="Осында жаз: аты мен сомасы" spellcheck="false">'+esc(state.dnotes.in)+'</textarea></div><p class="dn-sum" id="dn-in-sum">'+dnSumText("in")+'</p></div>'+
-    '<div class="dnote out"><h4>Мен қарыз алғандар</h4><div class="dn-wrap"><div class="dn-bd" id="dn-out-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.out)+'</div><textarea id="dn-out" class="dn-ta" rows="3" placeholder="Осында жаз: аты мен сомасы" spellcheck="false">'+esc(state.dnotes.out)+'</textarea></div><p class="dn-sum" id="dn-out-sum">'+dnSumText("out")+'</p></div>'+
-    '<details class="dmore"'+(state.debts.some(function(d){return !d.ex&&left(d)>0})?' open':'')+'><summary>Батырмалармен есеп (мерзім, қайтару)</summary>'+'<div class="dq"><input id="dq-in" placeholder="Аты мен сомасы: Асан 20к" autocomplete="off" enterkeyhint="done" aria-label="Аты мен сомасы"><div class="dq-b"><button class="btn accent" data-dq="in">+ Маған қарыз</button><button class="btn ghost" data-dq="out">+ Мен қарызбын</button></div><div class="dq-links"><button class="link dq-more" id="add-debt">толық форма</button><button class="link dq-more" id="paste-debts">📋 тізімді қою</button></div></div>'+
+    '<div class="dnote in"><h4>Мне должны (кто занял у меня)</h4><div class="dn-wrap"><div class="dn-bd" id="dn-in-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.in)+'</div><textarea id="dn-in" class="dn-ta" rows="3" placeholder="Пиши сюда: имя и сумма" spellcheck="false">'+esc(state.dnotes.in)+'</textarea></div><p class="dn-sum" id="dn-in-sum">'+dnSumText("in")+'</p></div>'+
+    '<div class="dnote out"><h4>Я должен (у кого я занял)</h4><div class="dn-wrap"><div class="dn-bd" id="dn-out-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.out)+'</div><textarea id="dn-out" class="dn-ta" rows="3" placeholder="Пиши сюда: имя и сумма" spellcheck="false">'+esc(state.dnotes.out)+'</textarea></div><p class="dn-sum" id="dn-out-sum">'+dnSumText("out")+'</p></div>'+
+    '<details class="dmore"'+(state.debts.some(function(d){return !d.ex&&left(d)>0})?' open':'')+'><summary>Подробный учёт (сроки, возвраты)</summary>'+'<div class="dq"><input id="dq-in" placeholder="Имя и сумма: Асан 20к" autocomplete="off" enterkeyhint="done" aria-label="Имя и сумма"><div class="dq-b"><button class="btn accent" data-dq="in">+ Мне должны</button><button class="btn ghost" data-dq="out">+ Я должен</button></div><div class="dq-links"><button class="link dq-more" id="add-debt">полная форма</button><button class="link dq-more" id="paste-debts">📋 вставить список</button></div></div>'+
     '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="debt-q" type="search" placeholder="Найти: имя, сумма или заметка" value="'+esc(debtQ)+'" autocomplete="off" aria-label="Поиск по долгам"></div>'+
     '<div class="chips" style="margin-top:10px">'+F.map(function(f){return '<button class="chip'+(debtF===f[0]?" sel":"")+'" data-df="'+f[0]+'">'+f[1]+'</button>'}).join("")+'</div>'+
     '<div id="debt-list"></div></details>';
@@ -1412,9 +1423,9 @@ function parseDebtLine(v){v=v.trim();var m=/([\d][\d\s.,]*(?:к|k|мың|тыс)
   expr.replace(/([+\-]?)\s*([^+\-]+)/g,function(_,sg,n){var x=kNum(n);if(isNaN(x))ok=false;else tot+=(sg==="-"?-1:1)*x;return ""});
   if(!ok||!name||tot<=0)return null;return {name:name,amount:tot,note:/[+\-]/.test(expr)?expr.replace(/\s+/g,""):""}}
 function quickDebt(dir){var i=document.getElementById("dq-in");if(!i)return;var r=parseDebtLine(i.value);
-  if(!r){toast("Былай жаз: Асан 20к немесе Асан 20000");i.focus();return}
+  if(!r){toast("Былай жаз: Асан 20к или Асан 20000");i.focus();return}
   state.debts.push({id:uid(),dir:dir,name:r.name,amount:r.amount,date:today(),due:"",note:r.note,pays:[]});save();debtF="open";debtQ="";render();
-  toast(dir==="in"?r.name+" саған "+money(r.amount)+" қарыз":"Сен "+r.name+"-ға "+money(r.amount)+" қарызсың");var n=document.getElementById("dq-in");if(n)n.focus()}
+  toast(dir==="in"?r.name+" должен тебе "+money(r.amount):"Ты должен "+r.name+" "+money(r.amount));var n=document.getElementById("dq-in");if(n)n.focus()}
 function parseLineMulti(l){var r=parseDebtLine(l);if(!r)return null;if(!/\d/.test(r.name))return [r];
   var head="",m=/^(.*?)[—–]{1,}\s*(.*)$/.exec(l);if(m){head=m[1].trim();l=m[2]}
   var out=[],names=[],ok=true;l.split("+").forEach(function(seg){seg=seg.trim();if(!seg)return;var x=/^(.*?[^\d\s.,])\s*(\d[\d\s.,]*(?:к|k|мың|тыс)?)$/i.exec(seg);
@@ -1432,24 +1443,24 @@ function dnBackdrop(text){var lines=(text||"").split("\n"),kind=[],grp=[],g=-1,p
     kind[i]="b";grp[i]=-1;pend=-1});
   return lines.map(function(raw,i){var k=kind[i];return '<div class="dl k-'+k+(grp[i]>=0&&grp[i]%2?' z':'')+'">'+(raw?esc(raw):'​')+'</div>'}).join("")}
 function dnTot(dir){var r=parseDebtText((state.dnotes||{})[dir]);return {sum:r.ok.reduce(function(t,x){return t+x.amount},0),n:r.ok.length,bad:r.bad}}
-function dnSumText(dir){var t=dnTot(dir);return t.n?'Барлығы <b>'+money(t.sum)+'</b> · '+t.n+' адам'+(t.bad.length?'<br><span class="dn-bad">Түсінбедім: '+esc(t.bad.join("; "))+'</span>':''):'Әзірге бос'}
+function dnSumText(dir){var t=dnTot(dir);return t.n?'Всего <b>'+money(t.sum)+'</b> · '+t.n+' чел.'+(t.bad.length?'<br><span class="dn-bad">Не понял: '+esc(t.bad.join("; "))+'</span>':''):'Пока пусто'}
 function dnGrow(t){t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px"}
 function openDebtPaste(){
   var bg=document.createElement("div");bg.className="sheet-bg";
-  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dp-h"><h3 id="dp-h">Тізімді қою</h3>'+
-    '<p class="small" style="margin:0">Заметкадан тізімді көшіріп, осында қой. Әр жолда бір адам: <b>Асан 20к</b> немесе <b>Болат 2000+5000-1000</b>. Сомасыз жол (мысалы «Немец тілі») астындағы адамдарға белгі болады.</p>'+
-    '<div class="seg" role="radiogroup"><label><input type="radio" name="pdir" value="in" checked><span>Маған қарыз</span></label><label><input type="radio" name="pdir" value="out"><span>Мен қарызбын</span></label></div>'+
+  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dp-h"><h3 id="dp-h">Вставить список</h3>'+
+    '<p class="small" style="margin:0">Скопируй список из Заметок и вставь сюда. Одна строка — один человек: <b>Асан 20к</b> или <b>Болат 2000+5000-1000</b>. Строка без суммы (например «Немец тілі») станет пометкой для людей под ней.</p>'+
+    '<div class="seg" role="radiogroup"><label><input type="radio" name="pdir" value="in" checked><span>Мне должны</span></label><label><input type="radio" name="pdir" value="out"><span>Я должен</span></label></div>'+
     '<textarea class="note" id="dp-in" rows="9" placeholder="Асан 20к&#10;Үсен 2к&#10;&#10;Немец тілі&#10;Болат 3к"></textarea><p class="small" id="dp-prev" style="margin:0"></p>'+
-    '<div class="goal-act"><button class="btn accent" id="dp-go" style="flex:1">Қосу</button><button class="btn ghost" id="dp-x">Отмена</button></div></div>';
+    '<div class="goal-act"><button class="btn accent" id="dp-go" style="flex:1">Добавить</button><button class="btn ghost" id="dp-x">Отмена</button></div></div>';
   document.body.appendChild(bg);
   function parseAll(){return parseDebtText(bg.querySelector("#dp-in").value)}
-  function prev(){var r=parseAll(),sum=r.ok.reduce(function(t,x){return t+x.amount},0);bg.querySelector("#dp-prev").textContent=r.ok.length?r.ok.length+" адам, барлығы "+money(sum)+(r.bad.length?". Түсінбеген жол: "+r.bad.join("; "):""):""}
+  function prev(){var r=parseAll(),sum=r.ok.reduce(function(t,x){return t+x.amount},0);bg.querySelector("#dp-prev").textContent=r.ok.length?r.ok.length+" чел., всего "+money(sum)+(r.bad.length?". Не понял строки: "+r.bad.join("; "):""):""}
   bg.addEventListener("input",prev);
   bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="dp-x"){bg.remove();return}
-    if(e.target.id==="dp-go"){var r=parseAll();if(!r.ok.length){toast("Бірде-бір жол түсінікті емес. Былай жаз: Асан 20к");return}
+    if(e.target.id==="dp-go"){var r=parseAll();if(!r.ok.length){toast("Не понял ни одной строки. Пиши так: Асан 20к");return}
       var dir=bg.querySelector('input[name="pdir"]:checked').value,T=today(),n=0;
       r.ok.forEach(function(x){if(state.debts.some(function(d){return d.name===x.name&&d.amount===x.amount&&d.dir===dir}))return;state.debts.push({id:uid(),dir:dir,name:x.name,amount:x.amount,date:T,due:"",note:x.note,pays:[]});n++});
-      save();bg.remove();debtF="open";debtQ="";render();toast("Қосылды: "+n+" адам"+(r.bad.length?". Түсінбеген жол: "+r.bad.length:""))}});
+      save();bg.remove();debtF="open";debtQ="";render();toast("Добавлено: "+n+" чел."+(r.bad.length?". Не понял строки: "+r.bad.length:""))}});
   setTimeout(function(){bg.querySelector("#dp-in").focus()},50);
 }
 function onDebtClick(b){
@@ -1465,7 +1476,7 @@ function onDebtClick(b){
   if(a==="close"){d.closed=true;d.closedAt=today();save();render();toast("Долг закрыт: "+d.name);return true}
   if(a==="reopen"){d.closed=false;d.pays=[];save();render();return true}
   if(a==="del"){var di=state.debts.indexOf(d);state.debts.splice(di,1);if(!d.ex)trashPut("debt",d.name,money(d.amount)+(d.note?" · "+d.note:""),d);save();render();
-    document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var ub=document.createElement("div");ub.className="undo-bar";var us=document.createElement("span");us.textContent="Өшірілді: "+d.name;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){ub.remove();state.trash=state.trash.filter(function(x){return x.data!==d});state.debts.splice(di,0,d);save();render()};ub.appendChild(us);ub.appendChild(bt);document.body.appendChild(ub);setTimeout(function(){ub.remove()},5000);return true}
+    document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var ub=document.createElement("div");ub.className="undo-bar";var us=document.createElement("span");us.textContent="Удалено: "+d.name;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){ub.remove();state.trash=state.trash.filter(function(x){return x.data!==d});state.debts.splice(di,0,d);save();render()};ub.appendChild(us);ub.appendChild(bt);document.body.appendChild(ub);setTimeout(function(){ub.remove()},5000);return true}
   return true;
 }
 function onPaySubmit(form){
@@ -1482,7 +1493,7 @@ function mneg(x){return (x>0?'−':'')+money(x)}function mpos(x){return (x>0?'+'
 var FIN_CATS=[["food","🛒","Продукты"],["cafe","☕","Кафе и еда"],["taxi","🚕","Транспорт"],["home","🏠","Дом и связь"],["health","💊","Здоровье"],["shop","🛍️","Покупки"],["fun","🎮","Развлечения"],["edu","📚","Учёба"],["transfer","🔁","Переводы"],["cash","🏧","Снятие наличных"],["other","📦","Другое"],["salary","💼","Зарплата"],["inc_transfer","📥","Поступления"],["inc_other","💰","Другой доход"],["own","🔄","Между своими счетами"]];
 var FIN_IN={salary:1,inc_transfer:1,inc_other:1};
 var FIN_RULES=[[/magnum|small|galmart|green|анвар|anvar|дастархан|metro|ramstore|рамстор|продукт|market|маркет|супермаркет|toimart|той/i,"food"],[/glovo|wolt|chocofood|kfc|burger|mcdonald|starbucks|coffee|кофе|кафе|cafe|pizza|пицц|ресторан|restoran|sushi|суши|doner|донер|bakery|пекарн/i,"cafe"],[/yandex.?go|яндекс.?go|taxi|такси|uber|indrive|indriver|onay|онай|автобус|bus|азс|helios|sinooil|qazaqoil|gas|бензин|parking|парков/i,"taxi"],[/beeline|kcell|activ|tele2|altel|kazakhtelecom|казахтелеком|интернет|internet|коммунал|алсеко|alseco|ivc|ерц|аренд|квартир|электр|газ/i,"home"],[/аптек|apteka|pharm|клиник|clinic|стомат|med|invitro|олимп|kdl/i,"health"],[/kaspi.?магазин|kaspi.?shop|wildberries|ozon|lamoda|sulpak|mechta|technodom|ali|темир|магазин|shop|store/i,"shop"],[/kino|кино|cinema|steam|playstation|netflix|spotify|youtube|game|игр|chaplin|kinopark/i,"fun"],[/курс|школ|универ|univer|college|колледж|book|книг|udemy|coursera|оқу/i,"edu"],[/снятие|cash|банкомат|atm/i,"cash"]];
-function finInit(){if(!state.fin)state.fin={tx:[],budget:0};var F=state.fin;if(!F.cards||!F.cards.length){F.cards=[{id:"c1",name:"Негізгі карта"}]}if(F.sel&&!F.cards.some(function(c){return c.id===F.sel}))F.sel="";return F}
+function finInit(){if(!state.fin)state.fin={tx:[],budget:0};var F=state.fin;if(!F.cards||!F.cards.length){F.cards=[{id:"c1",name:"Основная карта"}]}if(F.sel&&!F.cards.some(function(c){return c.id===F.sel}))F.sel="";return F}
 function finCardOf(t){return t.card||"c1"}
 function finTarget(){var F=finInit();return F.sel||F.cards[0].id}
 function finCardName(id){var c=finInit().cards.find(function(x){return x.id===id});return c?c.name:""}
@@ -1540,7 +1551,7 @@ function finDayReport(T){var s=finSum(function(t){return t.date===T});var top={}
 function finAvgOut(days){var T=new Date(),sum=0;for(var i=1;i<=days;i++){var d=ymd(addDays(T,-i));sum+=finSum(function(t){return t.date===d}).o}return sum/days}
 function finCard(){
   var F=finInit(),T=today(),r=finDayReport(T),mr=monthRange(0),m=finSum(function(t){return t.date>=mr[0]&&t.date<=mr[1]}),avg=finAvgOut(7);
-  var qs='<form class="qs" id="qs-form"><label for="qs-amt">💸 Бүгін қанша жұмсадың?</label><div class="qs-row"><input id="qs-amt" inputmode="numeric" placeholder="мысалы 3500 такси" autocomplete="off"><button class="btn accent" type="submit">Қосу</button></div>'+(r.o?'<p class="small" style="margin:4px 0 0">Бүгін жазылғаны: '+mneg(r.o)+'</p>':'')+'</form>';
+  var qs='<form class="qs" id="qs-form"><label for="qs-amt">💸 Сколько потратил сегодня?</label><div class="qs-row"><input id="qs-amt" inputmode="numeric" placeholder="например 3500 такси" autocomplete="off"><button class="btn accent" type="submit">Добавить</button></div>'+(r.o?'<p class="small" style="margin:4px 0 0">Записано сегодня: '+mneg(r.o)+'</p>':'')+'</form>';
   if(!F.tx.length)return '<div class="card">'+qs+'</div>';
   var cmp=avg>0&&r.o>0?(r.o>avg*1.2?'<span class="neg">больше обычного</span>':r.o<avg*0.8?'<span class="pos">меньше обычного</span>':'<span class="small">как обычно</span>'):"";
   return '<button class="card fin-today" data-goto="fin"><div class="energy-head"><strong>💳 Финансы за сегодня</strong><span>'+cmp+'</span></div>'+
@@ -1565,8 +1576,8 @@ function renderFin(){
   var ck=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}),mx=ck.length?cats[ck[0]]:1;
   var list=F.tx.filter(function(t){return inM(t)&&(finFilter?t.cat===finFilter:(finSide<0?t.amt<0:t.amt>0))}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
   var groups={},order=[];list.forEach(function(t){if(!groups[t.date]){groups[t.date]=[];order.push(t.date)}groups[t.date].push(t)});
-  var cardsHtml='<div class="fc-row" role="tablist" aria-label="Карталар"><button class="fc'+(!F.sel?" on":"")+'" data-fcard="">Барлығы</button>'+F.cards.map(function(c){return '<button class="fc'+(F.sel===c.id?" on":"")+'" data-fcard="'+c.id+'">💳 '+esc(c.name)+'</button>'}).join("")+'<button class="fc add" data-fcardadd="1">+ карта</button></div>'+
-    (F.sel?'<div class="fc-tools"><button class="link" data-fcardren="'+F.sel+'">✎ атын өзгерту</button>'+(F.cards.length>1?'<button class="link danger" data-fcarddel="'+F.sel+'">🗑 картаны өшіру</button>':'')+'</div>':'');
+  var cardsHtml='<div class="fc-row" role="tablist" aria-label="Карталар"><button class="fc'+(!F.sel?" on":"")+'" data-fcard="">Все карты</button>'+F.cards.map(function(c){return '<button class="fc'+(F.sel===c.id?" on":"")+'" data-fcard="'+c.id+'">💳 '+esc(c.name)+'</button>'}).join("")+'<button class="fc add" data-fcardadd="1">+ карта</button></div>'+
+    (F.sel?'<div class="fc-tools"><button class="link" data-fcardren="'+F.sel+'">✎ переименовать</button>'+(F.cards.length>1?'<button class="link danger" data-fcarddel="'+F.sel+'">🗑 удалить карту</button>':'')+'</div>':'');
   var canUp=!!F.sel||F.cards.length===1,upName=finCardName(finTarget());
   view.innerHTML='<div class="fin-ui">'+cardsHtml+
     '<div class="fx-card fx-hero"><div class="fx-nav"><button data-fm="-1" aria-label="Предыдущий месяц">‹</button><span>'+MONTHS_N[md.getMonth()]+' '+md.getFullYear()+'</span><button data-fm="1" aria-label="Следующий месяц"'+(finMonth>=0?' disabled':'')+'>›</button></div>'+
@@ -1579,10 +1590,10 @@ function renderFin(){
     '<div class="fx-acts"><button class="fx-btn or" data-fadd="-1">− Расход</button><button class="fx-btn" data-fadd="1">+ Доход</button></div>'+
     '<div class="fx-seg" role="tablist"><button role="tab" aria-selected="'+(finSide>0)+'" class="'+(finSide>0?"on":"")+'" data-fside="1">Доходы</button><button role="tab" aria-selected="'+(finSide<0)+'" class="'+(finSide<0?"on":"")+'" data-fside="-1">Расходы</button></div>'+
     (ck.length?'<div class="fx-card fx-cats">'+ck.map(function(k){var c=finCat(k);return '<button class="fx-cat'+(finFilter===k?" on":"")+'" data-fcat="'+k+'"><span class="fx-ico">'+c[1]+'</span><span class="fx-cn"><b>'+(finSide<0?"−":"+")+money(cats[k])+'</b><span>'+esc(c[2])+'</span><i><em style="width:'+Math.max(3,Math.round(cats[k]/mx*100))+'%"></em></i></span></button>'}).join("")+'</div>':'<p class="fx-mut" style="text-align:center;margin:16px 0">'+(finSide<0?"Расходов в этом месяце нет.":"Доходов в этом месяце нет.")+'</p>')+
-    (canUp?'<div class="fx-card fx-kaspi"><div class="fin-k-head"><span class="fin-k-logo" aria-hidden="true">💳</span><div><b>'+esc(upName)+'</b><p class="fx-mut" style="margin:0">Осы картаның выпискасын жүкте, мен өзім санаттарға бөлемін</p></div></div>'+
-      '<div class="fx-acts" style="margin-top:10px"><label class="fx-btn or fin-up">📄 Выписка PDF<input type="file" id="fin-pdf" accept="application/pdf,.pdf" hidden></label><button class="fx-btn" id="fin-paste">📋 Хабарламаны қою</button></div><div class="fx-acts" style="margin-top:8px"><label class="fx-btn fin-up">📸 Банк скриншоттары<input type="file" id="fin-shots" accept="image/*" multiple hidden></label></div>'+
-      '<details class="fin-how"><summary>Выписканы қалай алуға болады?</summary><ol><li>Банк қосымшасын аш</li><li>Керекті картаны бас</li><li>«Выписка» деген жерді тап</li><li>Кезеңді таңда, мысалы айдың басынан</li><li>PDF етіп сақта</li><li>Осында «📄 Выписка PDF» басып, сол файлды таңда</li></ol><p class="fx-mut">Бір операция екі рет қосылмайды, сондықтан выписканы күнде жүктей беруге болады.</p></details></div>'
-      :'<div class="fx-card fx-kaspi"><p class="fx-mut" style="margin:0">Выписка жүктеу үшін жоғарыдан картаны таңда.</p></div>')+
+    (canUp?'<div class="fx-card fx-kaspi"><div class="fin-k-head"><span class="fin-k-logo" aria-hidden="true">💳</span><div><b>'+esc(upName)+'</b><p class="fx-mut" style="margin:0">Загрузи выписку этой карты, я сам разложу по категориям</p></div></div>'+
+      '<div class="fx-acts" style="margin-top:10px"><label class="fx-btn or fin-up">📄 Выписка PDF<input type="file" id="fin-pdf" accept="application/pdf,.pdf" hidden></label><button class="fx-btn" id="fin-paste">📋 Вставить уведомление</button></div><div class="fx-acts" style="margin-top:8px"><label class="fx-btn fin-up">📸 Скриншоты из банка<input type="file" id="fin-shots" accept="image/*" multiple hidden></label></div>'+
+      '<details class="fin-how"><summary>Как получить выписку?</summary><ol><li>Открой приложение банка</li><li>Нажми на нужную карту</li><li>Найди «Выписка»</li><li>Выбери период, например с начала месяца</li><li>Сохрани как PDF</li><li>Здесь нажми «📄 Выписка PDF» и выбери этот файл</li></ol><p class="fx-mut">Одна операция не добавится дважды, поэтому выписку можно загружать хоть каждый день.</p></details></div>'
+      :'<div class="fx-card fx-kaspi"><p class="fx-mut" style="margin:0">Чтобы загрузить выписку, выбери карту сверху.</p></div>')+
     '<h2 class="fx-h">Операции'+(finFilter?' <span class="fx-mut">'+finCat(finFilter)[1]+' '+esc(finCat(finFilter)[2])+' · <button class="link fx-link" data-fcat="">показать все</button></span>':'')+'</h2>'+
     (order.length?order.map(function(dt){return '<div class="fin-dh"><b>'+esc(relDay(dt))+'</b></div><div class="fx-card fin-list">'+groups[dt].map(function(t){var c=finCat(t.cat);
       return '<div class="fin-tx" data-ftx="'+t.id+'"><button class="fx-ico sm" data-fchange="'+t.id+'" aria-label="Категория: '+esc(c[2])+'">'+c[1]+'</button><div class="fin-tm"><b>'+esc(c[2])+'</b><span class="fx-mut fin-note">'+esc(t.note||"")+'</span></div><b class="fin-amt '+(t.amt>0?"fx-pos":"")+'">'+(t.amt>0?"+":"−")+money(Math.abs(t.amt))+'</b><button class="del" data-fdel="'+t.id+'" aria-label="Удалить">×</button></div>'+
@@ -1591,11 +1602,11 @@ function renderFin(){
 }
 function finCardForm(id){var F=finInit(),c=id&&F.cards.find(function(x){return x.id===id});
   var bg=document.createElement("div");bg.className="sheet-bg";
-  bg.innerHTML='<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="fc-h"><h3 id="fc-h">'+(c?"Картаның аты":"Жаңа карта")+'</h3><input id="fc-n" maxlength="30" placeholder="Мысалы: Halyk, Freedom, Jusan" value="'+esc(c?c.name:"")+'" autocomplete="off" style="width:100%">'+
-    '<button class="btn accent" type="submit" style="width:100%;margin-top:12px">Сақтау</button><button class="btn ghost" type="button" id="fc-x" style="width:100%;margin-top:8px">Бас тарту</button></form>';
+  bg.innerHTML='<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="fc-h"><h3 id="fc-h">'+(c?"Название карты":"Новая карта")+'</h3><input id="fc-n" maxlength="30" placeholder="Например: Halyk, Freedom, Jusan" value="'+esc(c?c.name:"")+'" autocomplete="off" style="width:100%">'+
+    '<button class="btn accent" type="submit" style="width:100%;margin-top:12px">Сохранить</button><button class="btn ghost" type="button" id="fc-x" style="width:100%;margin-top:8px">Отмена</button></form>';
   document.body.appendChild(bg);
   bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="fc-x")bg.remove()});
-  bg.addEventListener("submit",function(e){e.preventDefault();var n=bg.querySelector("#fc-n").value.trim();if(!n)return;if(c)c.name=n;else{var nc={id:uid(),name:n};F.cards.push(nc);F.sel=nc.id}save();bg.remove();render();toast(c?"Аты өзгерді":"Карта қосылды: "+n)});
+  bg.addEventListener("submit",function(e){e.preventDefault();var n=bg.querySelector("#fc-n").value.trim();if(!n)return;if(c)c.name=n;else{var nc={id:uid(),name:n};F.cards.push(nc);F.sel=nc.id}save();bg.remove();render();toast(c?"Название изменено":"Карта добавлена: "+n)});
   setTimeout(function(){bg.querySelector("#fc-n").focus()},50);
 }
 function finForm(sign){
@@ -1627,8 +1638,8 @@ function onFinClick(b){
   if(b.dataset.fcardadd){finCardForm(null);return true}
   if(b.dataset.fcardren){finCardForm(b.dataset.fcardren);return true}
   if(b.dataset.fcarddel){var F2=finInit(),cid=b.dataset.fcarddel,card=F2.cards.find(function(c){return c.id===cid});if(!card||F2.cards.length<2)return true;
-    var txs=F2.tx.filter(function(t){return finCardOf(t)===cid});trashPut("fincard",card.name,txs.length+" операция",{card:card,tx:txs});
-    F2.cards=F2.cards.filter(function(c){return c!==card});F2.tx=F2.tx.filter(function(t){return finCardOf(t)!==cid});F2.sel="";save();render();toast("Карта өшірілді. 30 күн 🗑 ішінде тұрады");return true}
+    var txs=F2.tx.filter(function(t){return finCardOf(t)===cid});trashPut("fincard",card.name,txs.length+" операций",{card:card,tx:txs});
+    F2.cards=F2.cards.filter(function(c){return c!==card});F2.tx=F2.tx.filter(function(t){return finCardOf(t)!==cid});F2.sel="";save();render();toast("Карта удалена. 30 дней лежит в «Удалённых»");return true}
   if(b.dataset.fm){finMonth=Math.min(0,finMonth+(+b.dataset.fm));finFilter="";render();return true}
   if(b.dataset.fadd){finForm(+b.dataset.fadd);return true}
   if(b.id==="fin-paste"){finPaste();return true}
@@ -1640,9 +1651,9 @@ function onFinClick(b){
   return false;
 }
 view.addEventListener("change",function(e){if(e.target.id!=="fin-pdf"||!e.target.files[0])return;var f=e.target.files[0];toast("Читаю выписку…");
-  pdfText(f).then(function(txt){var l=parseKaspi(txt);if(!l.length)l=parseGenericStatement(txt);if(!l.length){toast("Бұл файлдан операция таппадым. Маған осы банктің выпискасын көрсетсең, оқуды үйретемін");return}
+  pdfText(f).then(function(txt){var l=parseKaspi(txt);if(!l.length)l=parseGenericStatement(txt);if(!l.length){toast("Не нашёл операций в этом файле. Покажи Claude выписку этого банка — научу читать её");return}
     var n=finAdd(l,"kaspi");var ds=l.map(function(t){return t.date}).sort();var last=parse(ds[ds.length-1]),nw=new Date();finMonth=Math.min(0,(last.getFullYear()-nw.getFullYear())*12+last.getMonth()-nw.getMonth());finFilter="";render();toast(finCardName(finTarget())+": добавлено "+n+" из "+l.length+" операций ("+nice(ds[0])+" – "+nice(ds[ds.length-1])+")")})
-  .catch(function(err){toast("Не получилось открыть PDF"+(err&&err.name==="PasswordException"?": файл под паролем":"")+". Попробуй «📸 Банк скриншоттары»")});e.target.value=""});
+  .catch(function(err){toast("Не получилось открыть PDF"+(err&&err.name==="PasswordException"?": файл под паролем":"")+". Попробуй «📸 Скриншоты из банка»")});e.target.value=""});
 function shrinkImg(f){return new Promise(function(res){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b||f)},"image/jpeg",.85)};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
 /* screenshots without Claude: read text on the phone (Tesseract, files in ocr/) and parse Kaspi rows */
 function ocrKaspi(text,T){
@@ -1749,21 +1760,21 @@ function remICS(list){function d8(dt){return dt.replace(/-/g,"")}function t6(t){
     L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:PT0M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:-PT10M","END:VALARM","END:VEVENT")});
   L.push("END:VCALENDAR");return L.join("\r\n")}
 function weekPlanToPhone(){var ev=state.settings.evening||"21:00",d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));var day=ymd(d).replace(/-/g,""),t=ev.replace(":","")+"00",url=location.href.split("#")[0].split("?")[0];
-  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","BEGIN:VEVENT","UID:qadam-weekplan@qadam","DTSTAMP:"+day+"T000000Z","DTSTART:"+day+"T"+t,"DTEND:"+day+"T"+t.slice(0,2)+"1500","RRULE:FREQ=WEEKLY;BYDAY=SU","SUMMARY:📅 Келесі аптаның жоспарын қара","URL:"+url,"DESCRIPTION:Qadam ашып, «Планы» бетін қара: "+url,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Келесі аптаның жоспарын қара","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
-  var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);a.download="qadam-apta.ics";document.body.appendChild(a);a.click();a.remove();toast("Ашылған терезеде «Добавить» бас")}
-function remToPhone(list){if(!list.length){toast("Алдымен жоғарыда еске салғышты жазып, «Добавить» бас");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
-  toast("Ашылған терезеде «Добавить все» бас")}
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","BEGIN:VEVENT","UID:qadam-weekplan@qadam","DTSTAMP:"+day+"T000000Z","DTSTART:"+day+"T"+t,"DTEND:"+day+"T"+t.slice(0,2)+"1500","RRULE:FREQ=WEEKLY;BYDAY=SU","SUMMARY:📅 Посмотри планы на неделю","URL:"+url,"DESCRIPTION:Открой Qadam, вкладку «Планы»: "+url,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Посмотри планы на неделю","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);a.download="qadam-apta.ics";document.body.appendChild(a);a.click();a.remove();toast("В открывшемся окне нажми «Добавить»")}
+function remToPhone(list){if(!list.length){toast("Сначала напиши напоминание сверху и нажми «Добавить»");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
+  toast("В открывшемся окне нажми «Добавить все»")}
 function openRems(focusNew){
   var bg=document.createElement("div");bg.className="sheet-bg";
   function draw(){
     bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rm-h"><h3 id="rm-h">Еске салғыштар</h3>'+
-      '<p class="small" style="margin:0">Qadam ашық тұрса — қатты сигнал мен үлкен терезе шығады. Қосымша жабық болса да ұмытпау үшін төмендегі «📲 iPhone-ға қосу» батырмасын бас: еске салғыштар телефонның күнтізбесіне түседі, сонда уақыты келгенде телефон өзі дыбыспен «Не забудь» деп ескертеді.</p>'+
+      '<p class="small" style="margin:0">Если Qadam открыт — будет громкий сигнал и большое окно. Чтобы напоминало, даже когда приложение закрыто, нажми внизу «📲 Добавить в iPhone»: напоминания попадут в календарь телефона, и в нужное время iPhone сам со звуком скажет «Не забудь».</p>'+
       '<div class="rem-form"><input id="rf-text" placeholder="О чём напомнить?" aria-label="О чём напомнить" maxlength="80">'+
       '<div class="add"><input type="time" id="rf-time" value="'+addMin(hm(new Date()),30).slice(0,4)+'0" aria-label="Время"><select id="rf-rep" aria-label="Повтор"><option value="day">Каждый день</option><option value="wd">По будням</option><option value="once">Только сегодня</option></select></div>'+
       '<div class="chips">'+REM_SUG.map(function(s){return '<button class="chip" data-rsug="'+esc(s[0])+'" data-rtime="'+s[1]+'">'+esc(s[0])+'</button>'}).join("")+'</div>'+
       '<button class="btn accent" id="rf-add" style="width:100%">Добавить</button></div>'+
       (state.rems.length?'<div class="rem-list">'+state.rems.slice().sort(function(a,b){return a.time<b.time?-1:1}).map(function(r){return '<div class="rem-row"><span class="rem-t">'+r.time+'</span><span class="rem-x">'+esc(r.text)+'<small>'+(r.rep==="once"?(r.date===today()?"сегодня":r.date):REM_REP[r.rep])+'</small></span><button class="link danger" data-rm-rem="'+r.id+'">Удалить</button></div>'}).join("")+'</div>':"")+
-      '<button class="btn '+(state.rems.length?"accent":"ghost")+'" id="rf-phone" style="width:100%;margin-top:10px">📲 iPhone-ға қосу (қосымша жабық болса да ескертеді)</button>'+
+      '<button class="btn '+(state.rems.length?"accent":"ghost")+'" id="rf-phone" style="width:100%;margin-top:10px">📲 Добавить в iPhone (напомнит, даже если приложение закрыто)</button>'+
       '<button class="btn ghost" id="rf-done" style="width:100%;margin-top:10px">Готово</button></div>';
   }
   draw();document.body.appendChild(bg);if(focusNew)setTimeout(function(){var i=bg.querySelector("#rf-text");if(i)i.focus()},50);
@@ -1775,7 +1786,7 @@ function openRems(focusNew){
     if(b.id==="rf-add"){var tx=bg.querySelector("#rf-text").value.trim(),tm=bg.querySelector("#rf-time").value,rp=bg.querySelector("#rf-rep").value;
       if(!tx){bg.querySelector("#rf-text").focus();toast("Напиши, о чём напомнить");return}if(!tm){toast("Выбери время");return}
       var r={id:uid(),text:tx,time:tm,rep:rp};if(rp==="once")r.date=hm(new Date())>tm?tomorrow():today();
-      state.rems.push(r);if(hm(new Date())>=tm&&r.rep!=="once")state.remSent[remKey(today(),r)]=2;save();remUnlock();toast("Қосылды. Енді «📲 iPhone-ға қосу» бас, сонда қосымша жабық болса да ескертеді");draw();return}
+      state.rems.push(r);if(hm(new Date())>=tm&&r.rep!=="once")state.remSent[remKey(today(),r)]=2;save();remUnlock();toast("Добавлено. Теперь нажми «📲 Добавить в iPhone», чтобы напоминало даже при закрытом приложении");draw();return}
     if(b.dataset.rmRem){state.rems=state.rems.filter(function(r){return r.id!==b.dataset.rmRem});save();draw()}
   });
 }
@@ -2137,9 +2148,9 @@ var dnBefore={};
 view.addEventListener("focusin",function(e){if(e.target.id==="dn-in"||e.target.id==="dn-out")dnBefore[e.target.id]=e.target.value});
 view.addEventListener("focusout",function(e){var id=e.target.id;if((id!=="dn-in"&&id!=="dn-out")||dnBefore[id]===undefined)return;var dir=id.slice(3),now={};
   e.target.value.split("\n").forEach(function(l){now[l.trim()]=1});var gone=dnBefore[id].split("\n").map(function(l){return l.trim()}).filter(function(l){return l&&!now[l]&&/\d/.test(l)});
-  delete dnBefore[id];if(gone.length){gone.forEach(function(l){trashPut("dnote",l,dir==="in"?"Менен қарыз алғандар":"Мен қарыз алғандар",{dir:dir,line:l})});save()}});
+  delete dnBefore[id];if(gone.length){gone.forEach(function(l){trashPut("dnote",l,dir==="in"?"Мне должны (кто занял у меня)":"Я должен (у кого я занял)",{dir:dir,line:l})});save()}});
 view.addEventListener("submit",function(e){if(e.target.id!=="qs-form")return;e.preventDefault();var v=document.getElementById("qs-amt").value.trim(),m=/^([\d\s.,]+)\s*(к|k)?\s*(.*)$/i.exec(v);var a=m?num(m[1])*(m[2]?1000:1):0;
-  if(!(a>0)){toast("Соманы жаз, мысалы: 3500 такси");return}var note=(m[3]||"").trim();finInit().tx.push({id:uid(),date:today(),amt:-a,cat:finGuess(note,note,-a),note:note||"Күндік шығын",src:"hand",card:finTarget()});save();render();toast("Жазылды: −"+money(a))});
+  if(!(a>0)){toast("Напиши сумму, например: 3500 такси");return}var note=(m[3]||"").trim();finInit().tx.push({id:uid(),date:today(),amt:-a,cat:finGuess(note,note,-a),note:note||"Расход за день",src:"hand",card:finTarget()});save();render();toast("Записано: −"+money(a))});
 view.addEventListener("keydown",function(e){if(e.target.id==="dq-in"&&e.key==="Enter"){e.preventDefault();quickDebt("in")}});
 view.addEventListener("input",function(e){if(e.target.id==="bw-q"){var l=document.getElementById("bw-list");if(l)l.innerHTML=bwItems(e.target.value)}});
 view.addEventListener("submit",function(e){if(e.target.id==="tr-form"){e.preventDefault();var q=document.getElementById("tr-q").value.trim();if(q)showTr(q,q,document.getElementById("tr-q"))}});
@@ -2170,7 +2181,7 @@ function drawPlanner(){
   var someday=state.tasks.filter(function(t){return !t.done&&!t.date}).slice(0,6);
   var sug=suggestions(TM);
   var keep=plannerEl.querySelector("#pl-in"),val=keep?keep.value:"";
-  plannerEl.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pl-h"><h3 id="pl-h">План на '+(TM===today()?"сегодня":TM===tomorrow()?"завтра":"день")+'</h3><div class="pl-date"><span>'+cap(WD[tmd.getDay()])+'</span><input type="date" id="pl-date" value="'+TM+'" min="'+today()+'" aria-label="Қай күнге жоспар"></div><p class="small" style="margin:4px 0 0">Күнді өзің таңда. Нажимай, чтобы добавить, печатать почти не нужно.</p>'+
+  plannerEl.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pl-h"><h3 id="pl-h">План на '+(TM===today()?"сегодня":TM===tomorrow()?"завтра":"день")+'</h3><div class="pl-date"><span>'+cap(WD[tmd.getDay()])+'</span><input type="date" id="pl-date" value="'+TM+'" min="'+today()+'" aria-label="На какой день план"></div><p class="small" style="margin:4px 0 0">Дату можно выбрать самому. Нажимай, чтобы добавить, печатать почти не нужно.</p>'+
     '<h4>Уже на этот день · '+tl.length+'</h4>'+(tl.length?'<ul class="mini">'+tl.map(function(t){return '<li data-id="'+t.id+'"><span><span class="tm">'+(t.time||"—")+'</span>'+esc(t.title)+(t.rid?' <span class="rep">↻</span>':"")+'</span><button class="del" data-act="pdel" aria-label="Убрать">×</button></li>'}).join("")+'</ul>':'<p class="empty" style="padding:0">Пока пусто.</p>')+
     (left.length?'<h4>Не успел сегодня · перенести</h4><div class="chips">'+left.map(function(t){return '<button class="chip move" data-move="'+t.id+'">'+esc(t.title)+'</button>'}).join("")+(left.length>1?'<button class="chip" data-moveall="1" style="border-color:var(--accent);color:var(--accent)">Перенести все</button>':"")+'</div>':"")+
     (someday.length?'<h4>Из «Когда-нибудь»</h4><div class="chips">'+someday.map(function(t){return '<button class="chip move" data-move="'+t.id+'">'+esc(t.title)+'</button>'}).join("")+'</div>':"")+
@@ -2378,13 +2389,13 @@ function openLayout(){
   function name(list,k){var f=list.find(function(x){return x[0]===k});return f?f[1]:k}
   function rows(kind,order,list){return order.map(function(k,i){var hid=kind==="b"&&(s.hidden||{})[k];
     var sz=(s.sizes||{})[k]||"m";
-    return '<li class="lay-row'+(hid?" off":"")+'"><span class="lay-n">'+esc(name(list,k))+'</span>'+(kind==="b"?'<span class="lay-sz" role="group" aria-label="Өлшемі">'+["s","m","l"].map(function(z){return '<button data-sz="'+k+'|'+z+'" class="'+(sz===z?"on":"")+'" aria-label="'+(z==="s"?"Кішкентай":z==="m"?"Орташа":"Үлкен")+'">'+(z==="s"?"S":z==="m"?"M":"L")+'</button>'}).join("")+'</span>':"")+
+    return '<li class="lay-row'+(hid?" off":"")+'"><span class="lay-n">'+esc(name(list,k))+'</span>'+(kind==="b"?'<span class="lay-sz" role="group" aria-label="Размер">'+["s","m","l"].map(function(z){return '<button data-sz="'+k+'|'+z+'" class="'+(sz===z?"on":"")+'" aria-label="'+(z==="s"?"Маленький":z==="m"?"Средний":"Большой")+'">'+(z==="s"?"S":z==="m"?"M":"L")+'</button>'}).join("")+'</span>':"")+
       (kind==="b"?'<button class="lay-b" data-hide="'+k+'" aria-pressed="'+!hid+'" aria-label="'+(hid?"Показать":"Скрыть")+'">'+(hid?"🙈":"👁")+'</button>':"")+
       '<button class="lay-b" data-mv="'+kind+'|'+i+'|-1" aria-label="Выше"'+(i?"":" disabled")+'>↑</button><button class="lay-b" data-mv="'+kind+'|'+i+'|1" aria-label="Ниже"'+(i<order.length-1?"":" disabled")+'>↓</button></li>'}).join("")}
   function draw(){
-    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ly-h"><h3 id="ly-h">🧩 Орналасу</h3><p class="small" style="margin:0">Кеңес: басты бетте блокты саусақпен басып тұрып, жоғары-төмен жылжытуға болады. Мұнда стрелкалармен ретін ауыстыр, 👁 арқылы жасыр не көрсет, S · M · L арқылы өлшемін таңда.</p>'+
+    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ly-h"><h3 id="ly-h">🧩 Орналасу</h3><p class="small" style="margin:0">Совет: на главном экране блок можно зажать пальцем и перетащить. Здесь стрелками меняй порядок, 👁 — скрыть или показать, S · M · L — размер.</p>'+
       '<h4 class="th-h">Экран «Сегодня»</h4><ul class="lay">'+rows("b",layoutOrder(),BLOCKS)+'</ul>'+
-      '<h4 class="th-h">Плиткалар (басты бетте)</h4><ul class="lay">'+TILES.map(function(t){var o=!!tilesOn()[t[0]];return '<li class="lay-row tile-row'+(o?"":" off")+'"><span class="lay-n">'+t[2]+' '+esc(t[1])+'</span><button class="lay-b" data-tl="'+t[0]+'" aria-pressed="'+o+'">'+(o?"👁":"🙈")+'</button></li>'}).join("")+'</ul>'+
+      '<h4 class="th-h">Плитки на главном</h4><ul class="lay">'+TILES.map(function(t){var o=!!tilesOn()[t[0]];return '<li class="lay-row tile-row'+(o?"":" off")+'"><span class="lay-n">'+t[2]+' '+esc(t[1])+'</span><button class="lay-b" data-tl="'+t[0]+'" aria-pressed="'+o+'">'+(o?"👁":"🙈")+'</button></li>'}).join("")+'</ul>'+
       '<h4 class="th-h">Нижнее меню</h4><ul class="lay">'+rows("t",tabOrder(),TABS)+'</ul>'+
       '<div class="goal-act"><button class="btn accent" id="ly-done" style="flex:1">Готово</button><button class="link" id="ly-reset">Как было</button></div></div>';
   }
@@ -2405,30 +2416,35 @@ function openSettings(){
   var s=state.settings,st=notifStatus();
   var stTxt=st==="granted"?"Включены":st==="denied"?"Заблокированы в браузере":st==="unsupported"?"Этот браузер не умеет":"Ещё не включены";
   var bg=document.createElement("div");bg.className="sheet-bg";
-  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st-h"><h3 id="st-h">⚙️ Баптаулар</h3>'+
-    '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
-    '<div class="row"><div><b>🗑 Өшірілгендер</b><p>Өшірілген нәрселер 30 күн сақталады</p></div><button class="btn ghost" id="st-trash">Ашу</button></div>'+
-    '<div class="row"><div><b>🎯 Мақсаттар</b><p>PIN-кодпен құлыпталған</p></div><button class="btn ghost" id="st-goals">Ашу</button></div>'+
-    (state.goalsVault&&state.goalsVault.salt?'<div class="row"><div><b>🔑 Мақсаттардың PIN-коды</b><p>Ескісін енгізіп, жаңасын қоясың. Мақсаттар өшпейді</p></div><button class="btn ghost" id="st-pin">Өзгерту</button></div>':'')+
-    '<div class="row"><div><b>🌐 Язык</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div>'+
-    '<details class="st-vis"><summary><b>🗂 Басты беттегі батырмалар</b><span>Керек емесін өшіріп таста — кейін қайта қосуға болады</span></summary><ul class="st-vlist">'+
-      BLOCKS.filter(function(b){return b[0]!=="date"&&b[0]!=="tiles"}).map(function(b){var on=!(s.hidden||{})[b[0]];return '<li><label><span>'+esc(b[1])+'</span><input type="checkbox" class="sw" data-vis-b="'+b[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+
-      TILES.map(function(t){var on=!!tilesOn()[t[0]];return '<li><label><span>'+t[2]+' '+esc(t[1])+' <small>(плитка)</small></span><input type="checkbox" class="sw" data-vis-t="'+t[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+'</ul></details>'+
-    '<div class="row"><div><b>🧩 Басты бет пен батырмалар</b><p>Ретін, өлшемін өзгерту, керек емесін жасыру</p></div><button class="btn accent" id="open-layout">Изменить</button></div>'+
-    '<div class="row"><div><b>🎨 Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div>'+
-    '<div class="row"><div><b>Утром: план на день</b><p>Сколько дел сегодня</p></div><input type="time" id="s-morning" value="'+s.morning+'"></div>'+
-    '<div class="row"><div><b>Вечером: план на завтра</b><p>Энергия, что узнал, план на завтра</p></div><input type="time" id="s-evening" value="'+s.evening+'"></div>'+
-    '<div class="row"><div><b>Напоминать о делах по времени</b><p>Для дел, где стоит ⏰</p></div><input type="checkbox" id="s-remind" '+(s.remind?"checked":"")+' style="width:24px;height:24px;min-height:0"></div>'+
-    '<div class="row"><div><b>Переносить несделанное</b><p>Утром само переходит на новый день</p></div><input type="checkbox" id="s-move" '+(s.autoMove?"checked":"")+' style="width:24px;height:24px;min-height:0"></div>'+
+  bg.innerHTML='<div class="sheet st-sheet" role="dialog" aria-modal="true" aria-labelledby="st-h"><h3 id="st-h">Меню</h3>'+
+    '<div class="st-quick"><button class="st-q" id="st-goals"><span class="st-qi">🎯</span><b>Цели</b><small>под PIN-кодом</small></button><button class="st-q" id="st-trash"><span class="st-qi">🗑</span><b>Удалённые</b><small>хранятся 30 дней</small></button></div>'+
+    '<h4 class="st-h">⚙️ Настройки</h4>'+
+    '<div class="st-g"><div class="st-gt">🔔 Уведомления</div>'+
+      '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
+      '<div class="row"><div><b>Напоминать о делах по времени</b><p>Для дел, где стоит ⏰</p></div><input type="checkbox" class="sw" id="s-remind" '+(s.remind?"checked":"")+'></div>'+
+      '<div class="row"><div><b>Утром: план на день</b><p>Сколько дел сегодня</p></div><input type="time" id="s-morning" value="'+s.morning+'"></div>'+
+      '<div class="row"><div><b>Вечером: план на завтра</b><p>Энергия, что узнал, план на завтра</p></div><input type="time" id="s-evening" value="'+s.evening+'"></div></div>'+
+    '<div class="st-g"><div class="st-gt">🏠 Главный экран</div>'+
+      '<details class="st-vis"><summary><b>Что показывать</b><span>Выключи ненужное, потом можно включить обратно</span></summary><ul class="st-vlist">'+
+        BLOCKS.filter(function(b){return b[0]!=="date"&&b[0]!=="tiles"}).map(function(b){var on=!(s.hidden||{})[b[0]];return '<li><label><span>'+esc(b[1])+'</span><input type="checkbox" class="sw" data-vis-b="'+b[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+
+        TILES.map(function(t){var on=!!tilesOn()[t[0]];return '<li><label><span>'+t[2]+' '+esc(t[1])+' <small>(плитка)</small></span><input type="checkbox" class="sw" data-vis-t="'+t[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+'</ul></details>'+
+      '<div class="row"><div><b>Порядок и размер</b><p>Стрелки, размер S · M · L</p></div><button class="btn ghost" id="open-layout">Изменить</button></div>'+
+      '<div class="row"><div><b>Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div></div>'+
+    '<div class="st-g"><div class="st-gt">📅 Планы</div>'+
+      '<div class="row"><div><b>Переносить несделанное</b><p>Утром само переходит на новый день</p></div><input type="checkbox" class="sw" id="s-move" '+(s.autoMove?"checked":"")+'></div></div>'+
+    (state.goalsVault&&state.goalsVault.salt?'<div class="st-g"><div class="st-gt">🔒 Безопасность</div><div class="row"><div><b>PIN-код целей</b><p>Введи старый, потом новый. Цели не удалятся</p></div><button class="btn ghost" id="st-pin">Сменить</button></div></div>':'')+
+    '<div class="st-g"><div class="st-gt">🌐 Язык</div><div class="row"><div><b>Язык приложения</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div></div>'+
+    '<div class="st-g"><div class="st-gt">💾 Данные</div>'+
     ((!window.claude||!claude.use)?'<div class="row"><div><b>💾 Резервная копия</b><p>Все данные хранятся на этом телефоне. Сохрани файл, чтобы не потерять</p></div><div style="display:flex;gap:6px"><button class="btn ghost" id="bk-save">Сохранить</button><label class="btn ghost" style="display:grid;place-items:center">Вернуть<input type="file" id="bk-load" accept=".json,application/json" hidden></label></div></div>':"")+
-    '<p class="small">Напоминания приходят, пока приложение открыто или свернуто на телефоне. Если что-то не пришло, оно появится здесь, когда откроешь приложение.</p>'+
+    '</div>'+
+    '<p class="small">Напоминания приходят, пока приложение открыто или свернуто на телефоне. Чтобы приходили всегда, в «Напоминаниях» нажми «📲 Добавить в iPhone».</p>'+
     '<button class="btn ghost" id="close-st" style="width:100%;margin-top:6px">Готово</button></div>';
   bg.addEventListener("change",function(e){var t=e.target;if(t.dataset.visB){s.hidden=s.hidden||{};if(t.checked)delete s.hidden[t.dataset.visB];else s.hidden[t.dataset.visB]=true;save();render();return}
     if(t.dataset.visT){var to=tilesOn();if(t.checked)to[t.dataset.visT]=1;else delete to[t.dataset.visT];save();render();return}});
   document.body.appendChild(bg);
   var bl=bg.querySelector("#bk-load");if(bl)bl.addEventListener("change",function(){var f=bl.files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(!d||d.app!=="qadam"||!d.data||!d.data[KEY])throw 0;Object.keys(d.data).forEach(function(k){if(k.indexOf(KEY)===0)localStorage.setItem(k,d.data[k])});toast("Данные восстановлены");setTimeout(function(){location.reload()},700)}).catch(function(){toast("Это не файл резервной копии Qadam")})});
   function close(){s.morning=bg.querySelector("#s-morning").value||s.morning;s.evening=bg.querySelector("#s-evening").value||s.evening;s.remind=bg.querySelector("#s-remind").checked;s.autoMove=bg.querySelector("#s-move").checked;save();bg.remove();render()}
-  bg.addEventListener("click",function(e){
+  bg.addEventListener("click",function(e){var tb=e.target.closest&&e.target.closest(".st-q");if(tb&&tb.id){e={target:tb}}
     if(e.target===bg||e.target.id==="close-st")close();
     if(e.target.id==="open-themes"){close();openThemes();return}
     if(e.target.id==="open-layout"){close();openLayout();return}
@@ -2483,8 +2499,8 @@ var Goals=(function(){
   function close(){document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});if(goals&&key)seal();key=null;goals=null;editId=null;clearTimeout(idleT);if(el){el.remove();el=null}document.body.classList.remove("noscroll")}
   function touch(){clearTimeout(idleT);idleT=setTimeout(function(){if(el&&key){toast("Мақсаттар закрыты на замок");close()}},120000)}
   function drawPin(msg){
-    var title=mode==="old"?"Қазіргі PIN-код":mode==="new2"?"Жаңа PIN-код":mode==="confirm2"?"Жаңа PIN-ды қайтала":mode==="new"?"Придумай PIN-код":mode==="confirm"?"Повтори PIN-код":"Введи PIN-код";
-    var sub=mode==="old"?"PIN-кодты өзгерту үшін алдымен қазіргісін енгіз":mode==="new2"?"4 цифр. Мақсаттарың сақталады":mode==="confirm2"?"Қателеспеу үшін":mode==="new"?"4 цифры. Без него эту страницу не открыть.":mode==="confirm"?"Чтобы не ошибиться":"Мақсаттар закрыты на замок";
+    var title=mode==="old"?"Текущий PIN-код":mode==="new2"?"Новый PIN-код":mode==="confirm2"?"Повтори новый PIN-код":mode==="new"?"Придумай PIN-код":mode==="confirm"?"Повтори PIN-код":"Введи PIN-код";
+    var sub=mode==="old"?"Чтобы сменить PIN-код, сначала введи текущий":mode==="new2"?"4 цифры. Цели сохранятся":mode==="confirm2"?"Чтобы не ошибиться":mode==="new"?"4 цифры. Без него эту страницу не открыть.":mode==="confirm"?"Чтобы не ошибиться":"Мақсаттар закрыты на замок";
     var dots="";for(var i=0;i<4;i++)dots+='<i class="'+(i<pinBuf.length?"on":"")+'"></i>';
     var keys=[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(function(k){return k===""?'<span></span>':'<button class="pin-k" data-k="'+k+'" aria-label="'+(k==="⌫"?"Стереть":k)+'">'+k+'</button>'}).join("");
     el.innerHTML='<div class="goals pin"><button class="goals-x" data-g="close" aria-label="Закрыть">×</button><div class="pin-lock" aria-hidden="true">🔒</div><h3>'+title+'</h3><p>'+sub+'</p>'+
@@ -2497,9 +2513,9 @@ var Goals=(function(){
     if(pinBuf.length>=4)return;pinBuf+=k;drawPin("");if(pinBuf.length<4)return;
     var p=pinBuf;pinBuf="";
     if(mode==="new2"){firstPin=p;mode="confirm2";drawPin("");return}
-    if(mode==="confirm2"){if(p!==firstPin){mode="new2";drawPin("Сәйкес келмеді. Қайта жаз");return}
+    if(mode==="confirm2"){if(p!==firstPin){mode="new2";drawPin("Не совпало. Введи ещё раз");return}
       var salt2=crypto.getRandomValues(new Uint8Array(16)),keep=goals;
-      derive(p,salt2).then(function(k){state.goalsVault={salt:b64(salt2)};key=k;goals=keep;return seal()}).then(function(){changing=false;toast("PIN-код өзгерді 🔒");close()});return}
+      derive(p,salt2).then(function(k){state.goalsVault={salt:b64(salt2)};key=k;goals=keep;return seal()}).then(function(){changing=false;toast("PIN-код изменён 🔒");close()});return}
     if(mode==="new"){firstPin=p;mode="confirm";drawPin("");return}
     if(mode==="confirm"){if(p!==firstPin){mode="new";drawPin("Не совпало. Попробуй снова");return}
       var salt=crypto.getRandomValues(new Uint8Array(16));state.goalsVault={salt:b64(salt)};
@@ -2571,20 +2587,20 @@ var Goals=(function(){
         if(!fut.length)return "";
         return '<div class="goal fut"><h4 class="fut-h">Будущий план</h4><ul class="fut-list">'+fut.map(function(g){
           if(editId===g.id)return '<li class="fut-edit">'+editForm(g)+'</li>';
-          return '<li class="'+(g.done?"on":"")+'"><button class="fut-c'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="Отметить"></button><span class="goal-t">'+esc(g.title)+'</span><button class="step-x" data-edit="'+g.id+'" aria-label="Изменить">✎</button><button class="step-x" data-gdel="'+g.id+'" aria-label="Өшіру">×</button></li>'}).join("")+'</ul></div>'})();
-    el.innerHTML='<div class="goals"><div class="goals-head"><h3>🎯 Мақсаттар</h3><div class="gh-btns"><button class="btn accent small-btn" data-g="new">+ Мақсат</button><button class="btn ghost small-btn" data-g="lock">🔒 Закрыть</button></div></div>'+
+          return '<li class="'+(g.done?"on":"")+'"><button class="fut-c'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="Отметить"></button><span class="goal-t">'+esc(g.title)+'</span><button class="step-x" data-edit="'+g.id+'" aria-label="Изменить">✎</button><button class="step-x" data-gdel="'+g.id+'" aria-label="Удалить">×</button></li>'}).join("")+'</ul></div>'})();
+    el.innerHTML='<div class="goals"><div class="goals-head"><h3>🎯 Цельтар</h3><div class="gh-btns"><button class="btn accent small-btn" data-g="new">+ Цель</button><button class="btn ghost small-btn" data-g="lock">🔒 Закрыть</button></div></div>'+
       (editId==="new"?editForm({id:"new",title:"",why:"",due:"",area:"Жизнь",steps:[]}):"")+
       '<p class="small" style="margin:0 0 10px">Твои главные цели. Видишь только ты: всё зашифровано твоим PIN-кодом.</p>'+
       (function(){var nb=list.filter(function(g){return g.big}).length;if(!nb)return "";list=list.filter(function(g){return g.big}).concat(list.filter(function(g){return !g.big}));return "";})()+
       (list.length?list.map(function(g,gi){var p=pct(g);
-        var hd=(g.big&&(gi===0||!list[gi-1].big))?'<h4 class="grp-h">Менің үлкен мақсатым мен болашаққа жоспарым</h4>':(!g.big&&gi>0&&list[gi-1].big)?'<h4 class="grp-h">Басқа мақсаттар</h4>':"";
+        var hd=(g.big&&(gi===0||!list[gi-1].big))?'<h4 class="grp-h">Моя большая цель и планы на будущее</h4>':(!g.big&&gi>0&&list[gi-1].big)?'<h4 class="grp-h">Другие цели</h4>':"";
         if(editId===g.id)return hd+editForm(g);
         return hd+'<div class="goal'+(g.done?" done":"")+'"><div class="goal-top"><span class="goal-area">'+esc(g.area||"Жизнь")+'</span><span class="goal-left">'+esc(g.done?"достигнуто ✓":left(g))+'</span></div>'+
         '<div class="goal-row"><button class="goal-check'+(g.done?" on":"")+'" data-toggle="'+g.id+'" aria-pressed="'+!!g.done+'" aria-label="'+(g.done?"Снять отметку":"Отметить цель как достигнутую")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><b class="goal-t">'+esc(g.title)+'</b></div>'+(g.done?'<div class="goal-won">🏆 Достигнуто'+(g.doneAt?' · '+esc(nice(g.doneAt)):'')+'</div>':'')+(g.why?'<p class="goal-why">'+(g.big?'':'Зачем: ')+esc(g.why)+'</p>':"")+costHtml(g)+
         '<div class="goal-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс"><i style="width:'+p+'%"></i></div><span class="goal-pct">'+p+'%</span>'+
         (g.steps.length?'<ul class="goal-steps">'+g.steps.map(function(s,i){return '<li><label><input type="checkbox" data-step="'+g.id+'|'+i+'"'+(s.done?" checked":"")+'> <span>'+esc(s.t)+'</span></label><button class="step-x" data-delstep="'+g.id+'|'+i+'" aria-label="Удалить шаг">×</button></li>'}).join("")+'</ul>':"")+
         '<div class="goal-add"><input data-newstep="'+g.id+'" placeholder="Следующий шаг…" aria-label="Новый шаг" maxlength="100"><button class="chip" data-addstep="'+g.id+'">+ шаг</button></div>'+
-        (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сома, мысалы: 5000 медсправка" aria-label="Шығын" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Қосу</button><button class="step-x cost-close" data-costopen="'+g.id+'" aria-label="Жабу">×</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">'+(costOpen===g.id?'× шығынды жабу':'+ шығын')+'</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button><button class="link gdel" data-gdel="'+g.id+'">🗑 өшіру</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
+        (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сумма, например: 5000 медсправка" aria-label="Расход" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Добавить</button><button class="step-x cost-close" data-costopen="'+g.id+'" aria-label="Закрыть">×</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">'+(costOpen===g.id?'× закрыть расход':'+ расход')+'</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button><button class="link gdel" data-gdel="'+g.id+'">🗑 удалить</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
       futHtml+(editId==="new"?"":'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+gTrashHtml()+'</div>';
   }
   function editForm(g){
@@ -2596,14 +2612,14 @@ var Goals=(function(){
   function isFuture(g){if(g.future===undefined)g.future=(g.why||"")==="Университеттен кейін";return !!g.future}
   function costsOf(g){if(!g.costs){g.costs=[];var m=/^\s*Шығын:\s*(.+?)\s*=/.exec(g.why||"");if(m){g.costs=m[1].split("+").map(function(x){return {a:+x.replace(/\D/g,"")}}).filter(function(x){return x.a>0});g.why=""}}return g.costs}
   function costHtml(g){var c=costsOf(g);if(!c.length)return "";var sum=c.reduce(function(t,x){return t+x.a},0);
-    return '<div class="cost-line"><span class="cost-l">Шығын:</span>'+c.map(function(x,i){return '<span class="cost-chip">'+esc(money(x.a))+(x.n?' · '+esc(x.n):'')+'<button class="cost-x" data-delcost="'+g.id+'|'+i+'" aria-label="Өшіру">×</button></span>'}).join('<span class="cost-plus">+</span>')+'<b class="cost-sum">= '+esc(money(sum))+'</b></div>'}
-  function addCost(id){var inp=el.querySelector('[data-newcost="'+id+'"]'),v=inp.value.trim(),m=/^([\d\s.,]+)\s*(.*)$/.exec(v);var a=m?+m[1].replace(/[\s.,]/g,""):0;if(!a){inp.focus();toast("Соманы цифрмен жаз, мысалы: 5000");return}
+    return '<div class="cost-line"><span class="cost-l">Расходы:</span>'+c.map(function(x,i){return '<span class="cost-chip">'+esc(money(x.a))+(x.n?' · '+esc(x.n):'')+'<button class="cost-x" data-delcost="'+g.id+'|'+i+'" aria-label="Удалить">×</button></span>'}).join('<span class="cost-plus">+</span>')+'<b class="cost-sum">= '+esc(money(sum))+'</b></div>'}
+  function addCost(id){var inp=el.querySelector('[data-newcost="'+id+'"]'),v=inp.value.trim(),m=/^([\d\s.,]+)\s*(.*)$/.exec(v);var a=m?+m[1].replace(/[\s.,]/g,""):0;if(!a){inp.focus();toast("Напиши сумму цифрами, например: 5000");return}
     costsOf(byId(id)).push({a:a,n:(m[2]||"").trim()});costOpen=null;seal();drawGoals()}
   function gT(){var t=goals.find(function(g){return g.id==="__trash"});if(!t){t={id:"__trash",title:"",steps:[],items:[]};goals.push(t)}var lim=Date.now()-TRASH_DAYS*864e5;t.items=t.items.filter(function(x){return x.at>lim});return t}
   function gTrash(kind,data,gid){gT().items.unshift({id:uid(),kind:kind,at:Date.now(),data:data,gid:gid||""})}
-  function gTrashHtml(){var t=gT(),L=t.items;if(!L.length)return "";var K={goal:"🎯 Мақсат",step:"• Қадам",cost:"₸ Шығын"};
-    return '<details class="g-trash"><summary>🗑 Өшірілгендер ('+L.length+') · '+TRASH_DAYS+' күн сақталады</summary><ul class="tr-list">'+L.map(function(x){var pg=x.gid&&byId(x.gid),nm=x.kind==="goal"?x.data.title:x.kind==="step"?x.data.t:money(x.data.a)+(x.data.n?" · "+x.data.n:"");
-      return '<li><div class="tr-txt"><span class="tr-type">'+K[x.kind]+' · тағы '+trashLeft(x.at)+' күн</span><b>'+esc(nm)+'</b>'+(pg?'<span class="tr-sub">'+esc(pg.title)+'</span>':'')+'</div><button class="btn small-btn" data-grest="'+x.id+'">Қайтару</button></li>'}).join("")+'</ul></details>'}
+  function gTrashHtml(){var t=gT(),L=t.items;if(!L.length)return "";var K={goal:"🎯 Цель",step:"• Шаг",cost:"₸ Расход"};
+    return '<details class="g-trash"><summary>🗑 Удалённые ('+L.length+') · '+TRASH_DAYS+' дней хранятся</summary><ul class="tr-list">'+L.map(function(x){var pg=x.gid&&byId(x.gid),nm=x.kind==="goal"?x.data.title:x.kind==="step"?x.data.t:money(x.data.a)+(x.data.n?" · "+x.data.n:"");
+      return '<li><div class="tr-txt"><span class="tr-type">'+K[x.kind]+' · ещё '+trashLeft(x.at)+' дн.</span><b>'+esc(nm)+'</b>'+(pg?'<span class="tr-sub">'+esc(pg.title)+'</span>':'')+'</div><button class="btn small-btn" data-grest="'+x.id+'">Вернуть</button></li>'}).join("")+'</ul></details>'}
   function realGoals(){return goals.filter(function(g){return g.id!=="__trash"})}
   function byId(id){return goals.find(function(g){return g.id===id})}
   function bind(){
@@ -2619,16 +2635,16 @@ var Goals=(function(){
         var g=editId==="new"?{id:uid(),steps:[],created:today()}:byId(editId);g.title=title;g.why=f.querySelector("#gf-why").value.trim();g.due=f.querySelector("#gf-due").value;g.area=f.querySelector("#gf-area").value;g.future=f.querySelector("#gf-fut").checked;
         if(editId==="new")goals.push(g);editId=null;seal();drawGoals();return}
       if(b.dataset.edit){editId=b.dataset.edit;drawGoals();return}
-      if(b.dataset.del){var gd2=byId(b.dataset.del);if(gd2){gTrash("goal",gd2);goals=goals.filter(function(g){return g!==gd2})}editId=null;seal();drawGoals();toast("Өшірілді. 30 күн бойы «Өшірілгендерде» тұрады");return}
+      if(b.dataset.del){var gd2=byId(b.dataset.del);if(gd2){gTrash("goal",gd2);goals=goals.filter(function(g){return g!==gd2})}editId=null;seal();drawGoals();toast("Удалено. 30 дней лежит в «Удалённых»");return}
       if(b.dataset.toggle){var gg=byId(b.dataset.toggle);gg.done=!gg.done;gg.doneAt=gg.done?today():null;if(gg.done){gg.steps.forEach(function(x){x.done=true});celebrate(gg.title,goals.filter(function(x){return x.done}).length)}seal();drawGoals();return}
       if(b.dataset.addstep){addStep(b.dataset.addstep);return}
       if(b.dataset.costopen){costOpen=costOpen===b.dataset.costopen?null:b.dataset.costopen;drawGoals();var ci=costOpen&&el.querySelector('[data-newcost]');if(ci)ci.focus();return}
       if(b.dataset.addcost){addCost(b.dataset.addcost);return}
       if(b.dataset.grest){var t=gT(),it=t.items.find(function(x){return x.id===b.dataset.grest});if(!it)return;t.items=t.items.filter(function(x){return x!==it});
-        var pg=it.gid&&byId(it.gid);if(it.kind==="goal")goals.push(it.data);else if(it.kind==="step"){if(!pg){toast("Ол мақсат өшірілген. Алдымен мақсатты қайтар.");t.items.unshift(it);return}pg.steps.push(it.data)}else if(it.kind==="cost"){if(!pg){toast("Ол мақсат өшірілген. Алдымен мақсатты қайтар.");t.items.unshift(it);return}costsOf(pg).push(it.data)}
-        seal();drawGoals();toast("Қайтарылды");return}
-      if(b.dataset.gdel){var gi2=goals.findIndex(function(x){return x.id===b.dataset.gdel});if(gi2<0)return;var gr=goals.splice(gi2,1)[0];gTrash("goal",gr);editId=null;seal();drawGoals();undoBar("Мақсат өшірілді",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==gr});goals.splice(gi2,0,gr);seal();drawGoals()});return}
-      if(b.dataset.delcost){var cq=b.dataset.delcost.split("|"),cg=byId(cq[0]),cix=+cq[1],cr=costsOf(cg).splice(cix,1)[0];gTrash("cost",cr,cg.id);seal();drawGoals();undoBar("Шығын өшірілді",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==cr});costsOf(cg).splice(cix,0,cr);seal();drawGoals()});return}
+        var pg=it.gid&&byId(it.gid);if(it.kind==="goal")goals.push(it.data);else if(it.kind==="step"){if(!pg){toast("Эта цель удалена. Сначала верни саму цель.");t.items.unshift(it);return}pg.steps.push(it.data)}else if(it.kind==="cost"){if(!pg){toast("Эта цель удалена. Сначала верни саму цель.");t.items.unshift(it);return}costsOf(pg).push(it.data)}
+        seal();drawGoals();toast("Возвращено");return}
+      if(b.dataset.gdel){var gi2=goals.findIndex(function(x){return x.id===b.dataset.gdel});if(gi2<0)return;var gr=goals.splice(gi2,1)[0];gTrash("goal",gr);editId=null;seal();drawGoals();undoBar("Цель удалена",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==gr});goals.splice(gi2,0,gr);seal();drawGoals()});return}
+      if(b.dataset.delcost){var cq=b.dataset.delcost.split("|"),cg=byId(cq[0]),cix=+cq[1],cr=costsOf(cg).splice(cix,1)[0];gTrash("cost",cr,cg.id);seal();drawGoals();undoBar("Расход удалён",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==cr});costsOf(cg).splice(cix,0,cr);seal();drawGoals()});return}
       if(b.dataset.delstep){var q=b.dataset.delstep.split("|"),gd=byId(q[0]),ix=+q[1],rm=gd.steps.splice(ix,1)[0];gTrash("step",rm,gd.id);seal();drawGoals();undoBar("Шаг удалён",function(){var t=gT();t.items=t.items.filter(function(x){return x.data!==rm});gd.steps.splice(ix,0,rm);seal();drawGoals()});return}
     });
     el.addEventListener("change",function(e){var s=e.target.dataset.step;if(!s)return;var p=s.split("|"),g=byId(p[0]);g.steps[+p[1]].done=e.target.checked;if(e.target.checked){var rc=e.target.getBoundingClientRect();miniBurst(rc.left+rc.width/2,rc.top+rc.height/2);chime(false)}if(g.steps.every(function(x){return x.done})&&g.steps.length&&!g.done){toast("Все шаги сделаны! Отметь цель как достигнутую")}seal();drawGoals()});
@@ -2656,14 +2672,14 @@ function tick(){
   var s=state.settings,now=new Date(),T=ymd(now),H=hm(now),sent=s.sent,changed=false;
   if(H>=s.morning&&sent.morning!==T){sent.morning=T;changed=true;var n=state.tasks.filter(function(t){return t.date===T&&!t.done}).length;notify("Доброе утро!",n?"Сегодня "+n+" "+plural(n,"дело","дела","дел")+". Отметь свою энергию.":"На сегодня дел нет. Что запланируешь?")}
   if(H>=s.evening&&sent.evening!==T){sent.evening=T;changed=true;notify("Время плана на завтра","Минута: перенеси несделанное и выбери дела из подсказок.")}
-  if(now.getDay()===0&&H>=(s.evening||"21:00")&&sent.wplan!==T){sent.wplan=T;changed=true;var wl=[];for(var wi=1;wi<=7;wi++){var wd=ymd(addDays(now,wi)),wt=state.tasks.filter(function(t){return t.date===wd&&!t.done});if(wt.length)wl.push(["Жс","Дс","Сс","Ср","Бс","Жм","Сн"][parse(wd).getDay()]+": "+wt.map(function(t){return (t.time?t.time+" ":"")+t.title}).join(", "))}
-    notify("📅 Келесі аптаның жоспары",wl.length?wl.join(" · "):"Әзірге жоспар жоқ. «Планы» бетіне кіріп, аптаны жоспарла.");if(wl.length&&!document.hidden)alarm({time:"📅",title:"Келесі аптаның жоспары",sub:wl.join("\n")})}
+  if(now.getDay()===0&&H>=(s.evening||"21:00")&&sent.wplan!==T){sent.wplan=T;changed=true;var wl=[];for(var wi=1;wi<=7;wi++){var wd=ymd(addDays(now,wi)),wt=state.tasks.filter(function(t){return t.date===wd&&!t.done});if(wt.length)wl.push(["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][parse(wd).getDay()]+": "+wt.map(function(t){return (t.time?t.time+" ":"")+t.title}).join(", "))}
+    notify("📅 Планы на следующую неделю",wl.length?wl.join(" · "):"Планов пока нет. Зайди во «Планы» и распланируй неделю.");if(wl.length&&!document.hidden)alarm({time:"📅",title:"Планы на следующую неделю",sub:wl.join("\n")})}
   if(now.getDay()===0&&H>="18:00"&&sent.week!==T){sent.week=T;changed=true;notify("Итог недели готов","Посмотри, что ты сделал и узнал за неделю.")}
   if(s.remind)state.tasks.forEach(function(t){if(!t.done&&t.date===T&&t.time&&H>=t.time&&t.notified!==T){t.notified=T;changed=true;notify("⏰ "+t.time,t.title)}});
   state.debts.forEach(function(d){if(left(d)>0&&d.due===T&&H>=s.morning&&d.dueNote!==T){d.dueNote=T;changed=true;notify("Срок долга сегодня",d.dir==="in"?d.name+" должен вернуть "+money(left(d)):"Вернуть "+d.name+" "+money(left(d)))}});
   if(medTick(T,H))changed=true;
   if(remTick(T,H))changed=true;
-  if(H>=s.evening&&sent.finAsk!==T&&!(state.fin&&state.fin.tx.some(function(t){return t.date===T&&t.amt<0}))){sent.finAsk=T;changed=true;notify("💸 Бүгін қанша жұмсадың?","Басты бетте соманы жаз, бір секунд.")}
+  if(H>=s.evening&&sent.finAsk!==T&&!(state.fin&&state.fin.tx.some(function(t){return t.date===T&&t.amt<0}))){sent.finAsk=T;changed=true;notify("💸 Сколько потратил сегодня?","Запиши сумму на главном экране, это секунда.")}
   if(H>=s.evening&&sent.fin!==T&&state.fin&&state.fin.tx.length){sent.fin=T;changed=true;var fr=finDayReport(T);notify("💳 Отчёт за день","Доход +"+money(fr.i)+", расход −"+money(fr.o)+(fr.top?". Больше всего: "+finCat(fr.top)[2]:""))}
   deInit();if(H>="19:00"&&sent.de!==T&&!state.de.streakDays[T]&&deDue().length){sent.de=T;changed=true;notify("🇩🇪 Время немецкого","Сегодня "+deDue().length+" "+plural(deDue().length,"слово","слова","слов")+". Пять минут!")}
   applyTheme();
@@ -2686,7 +2702,7 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
     d.all.forEach(function(b){b.style.transform="";b.classList.remove("lift")});
     if(d.to!==d.idx){var vis=d.all.map(function(b){return b.dataset.k}),k=vis.splice(d.idx,1)[0];vis.splice(d.to,0,k);
       var full=layoutOrder(),slots=[];full.forEach(function(x,i){if(d.all.some(function(b){return b.dataset.k===x}))slots.push(i)});
-      slots.forEach(function(pos,i){full[pos]=vis[i]});state.settings.layout=full;save();render();toast("Орны ауысты")}}
+      slots.forEach(function(pos,i){full[pos]=vis[i]});state.settings.layout=full;save();render();toast("Место изменено")}}
   view.addEventListener("touchstart",function(e){if(tab!=="today"||e.touches.length!==1)return;var blk=e.target.closest(".blk");if(!blk||e.target.closest("input,textarea,select"))return;
     var t=e.touches[0];cancel();lp={x:t.clientX,y:t.clientY,timer:setTimeout(function(){lp=null;start(blk,t.clientY)},450)}},{passive:true});
   view.addEventListener("touchmove",function(e){var t=e.touches[0];if(lp&&(Math.abs(t.clientX-lp.x)>10||Math.abs(t.clientY-lp.y)>10))cancel();if(dg){e.preventDefault();move(t.clientY)}},{passive:false});
