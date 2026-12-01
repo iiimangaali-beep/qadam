@@ -956,7 +956,9 @@ function load(){
   return seed();
 }
 var userTouched=false;document.addEventListener("pointerdown",function(){userTouched=true},true);document.addEventListener("keydown",function(){userTouched=true},true);
-function save(){if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}Cloud.push()}
+var saveWarned=0;
+function save(){if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Сақталмады: телефондағы орын толды. Кітаптардан үлкен мәтінді өшіріп көр")},50)}}Cloud.push()}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* ---------- account sync: signed in with your Claude account (Google/Gmail); data saved privately to it ---------- */
 var Cloud=(function(){
   var ref=null,me=null,timer=0,status="off",lastPushed=0,unsub=null;
@@ -1529,8 +1531,10 @@ function finCard(){
     '<p class="small" style="margin:4px 0 0">За месяц: '+mpos(m.i)+' · '+mneg(m.o)+'</p></button>'+'<div class="card" style="margin-top:8px">'+qs+'</div>';
 }
 var finSide=-1;
+var finAuto=false;
 function renderFin(){
-  var F=finInit(),mr=monthRange(finMonth),T=today();
+  var F=finInit();if(!finAuto){finAuto=true;var m0=monthRange(0);if(F.tx.length&&!F.tx.some(function(t){return t.date>=m0[0]&&t.date<=m0[1]})){var lastD=F.tx.map(function(t){return t.date}).sort().pop(),ld=parse(lastD),nw=new Date();finMonth=Math.min(0,(ld.getFullYear()-nw.getFullYear())*12+ld.getMonth()-nw.getMonth())}}
+  var mr=monthRange(finMonth),T=today();
   var inC=function(t){return !F.sel||finCardOf(t)===F.sel};
   var inM=function(t){return inC(t)&&t.date>=mr[0]&&t.date<=mr[1]};
   var m=finSum(inM),bal=m.i-m.o,md=parse(mr[0]);
@@ -2381,6 +2385,7 @@ function openSettings(){
     '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
     '<div class="row"><div><b>🗑 Өшірілгендер</b><p>Өшірілген нәрселер 30 күн сақталады</p></div><button class="btn ghost" id="st-trash">Ашу</button></div>'+
     '<div class="row"><div><b>🎯 Мақсаттар</b><p>PIN-кодпен құлыпталған</p></div><button class="btn ghost" id="st-goals">Ашу</button></div>'+
+    (state.goalsVault&&state.goalsVault.salt?'<div class="row"><div><b>🔑 Мақсаттардың PIN-коды</b><p>Ескісін енгізіп, жаңасын қоясың. Мақсаттар өшпейді</p></div><button class="btn ghost" id="st-pin">Өзгерту</button></div>':'')+
     '<div class="row"><div><b>🌐 Язык</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div>'+
     '<div class="row"><div><b>🧩 Басты бет пен батырмалар</b><p>Ретін, өлшемін өзгерту, керек емесін жасыру</p></div><button class="btn accent" id="open-layout">Изменить</button></div>'+
     '<div class="row"><div><b>🎨 Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div>'+
@@ -2400,6 +2405,7 @@ function openSettings(){
     if(e.target.id==="open-layout"){close();openLayout();return}
     if(e.target.id==="st-trash"){close();openTrash();return}
     if(e.target.id==="st-goals"){close();Goals.open();return}
+    if(e.target.id==="st-pin"){close();Goals.changePin();return}
     if(e.target.id==="open-lang2"){close();openLang();return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
     if(e.target.id==="ask-perm"){try{Notification.requestPermission().then(function(p){close();openSettings();if(p==="granted")notify("Уведомления включены","Теперь я буду напоминать о делах.")})}catch(err){toast("Не получилось включить уведомления здесь.")}}
@@ -2428,7 +2434,7 @@ function celebrate(title,n){
 }
 /* ---------- Мақсаттар: goals page behind a PIN; goals are encrypted with the PIN (AES-GCM, PBKDF2) ---------- */
 var Goals=(function(){
-  var key=null,goals=null,el=null,pinBuf="",mode="",firstPin="",tries=0,lockUntil=0,editId=null,costOpen=null,idleT=0;
+  var key=null,goals=null,el=null,pinBuf="",mode="",firstPin="",changing=false,tries=0,lockUntil=0,editId=null,costOpen=null,idleT=0;
   var enc=new TextEncoder(),dec=new TextDecoder();
   function b64(u){var s="";u=new Uint8Array(u);for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
   function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -2442,24 +2448,29 @@ var Goals=(function(){
     el=document.createElement("div");el.className="goals-bg";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Мақсаттар");
     document.body.appendChild(el);document.body.classList.add("noscroll");
     if(!hasCrypto()){el.innerHTML='<div class="goals"><p>Этот браузер не умеет шифровать. Открой приложение в Chrome или Safari.</p><button class="btn" data-g="close">Закрыть</button></div>';bind();return}
-    mode=state.goalsVault.salt?"unlock":"new";pinBuf="";firstPin="";drawPin("");bind();
+    mode=state.goalsVault.salt?"unlock":"new";pinBuf="";firstPin="";changing=false;drawPin("");bind();
   }
+  function changePin(){open();if(mode==="unlock"){changing=true;mode="old";drawPin("")}}
   function close(){document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});if(goals&&key)seal();key=null;goals=null;editId=null;clearTimeout(idleT);if(el){el.remove();el=null}document.body.classList.remove("noscroll")}
   function touch(){clearTimeout(idleT);idleT=setTimeout(function(){if(el&&key){toast("Мақсаттар закрыты на замок");close()}},120000)}
   function drawPin(msg){
-    var title=mode==="new"?"Придумай PIN-код":mode==="confirm"?"Повтори PIN-код":"Введи PIN-код";
-    var sub=mode==="new"?"4 цифры. Без него эту страницу не открыть.":mode==="confirm"?"Чтобы не ошибиться":"Мақсаттар закрыты на замок";
+    var title=mode==="old"?"Қазіргі PIN-код":mode==="new2"?"Жаңа PIN-код":mode==="confirm2"?"Жаңа PIN-ды қайтала":mode==="new"?"Придумай PIN-код":mode==="confirm"?"Повтори PIN-код":"Введи PIN-код";
+    var sub=mode==="old"?"PIN-кодты өзгерту үшін алдымен қазіргісін енгіз":mode==="new2"?"4 цифр. Мақсаттарың сақталады":mode==="confirm2"?"Қателеспеу үшін":mode==="new"?"4 цифры. Без него эту страницу не открыть.":mode==="confirm"?"Чтобы не ошибиться":"Мақсаттар закрыты на замок";
     var dots="";for(var i=0;i<4;i++)dots+='<i class="'+(i<pinBuf.length?"on":"")+'"></i>';
     var keys=[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(function(k){return k===""?'<span></span>':'<button class="pin-k" data-k="'+k+'" aria-label="'+(k==="⌫"?"Стереть":k)+'">'+k+'</button>'}).join("");
     el.innerHTML='<div class="goals pin"><button class="goals-x" data-g="close" aria-label="Закрыть">×</button><div class="pin-lock" aria-hidden="true">🔒</div><h3>'+title+'</h3><p>'+sub+'</p>'+
       '<div class="pin-dots'+(msg?" bad":"")+'" aria-live="polite" aria-label="Введено '+pinBuf.length+' из 4">'+dots+'</div><p class="pin-msg" role="alert">'+esc(msg||"")+'</p>'+
-      '<div class="pin-pad">'+keys+'</div>'+(mode==="unlock"?'<button class="link" data-g="forgot">Забыл PIN-код</button>':"")+'</div>';
+      '<div class="pin-pad">'+keys+'</div>'+(mode==="unlock"||mode==="old"?'<button class="link" data-g="forgot">Забыл PIN-код</button>':"")+'</div>';
   }
   function digit(k){
     if(Date.now()<lockUntil){drawPin("Подожди "+Math.ceil((lockUntil-Date.now())/1000)+" сек.");return}
     if(k==="⌫"){pinBuf=pinBuf.slice(0,-1);drawPin("");return}
     if(pinBuf.length>=4)return;pinBuf+=k;drawPin("");if(pinBuf.length<4)return;
     var p=pinBuf;pinBuf="";
+    if(mode==="new2"){firstPin=p;mode="confirm2";drawPin("");return}
+    if(mode==="confirm2"){if(p!==firstPin){mode="new2";drawPin("Сәйкес келмеді. Қайта жаз");return}
+      var salt2=crypto.getRandomValues(new Uint8Array(16)),keep=goals;
+      derive(p,salt2).then(function(k){state.goalsVault={salt:b64(salt2)};key=k;goals=keep;return seal()}).then(function(){changing=false;toast("PIN-код өзгерді 🔒");close()});return}
     if(mode==="new"){firstPin=p;mode="confirm";drawPin("");return}
     if(mode==="confirm"){if(p!==firstPin){mode="new";drawPin("Не совпало. Попробуй снова");return}
       var salt=crypto.getRandomValues(new Uint8Array(16));state.goalsVault={salt:b64(salt)};
@@ -2467,7 +2478,7 @@ var Goals=(function(){
     derive(p,unb64(state.goalsVault.salt)).then(function(k){
       if(!state.goalsVault.data){key=k;goals=[];return}
       return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(state.goalsVault.iv)},k,unb64(state.goalsVault.data)).then(function(b){key=k;goals=JSON.parse(dec.decode(b))});
-    }).then(function(){tries=0;if(seedIn())seal();drawGoals()}).catch(function(){tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}drawPin(tries?"Неверный PIN-код":"Неверный PIN. Подожди 30 сек.")});
+    }).then(function(){tries=0;if(changing){mode="new2";drawPin("");return}if(seedIn())seal();drawGoals()}).catch(function(){tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}drawPin(tries?"Неверный PIN-код":"Неверный PIN. Подожди 30 сек.")});
   }
 
   /* one-time import of the owner's goal list (added 2026-12-01); runs once after the PIN unlocks the vault */
@@ -2598,7 +2609,7 @@ var Goals=(function(){
   function undoBar(msg,fn){document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var d=document.createElement("div");d.className="undo-bar";d.setAttribute("role","status");var sp=document.createElement("span");sp.textContent=msg;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){d.remove();fn()};d.appendChild(sp);d.appendChild(bt);document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
   function addStep(id){var inp=el.querySelector('[data-newstep="'+id+'"]'),t=inp.value.trim();if(!t){inp.focus();return}byId(id).steps.push({t:t,done:false});seal();drawGoals();var n=el.querySelector('[data-newstep="'+id+'"]');if(n)n.focus()}
   document.addEventListener("visibilitychange",function(){if(document.hidden&&el)close()});
-  return {open:open};
+  return {open:open,changePin:changePin};
 })();
 document.getElementById("open-goals").addEventListener("click",function(){Goals.open()});
 document.getElementById("open-trash").addEventListener("click",openTrash);
