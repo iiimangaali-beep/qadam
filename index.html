@@ -758,6 +758,7 @@ button.pc-head{width:100%;background:transparent;border:0;padding:0;margin:0;tex
 .dl.k-h::before{content:"▸";position:absolute;left:11px;top:0;color:var(--muted);font-size:13px;line-height:1.5em}
 .dl.k-b::before{content:"?";position:absolute;left:12px;top:0;color:#E5484D;font-weight:800;font-size:13px;line-height:1.7em}
 .dl.k-b{background:color-mix(in srgb,#E5484D 8%,transparent)}
+.cost-add .cost-close{align-self:center;font-size:22px;opacity:.8}
 </style>
 
 <div class="wrap">
@@ -2332,7 +2333,7 @@ var Goals=(function(){
         '<div class="goal-bar" role="progressbar" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс"><i style="width:'+p+'%"></i></div><span class="goal-pct">'+p+'%</span>'+
         (g.steps.length?'<ul class="goal-steps">'+g.steps.map(function(s,i){return '<li><label><input type="checkbox" data-step="'+g.id+'|'+i+'"'+(s.done?" checked":"")+'> <span>'+esc(s.t)+'</span></label><button class="step-x" data-delstep="'+g.id+'|'+i+'" aria-label="Удалить шаг">×</button></li>'}).join("")+'</ul>':"")+
         '<div class="goal-add"><input data-newstep="'+g.id+'" placeholder="Следующий шаг…" aria-label="Новый шаг" maxlength="100"><button class="chip" data-addstep="'+g.id+'">+ шаг</button></div>'+
-        (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сома, мысалы: 5000 медсправка" aria-label="Шығын" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Қосу</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">+ шығын</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
+        (costOpen===g.id?'<div class="goal-add cost-add"><input data-newcost="'+g.id+'" inputmode="text" placeholder="Сома, мысалы: 5000 медсправка" aria-label="Шығын" maxlength="60"><button class="chip" data-addcost="'+g.id+'">Қосу</button><button class="step-x cost-close" data-costopen="'+g.id+'" aria-label="Жабу">×</button></div>':'')+'<div class="goal-act"><button class="link" data-edit="'+g.id+'">изменить</button><button class="link" data-costopen="'+g.id+'">'+(costOpen===g.id?'× шығынды жабу':'+ шығын')+'</button><button class="link" data-toggle="'+g.id+'">'+(g.done?"вернуть в работу":"цель достигнута")+'</button></div></div>'}).join(""):'<p class="empty">Пока нет целей. Начни с одной самой важной.</p>')+
       futHtml+(editId==="new"?"":'<button class="btn accent" data-g="new" style="width:100%;margin-top:12px">+ Новая цель</button>')+'</div>';
   }
   function editForm(g){
@@ -2346,7 +2347,7 @@ var Goals=(function(){
   function costHtml(g){var c=costsOf(g);if(!c.length)return "";var sum=c.reduce(function(t,x){return t+x.a},0);
     return '<div class="cost-line"><span class="cost-l">Шығын:</span>'+c.map(function(x,i){return '<span class="cost-chip">'+esc(money(x.a))+(x.n?' · '+esc(x.n):'')+'<button class="cost-x" data-delcost="'+g.id+'|'+i+'" aria-label="Өшіру">×</button></span>'}).join('<span class="cost-plus">+</span>')+'<b class="cost-sum">= '+esc(money(sum))+'</b></div>'}
   function addCost(id){var inp=el.querySelector('[data-newcost="'+id+'"]'),v=inp.value.trim(),m=/^([\d\s.,]+)\s*(.*)$/.exec(v);var a=m?+m[1].replace(/[\s.,]/g,""):0;if(!a){inp.focus();toast("Соманы цифрмен жаз, мысалы: 5000");return}
-    costsOf(byId(id)).push({a:a,n:(m[2]||"").trim()});seal();drawGoals();var n=el.querySelector('[data-newcost="'+id+'"]');if(n)n.focus()}
+    costsOf(byId(id)).push({a:a,n:(m[2]||"").trim()});costOpen=null;seal();drawGoals()}
   function byId(id){return goals.find(function(g){return g.id===id})}
   function bind(){
     el.addEventListener("click",function(e){
@@ -2364,7 +2365,7 @@ var Goals=(function(){
       if(b.dataset.del){if(confirm("Удалить эту цель?")){goals=goals.filter(function(g){return g.id!==b.dataset.del});editId=null;seal();drawGoals()}return}
       if(b.dataset.toggle){var gg=byId(b.dataset.toggle);gg.done=!gg.done;gg.doneAt=gg.done?today():null;if(gg.done){gg.steps.forEach(function(x){x.done=true});celebrate(gg.title,goals.filter(function(x){return x.done}).length)}seal();drawGoals();return}
       if(b.dataset.addstep){addStep(b.dataset.addstep);return}
-      if(b.dataset.costopen){costOpen=costOpen===b.dataset.costopen?null:b.dataset.costopen;drawGoals();var ci=el.querySelector('[data-newcost]');if(ci)ci.focus();return}
+      if(b.dataset.costopen){costOpen=costOpen===b.dataset.costopen?null:b.dataset.costopen;drawGoals();var ci=costOpen&&el.querySelector('[data-newcost]');if(ci)ci.focus();return}
       if(b.dataset.addcost){addCost(b.dataset.addcost);return}
       if(b.dataset.delcost){var cq=b.dataset.delcost.split("|"),cg=byId(cq[0]),cix=+cq[1],cr=costsOf(cg).splice(cix,1)[0];seal();drawGoals();undoBar("Шығын өшірілді",function(){costsOf(cg).splice(cix,0,cr);seal();drawGoals()});return}
       if(b.dataset.delstep){var q=b.dataset.delstep.split("|"),gd=byId(q[0]),ix=+q[1],rm=gd.steps.splice(ix,1)[0];seal();drawGoals();undoBar("Шаг удалён",function(){gd.steps.splice(ix,0,rm);seal();drawGoals()});return}
