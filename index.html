@@ -777,6 +777,13 @@ button.pc-head{width:100%;background:transparent;border:0;padding:0;margin:0;tex
 .g-trash{margin-top:18px;opacity:.85}
 .g-trash>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);padding:6px 2px;list-style:none}
 .g-trash>summary::-webkit-details-marker{display:none}
+/* v25: pull to refresh */
+html,body{overscroll-behavior-y:none}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:60;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.25);color:var(--muted);opacity:0;transform:translate(-50%,-40px);pointer-events:none}
+.ptr.back{transition:transform .25s,opacity .25s}
+.ptr.spin{transition:transform .2s,opacity .2s}
+.ptr.spin svg{animation:ptrSpin .9s steps(12) infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
 </style>
 
 <div class="wrap">
@@ -2461,6 +2468,22 @@ function tick(){
   if(changed)save();
 }
 if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex});state.debts=state.debts.filter(function(d){return !d.ex});state.routines=state.routines.filter(function(r){return !r.ex});Object.keys(state.days).forEach(function(k){var d=state.days[k];if(d.learned&&d.learned.indexOf("Пример:")===0)delete state.days[k]});state.examples=false;state.exCleared2=1;save()}
+/* ---------- pull down at the top to refresh (iPhone-style spinner) ---------- */
+(function(){
+  var bars="";for(var i=0;i<12;i++)bars+='<rect x="13" y="2" width="2.6" height="7.5" rx="1.3" fill="currentColor" opacity="'+(0.25+i*0.0625).toFixed(2)+'" transform="rotate('+(i*30)+' 14.3 14)"/>';
+  var ptr=document.createElement("div");ptr.className="ptr";ptr.setAttribute("aria-hidden","true");ptr.innerHTML='<svg viewBox="0 0 28.6 28" width="28" height="28">'+bars+'</svg>';document.body.appendChild(ptr);
+  var sy=null,dy=0,busy=false,MAX=110,GO=70;
+  function blocked(){return busy||document.body.classList.contains("noscroll")||document.querySelector(".sheet-bg,.goals-bg,.cele")}
+  function setPos(d){var k=Math.min(1,d/GO);ptr.style.transform="translate(-50%,"+(d*0.6-40)+"px) rotate("+(d*3)+"deg)";ptr.style.opacity=k}
+  document.addEventListener("touchstart",function(e){if(blocked()||window.scrollY>0||e.touches.length!==1){sy=null;return}var t=e.target;if(t.closest&&t.closest("textarea,input,select,.dn-wrap"))
+    {sy=null;return}sy=e.touches[0].clientY;dy=0;ptr.classList.remove("spin","back")},{passive:true});
+  document.addEventListener("touchmove",function(e){if(sy===null)return;var d=e.touches[0].clientY-sy;if(d<=0||window.scrollY>0){dy=0;setPos(0);return}dy=Math.min(MAX,d*0.55);setPos(dy)},{passive:true});
+  document.addEventListener("touchend",function(){if(sy===null)return;sy=null;
+    if(dy>=GO){busy=true;ptr.classList.add("spin");ptr.style.transform="translate(-50%,"+(GO*0.6-40)+"px)";ptr.style.opacity=1;
+      var done=function(){location.reload()};try{if(swReg&&swReg.update)swReg.update().then(function(){setTimeout(done,350)},function(){setTimeout(done,350)});else setTimeout(done,600)}catch(e){setTimeout(done,600)}}
+    else{ptr.classList.add("back");setPos(0)}dy=0},{passive:true});
+})();
+
 trashClean();
 housekeeping();
 /* first run: mark already-passed reminders as sent so the user isn't flooded */
