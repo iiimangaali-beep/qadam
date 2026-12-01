@@ -1719,22 +1719,33 @@ function remsCard(){
     (rows||'<p class="small" style="margin:4px 0 8px">Нет напоминаний на сегодня.</p>')+
     '<button class="btn ghost rem-add" id="rem-new">+ Напоминание</button></div>';
 }
+function remICS(list){function d8(dt){return dt.replace(/-/g,"")}function t6(t){return t.replace(":","")+"00"}
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","CALSCALE:GREGORIAN"],st=ymd(new Date()).replace(/-/g,"")+"T000000Z";
+  list.forEach(function(r){var day=r.rep==="once"?(r.date||today()):today(),end=addMin(r.time,5);
+    L.push("BEGIN:VEVENT","UID:qadam-"+r.id+"@qadam","DTSTAMP:"+st,"DTSTART:"+d8(day)+"T"+t6(r.time),"DTEND:"+d8(day)+"T"+t6(end<r.time?r.time:end),"SUMMARY:⏰ Не забудь: "+r.text.replace(/[,;\\]/g," "));
+    if(r.rep==="day")L.push("RRULE:FREQ=DAILY");if(r.rep==="wd")L.push("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
+    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:PT0M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:-PT10M","END:VALARM","END:VEVENT")});
+  L.push("END:VCALENDAR");return L.join("\r\n")}
+function remToPhone(list){if(!list.length){toast("Алдымен еске салғыш қос");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
+  toast("Ашылған терезеде «Добавить все» бас")}
 function openRems(focusNew){
   var bg=document.createElement("div");bg.className="sheet-bg";
   function draw(){
     bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rm-h"><h3 id="rm-h">Еске салғыштар</h3>'+
-      '<p class="small" style="margin:0">В нужное время зазвучит сигнал и откроется большое окно. Можно отложить на 10 минут. Если приложение было закрыто, окно откроется, когда зайдёшь.</p>'+
+      '<p class="small" style="margin:0">Qadam ашық тұрса — қатты сигнал мен үлкен терезе шығады. Қосымша жабық болса да ұмытпау үшін төмендегі «📲 iPhone-ға қосу» батырмасын бас: еске салғыштар телефонның күнтізбесіне түседі, сонда уақыты келгенде телефон өзі дыбыспен «Не забудь» деп ескертеді.</p>'+
       '<div class="rem-form"><input id="rf-text" placeholder="О чём напомнить?" aria-label="О чём напомнить" maxlength="80">'+
       '<div class="add"><input type="time" id="rf-time" value="'+addMin(hm(new Date()),30).slice(0,4)+'0" aria-label="Время"><select id="rf-rep" aria-label="Повтор"><option value="day">Каждый день</option><option value="wd">По будням</option><option value="once">Только сегодня</option></select></div>'+
       '<div class="chips">'+REM_SUG.map(function(s){return '<button class="chip" data-rsug="'+esc(s[0])+'" data-rtime="'+s[1]+'">'+esc(s[0])+'</button>'}).join("")+'</div>'+
       '<button class="btn accent" id="rf-add" style="width:100%">Добавить</button></div>'+
       (state.rems.length?'<div class="rem-list">'+state.rems.slice().sort(function(a,b){return a.time<b.time?-1:1}).map(function(r){return '<div class="rem-row"><span class="rem-t">'+r.time+'</span><span class="rem-x">'+esc(r.text)+'<small>'+(r.rep==="once"?(r.date===today()?"сегодня":r.date):REM_REP[r.rep])+'</small></span><button class="link danger" data-rm-rem="'+r.id+'">Удалить</button></div>'}).join("")+'</div>':"")+
+      (state.rems.length?'<button class="btn accent" id="rf-phone" style="width:100%;margin-top:10px">📲 iPhone-ға қосу (қосымша жабық болса да ескертеді)</button>':"")+
       '<button class="btn ghost" id="rf-done" style="width:100%;margin-top:10px">Готово</button></div>';
   }
   draw();document.body.appendChild(bg);if(focusNew)setTimeout(function(){var i=bg.querySelector("#rf-text");if(i)i.focus()},50);
   bg.addEventListener("click",function(e){
     if(e.target===bg||e.target.id==="rf-done"){bg.remove();render();return}
     var b=e.target.closest("button");if(!b)return;
+    if(b.id==="rf-phone"){remToPhone(state.rems.filter(function(r){return r.rep!=="once"||r.date>=today()}));return}
     if(b.dataset.rsug){bg.querySelector("#rf-text").value=b.dataset.rsug;bg.querySelector("#rf-time").value=b.dataset.rtime;return}
     if(b.id==="rf-add"){var tx=bg.querySelector("#rf-text").value.trim(),tm=bg.querySelector("#rf-time").value,rp=bg.querySelector("#rf-rep").value;
       if(!tx){bg.querySelector("#rf-text").focus();toast("Напиши, о чём напомнить");return}if(!tm){toast("Выбери время");return}
@@ -1770,7 +1781,7 @@ function remTick(T,H){
     var n=state.remSent[k]||0,sn=state.remSnooze[k];
     var due=n===0&&H>=r.time||n===1&&sn&&H>=sn;
     if(!due)return;state.remSent[k]=1;delete state.remSnooze[k];changed=true;
-    notify("⏰ "+r.time,r.text);
+    notify("⏰ Не забудь!",r.text);
     alarm({time:r.time,title:r.text,done:function(){state.remDone[k]=1;if(r.rep==="once")state.rems=state.rems.filter(function(x){return x!==r})},snooze:function(){state.remSnooze[k]=addMin(hm(new Date()),10);state.remSent[k]=1}});
   });
   return changed;
