@@ -2142,7 +2142,7 @@ if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").t
 function notify(title,body){
   toast(title+(body?": "+body:""));
   if(notifStatus()!=="granted")return;
-  try{if(swReg&&swReg.showNotification)swReg.showNotification(title,{body:body,icon:"icon.svg",tag:title});else new Notification(title,{body:body})}catch(e){}
+  try{if(swReg&&swReg.showNotification)swReg.showNotification(title,{body:body,icon:"icon-192.png",tag:title});else new Notification(title,{body:body})}catch(e){}
 }
 function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
 function tick(){
