@@ -1455,7 +1455,8 @@ function finDate(d){var p=d.split(".");var y=p[2].length===2?"20"+p[2]:p[2];retu
 /* Kaspi statement / notification text → transactions */
 var KASPI_RE=/(\d{2}\.\d{2}\.\d{2,4})\s*([+\-–−])\s*([\d\s  ]+(?:[.,]\d{1,2})?)\s*(?:₸|〒|KZT|тг\.?|T)?\s*(Покупки|Покупка|Пополнение|Пополнения|Переводы|Перевод|Снятие|Снятия|Разное|Платежи|Платеж|Платёж|Возврат|Бонусы|Сатып алулар|Сатып алу|Толықтыру|Толықтырулар|Аударымдар|Аударым|Ақша алу|Түрлі|Төлемдер|Төлем|Қайтару)?\s*([^\n]*?)(?=\s*\d{2}\.\d{2}\.\d{2,4}\s*[+\-–−]|\n|$)/g;
 function parseKaspi(text){var out=[],m;KASPI_RE.lastIndex=0;
-  while((m=KASPI_RE.exec(text))){var sign=m[2]==="+"?1:-1,amt=Math.round(num(m[3])*100)/100;if(!(amt>0))continue;
+  while((m=KASPI_RE.exec(text))){var ls=text.lastIndexOf("\n",m.index)+1,pre=text.slice(ls,m.index);if(/доступно|қолжетімді|available|период|кезең/i.test(pre))continue;
+    var sign=m[2]==="+"?1:-1,amt=Math.round(num(m[3])*100)/100;if(!(amt>0))continue;
     var op=m[4]||"",det=(m[5]||"").replace(/\s+/g," ").trim();
     out.push({date:finDate(m[1]),amt:sign*amt,cat:finGuess(op,det,sign*amt),note:(op+(det?" · "+det:"")).trim()||"Операция"})}
   return out;
@@ -1476,7 +1477,9 @@ var pdfLib=null;
 function pdfText(file){
   return (pdfLib?Promise.resolve(pdfLib):import("./pdfjs/pdf.min.mjs").then(function(l){l.GlobalWorkerOptions.workerSrc="pdfjs/pdf.worker.min.mjs";return l}).catch(function(){
       var C="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";return new Promise(function(res,rej){var sc=document.createElement("script");sc.src=C+"pdf.min.js";sc.onload=function(){var L=window.pdfjsLib;if(!L)return rej(new Error("pdf.js"));L.GlobalWorkerOptions.workerSrc=C+"pdf.worker.min.js";res(L)};sc.onerror=function(){rej(new Error("pdf.js"))};document.head.appendChild(sc)})}).then(function(l){pdfLib=l;return l}))
-  .then(function(l){return file.arrayBuffer().then(function(buf){return l.getDocument({data:buf}).promise})})
+  .then(function(l){return file.arrayBuffer().then(function(buf){return l.getDocument({data:buf.slice(0)}).promise.catch(function(err){if(err&&err.name==="PasswordException")throw err;
+      var C="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";return new Promise(function(res,rej){if(window.pdfjsLib)return res(window.pdfjsLib);var sc=document.createElement("script");sc.src=C+"pdf.min.js";sc.onload=function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=C+"pdf.worker.min.js";res(window.pdfjsLib)};sc.onerror=function(){rej(err)};document.head.appendChild(sc)})
+        .then(function(L2){return L2.getDocument({data:buf.slice(0)}).promise})})})})
   .then(function(doc){var pages=[];for(var i=1;i<=doc.numPages;i++)pages.push(doc.getPage(i).then(function(p){return p.getTextContent()}));
     return Promise.all(pages).then(function(cs){return cs.map(function(c){var rows={};c.items.forEach(function(it){var y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push(it)});
       return Object.keys(rows).sort(function(a,b){return b-a}).map(function(y){return rows[y].sort(function(a,b){return a.transform[4]-b.transform[4]}).map(function(it){return it.str}).join(" ")}).join("\n")}).join("\n")})});
@@ -1588,7 +1591,7 @@ function onFinClick(b){
 }
 view.addEventListener("change",function(e){if(e.target.id!=="fin-pdf"||!e.target.files[0])return;var f=e.target.files[0];toast("Читаю выписку…");
   pdfText(f).then(function(txt){var l=parseKaspi(txt);if(!l.length)l=parseGenericStatement(txt);if(!l.length){toast("Бұл файлдан операция таппадым. Маған осы банктің выпискасын көрсетсең, оқуды үйретемін");return}
-    var n=finAdd(l,"kaspi");var ds=l.map(function(t){return t.date}).sort();render();toast(finCardName(finTarget())+": добавлено "+n+" из "+l.length+" операций ("+nice(ds[0])+" – "+nice(ds[ds.length-1])+")")})
+    var n=finAdd(l,"kaspi");var ds=l.map(function(t){return t.date}).sort();var last=parse(ds[ds.length-1]),nw=new Date();finMonth=Math.min(0,(last.getFullYear()-nw.getFullYear())*12+last.getMonth()-nw.getMonth());finFilter="";render();toast(finCardName(finTarget())+": добавлено "+n+" из "+l.length+" операций ("+nice(ds[0])+" – "+nice(ds[ds.length-1])+")")})
   .catch(function(err){toast("Не получилось открыть PDF"+(err&&err.name==="PasswordException"?": файл под паролем":"")+". Попробуй «📸 Банк скриншоттары»")});e.target.value=""});
 function shrinkImg(f){return new Promise(function(res){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b||f)},"image/jpeg",.85)};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
 /* screenshots without Claude: read text on the phone (Tesseract, files in ocr/) and parse Kaspi rows */
