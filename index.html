@@ -1742,7 +1742,7 @@ function remICS(list){function d8(dt){return dt.replace(/-/g,"")}function t6(t){
     if(r.rep==="day")L.push("RRULE:FREQ=DAILY");if(r.rep==="wd")L.push("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
     L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:PT0M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:-PT10M","END:VALARM","END:VEVENT")});
   L.push("END:VCALENDAR");return L.join("\r\n")}
-function remToPhone(list){if(!list.length){toast("Алдымен еске салғыш қос");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
+function remToPhone(list){if(!list.length){toast("Алдымен жоғарыда еске салғышты жазып, «Добавить» бас");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
   toast("Ашылған терезеде «Добавить все» бас")}
 function openRems(focusNew){
   var bg=document.createElement("div");bg.className="sheet-bg";
@@ -1754,7 +1754,7 @@ function openRems(focusNew){
       '<div class="chips">'+REM_SUG.map(function(s){return '<button class="chip" data-rsug="'+esc(s[0])+'" data-rtime="'+s[1]+'">'+esc(s[0])+'</button>'}).join("")+'</div>'+
       '<button class="btn accent" id="rf-add" style="width:100%">Добавить</button></div>'+
       (state.rems.length?'<div class="rem-list">'+state.rems.slice().sort(function(a,b){return a.time<b.time?-1:1}).map(function(r){return '<div class="rem-row"><span class="rem-t">'+r.time+'</span><span class="rem-x">'+esc(r.text)+'<small>'+(r.rep==="once"?(r.date===today()?"сегодня":r.date):REM_REP[r.rep])+'</small></span><button class="link danger" data-rm-rem="'+r.id+'">Удалить</button></div>'}).join("")+'</div>':"")+
-      (state.rems.length?'<button class="btn accent" id="rf-phone" style="width:100%;margin-top:10px">📲 iPhone-ға қосу (қосымша жабық болса да ескертеді)</button>':"")+
+      '<button class="btn '+(state.rems.length?"accent":"ghost")+'" id="rf-phone" style="width:100%;margin-top:10px">📲 iPhone-ға қосу (қосымша жабық болса да ескертеді)</button>'+
       '<button class="btn ghost" id="rf-done" style="width:100%;margin-top:10px">Готово</button></div>';
   }
   draw();document.body.appendChild(bg);if(focusNew)setTimeout(function(){var i=bg.querySelector("#rf-text");if(i)i.focus()},50);
@@ -1766,7 +1766,7 @@ function openRems(focusNew){
     if(b.id==="rf-add"){var tx=bg.querySelector("#rf-text").value.trim(),tm=bg.querySelector("#rf-time").value,rp=bg.querySelector("#rf-rep").value;
       if(!tx){bg.querySelector("#rf-text").focus();toast("Напиши, о чём напомнить");return}if(!tm){toast("Выбери время");return}
       var r={id:uid(),text:tx,time:tm,rep:rp};if(rp==="once")r.date=hm(new Date())>tm?tomorrow():today();
-      state.rems.push(r);if(hm(new Date())>=tm&&r.rep!=="once")state.remSent[remKey(today(),r)]=2;save();remUnlock();toast("Напомню в "+tm+(r.date&&r.date!==today()?" завтра":""));draw();return}
+      state.rems.push(r);if(hm(new Date())>=tm&&r.rep!=="once")state.remSent[remKey(today(),r)]=2;save();remUnlock();toast("Қосылды. Енді «📲 iPhone-ға қосу» бас, сонда қосымша жабық болса да ескертеді");draw();return}
     if(b.dataset.rmRem){state.rems=state.rems.filter(function(r){return r.id!==b.dataset.rmRem});save();draw()}
   });
 }
