@@ -896,6 +896,8 @@ html,body{overscroll-behavior-y:none}
 /* v33: grabber on sheets */
 .sheet{position:relative}
 .sheet::before{content:"";position:sticky;top:-12px;display:block;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:-10px auto 12px}
+.pl-date{display:flex;align-items:center;gap:10px;margin-top:6px}.pl-date span{font-weight:700}.pl-date input{flex:1;min-height:40px;font-size:16px}
+.wk-phone{display:block;margin:10px 4px 0;font-size:13.5px;text-align:left}
 </style>
 
 <div class="wrap">
@@ -1266,6 +1268,7 @@ function renderPlans(){
   future.forEach(function(t){if(!groups[t.date]){groups[t.date]=[];order.push(t.date)}groups[t.date].push(t)});
   view.innerHTML=examplesBar()+
     '<button class="plan-cta" id="open-planner"><div><b>🌙 План на завтра</b><span>Перенести, выбрать из подсказок, добавить</span></div><span class="go">›</span></button>'+
+    '<button class="link wk-phone" id="wk-phone">📲 Жексенбі сайын кешке iPhone жоспарды еске салсын</button>'+
     '<h2>Запланировать</h2><form id="plan-add" class="card"><input id="p-title" style="width:100%" placeholder="Что нужно сделать?" autocomplete="off" aria-label="Что нужно сделать">'+
     '<div class="form-grid"><label class="small">Дата<br><input id="p-date" type="date" value="'+tomorrow()+'" style="width:100%"></label><label class="small">Время напоминания<br><input id="p-time" type="time" style="width:100%"></label>'+
     '<label class="small full">Повторять<br><select id="p-rep" style="width:100%"><option value="">Не повторять</option><option value="all">Каждый день</option><option value="wk">По будням</option><option value="we">По выходным</option><option value="day">Каждую неделю в этот день</option></select></label>'+
@@ -1745,6 +1748,9 @@ function remICS(list){function d8(dt){return dt.replace(/-/g,"")}function t6(t){
     if(r.rep==="day")L.push("RRULE:FREQ=DAILY");if(r.rep==="wd")L.push("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
     L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:PT0M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+r.text.replace(/[,;\\]/g," "),"TRIGGER:-PT10M","END:VALARM","END:VEVENT")});
   L.push("END:VCALENDAR");return L.join("\r\n")}
+function weekPlanToPhone(){var ev=state.settings.evening||"21:00",d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));var day=ymd(d).replace(/-/g,""),t=ev.replace(":","")+"00",url=location.href.split("#")[0].split("?")[0];
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","BEGIN:VEVENT","UID:qadam-weekplan@qadam","DTSTAMP:"+day+"T000000Z","DTSTART:"+day+"T"+t,"DTEND:"+day+"T"+t.slice(0,2)+"1500","RRULE:FREQ=WEEKLY;BYDAY=SU","SUMMARY:📅 Келесі аптаның жоспарын қара","URL:"+url,"DESCRIPTION:Qadam ашып, «Планы» бетін қара: "+url,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Келесі аптаның жоспарын қара","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);a.download="qadam-apta.ics";document.body.appendChild(a);a.click();a.remove();toast("Ашылған терезеде «Добавить» бас")}
 function remToPhone(list){if(!list.length){toast("Алдымен жоғарыда еске салғышты жазып, «Добавить» бас");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
   toast("Ашылған терезеде «Добавить все» бас")}
 function openRems(focusNew){
@@ -2148,22 +2154,24 @@ function render(){
 
 /* ---------- evening planner ---------- */
 var plannerEl=null;
-function openPlanner(){
+var planDate=null;
+function planDay(){return planDate||tomorrow()}
+function openPlanner(){planDate=new Date().getHours()<5?today():tomorrow();
   if(plannerEl)plannerEl.remove();
   var bg=document.createElement("div");bg.className="sheet-bg";plannerEl=bg;document.body.appendChild(bg);
-  bg.addEventListener("click",onPlanner);bg.addEventListener("input",onPlannerInput);bg.addEventListener("submit",onPlannerSubmit);
+  bg.addEventListener("click",onPlanner);bg.addEventListener("input",onPlannerInput);bg.addEventListener("change",function(e){if(e.target.id==="pl-date"&&e.target.value){planDate=e.target.value;drawPlanner()}});bg.addEventListener("submit",onPlannerSubmit);
   drawPlanner();
   setTimeout(function(){var i=bg.querySelector("#pl-in");if(i&&window.innerWidth>700)i.focus()},50);
 }
 function drawPlanner(){
-  var TM=tomorrow(),T=today(),tmd=parse(TM);
+  var TM=planDay(),T=today(),tmd=parse(TM);
   var tl=state.tasks.filter(function(t){return t.date===TM}).sort(sortTasks);
   var left=state.tasks.filter(function(t){return !t.done&&!t.rid&&t.date&&t.date<=T});
   var someday=state.tasks.filter(function(t){return !t.done&&!t.date}).slice(0,6);
   var sug=suggestions(TM);
   var keep=plannerEl.querySelector("#pl-in"),val=keep?keep.value:"";
-  plannerEl.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pl-h"><h3 id="pl-h">План на завтра</h3><p class="small" style="margin:0">'+cap(WD[tmd.getDay()])+", "+nice(TM)+'. Нажимай, чтобы добавить, печатать почти не нужно.</p>'+
-    '<h4>Уже на завтра · '+tl.length+'</h4>'+(tl.length?'<ul class="mini">'+tl.map(function(t){return '<li data-id="'+t.id+'"><span><span class="tm">'+(t.time||"—")+'</span>'+esc(t.title)+(t.rid?' <span class="rep">↻</span>':"")+'</span><button class="del" data-act="pdel" aria-label="Убрать">×</button></li>'}).join("")+'</ul>':'<p class="empty" style="padding:0">Пока пусто.</p>')+
+  plannerEl.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pl-h"><h3 id="pl-h">План на '+(TM===today()?"сегодня":TM===tomorrow()?"завтра":"день")+'</h3><div class="pl-date"><span>'+cap(WD[tmd.getDay()])+'</span><input type="date" id="pl-date" value="'+TM+'" min="'+today()+'" aria-label="Қай күнге жоспар"></div><p class="small" style="margin:4px 0 0">Күнді өзің таңда. Нажимай, чтобы добавить, печатать почти не нужно.</p>'+
+    '<h4>Уже на этот день · '+tl.length+'</h4>'+(tl.length?'<ul class="mini">'+tl.map(function(t){return '<li data-id="'+t.id+'"><span><span class="tm">'+(t.time||"—")+'</span>'+esc(t.title)+(t.rid?' <span class="rep">↻</span>':"")+'</span><button class="del" data-act="pdel" aria-label="Убрать">×</button></li>'}).join("")+'</ul>':'<p class="empty" style="padding:0">Пока пусто.</p>')+
     (left.length?'<h4>Не успел сегодня · перенести</h4><div class="chips">'+left.map(function(t){return '<button class="chip move" data-move="'+t.id+'">'+esc(t.title)+'</button>'}).join("")+(left.length>1?'<button class="chip" data-moveall="1" style="border-color:var(--accent);color:var(--accent)">Перенести все</button>':"")+'</div>':"")+
     (someday.length?'<h4>Из «Когда-нибудь»</h4><div class="chips">'+someday.map(function(t){return '<button class="chip move" data-move="'+t.id+'">'+esc(t.title)+'</button>'}).join("")+'</div>':"")+
     '<h4>Подсказки</h4><div class="chips">'+sug.map(function(s){return '<button class="chip add" data-sug="'+esc(s)+'">'+esc(s)+'</button>'}).join("")+'</div>'+
@@ -2175,15 +2183,15 @@ function onPlanner(e){
   var bg=plannerEl;
   if(e.target===bg){closePlanner();return}
   var b=e.target.closest("button");if(!b)return;
-  var TM=tomorrow();
-  if(b.id==="pl-done"){var n=state.tasks.filter(function(t){return t.date===TM}).length;closePlanner();toast(n?"Завтра "+n+" "+plural(n,"дело","дела","дел")+". Утром напомню.":"План сохранён.");return}
+  var TM=planDay();
+  if(b.id==="pl-done"){var n=state.tasks.filter(function(t){return t.date===TM}).length;closePlanner();toast(n?nice(TM)+": "+n+" "+plural(n,"дело","дела","дел")+". Утром напомню.":"План сохранён.");return}
   if(b.dataset.move){var t=state.tasks.find(function(x){return x.id===b.dataset.move});if(t){if(t.date){t.orig=t.orig||t.date;t.moved=(t.moved||0)+1}t.date=TM;save()}drawPlanner();return}
   if(b.dataset.moveall){state.tasks.forEach(function(t){if(!t.done&&!t.rid&&t.date&&t.date<=today()){t.orig=t.orig||t.date;t.moved=(t.moved||0)+1;t.date=TM}});save();drawPlanner();return}
   if(b.dataset.sug){state.tasks.push({id:uid(),title:b.dataset.sug,date:TM,time:"",done:false});save();drawPlanner();return}
   if(b.dataset.act==="pdel"){var li=b.closest("li");var t2=state.tasks.find(function(x){return x.id===li.dataset.id});if(t2){removeTask(t2);save()}drawPlanner();return}
 }
-function onPlannerInput(e){if(e.target.id==="pl-in"){plannerEl.querySelector("#pl-prev").textContent=previewText(parseQuick(e.target.value,tomorrow()))}}
-function onPlannerSubmit(e){e.preventDefault();var i=plannerEl.querySelector("#pl-in");var msg=addParsed(parseQuick(i.value,tomorrow()));if(!msg)return;i.value="";drawPlanner();var ni=plannerEl.querySelector("#pl-in");if(ni)ni.focus()}
+function onPlannerInput(e){if(e.target.id==="pl-date")return;if(e.target.id==="pl-in"){plannerEl.querySelector("#pl-prev").textContent=previewText(parseQuick(e.target.value,planDay()))}}
+function onPlannerSubmit(e){e.preventDefault();var i=plannerEl.querySelector("#pl-in");var msg=addParsed(parseQuick(i.value,planDay()));if(!msg)return;i.value="";drawPlanner();var ni=plannerEl.querySelector("#pl-in");if(ni)ni.focus()}
 function closePlanner(){if(plannerEl){plannerEl.remove();plannerEl=null}render()}
 
 /* ---------- events ---------- */
@@ -2192,6 +2200,7 @@ view.addEventListener("click",function(e){
   if(onReadClick(e))return;
   var b=e.target.closest("button");if(!b)return;
   if(b.id==="open-planner"){openPlanner();return}
+  if(b.id==="wk-phone"){weekPlanToPhone();return}
   if(onMedDeClick(b))return;
   if(onFinClick(b))return;
   if(onDebtClick(b))return;
@@ -2647,6 +2656,8 @@ function tick(){
   var s=state.settings,now=new Date(),T=ymd(now),H=hm(now),sent=s.sent,changed=false;
   if(H>=s.morning&&sent.morning!==T){sent.morning=T;changed=true;var n=state.tasks.filter(function(t){return t.date===T&&!t.done}).length;notify("Доброе утро!",n?"Сегодня "+n+" "+plural(n,"дело","дела","дел")+". Отметь свою энергию.":"На сегодня дел нет. Что запланируешь?")}
   if(H>=s.evening&&sent.evening!==T){sent.evening=T;changed=true;notify("Время плана на завтра","Минута: перенеси несделанное и выбери дела из подсказок.")}
+  if(now.getDay()===0&&H>=(s.evening||"21:00")&&sent.wplan!==T){sent.wplan=T;changed=true;var wl=[];for(var wi=1;wi<=7;wi++){var wd=ymd(addDays(now,wi)),wt=state.tasks.filter(function(t){return t.date===wd&&!t.done});if(wt.length)wl.push(["Жс","Дс","Сс","Ср","Бс","Жм","Сн"][parse(wd).getDay()]+": "+wt.map(function(t){return (t.time?t.time+" ":"")+t.title}).join(", "))}
+    notify("📅 Келесі аптаның жоспары",wl.length?wl.join(" · "):"Әзірге жоспар жоқ. «Планы» бетіне кіріп, аптаны жоспарла.");if(wl.length&&!document.hidden)alarm({time:"📅",title:"Келесі аптаның жоспары",sub:wl.join("\n")})}
   if(now.getDay()===0&&H>="18:00"&&sent.week!==T){sent.week=T;changed=true;notify("Итог недели готов","Посмотри, что ты сделал и узнал за неделю.")}
   if(s.remind)state.tasks.forEach(function(t){if(!t.done&&t.date===T&&t.time&&H>=t.time&&t.notified!==T){t.notified=T;changed=true;notify("⏰ "+t.time,t.title)}});
   state.debts.forEach(function(d){if(left(d)>0&&d.due===T&&H>=s.morning&&d.dueNote!==T){d.dueNote=T;changed=true;notify("Срок долга сегодня",d.dir==="in"?d.name+" должен вернуть "+money(left(d)):"Вернуть "+d.name+" "+money(left(d)))}});
