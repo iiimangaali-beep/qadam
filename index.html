@@ -909,6 +909,41 @@ html,body{overscroll-behavior-y:none}
 .st-g .st-vis{border-top:1px solid var(--line)}
 .st-g .row:first-of-type{border-top:0}
 .st-g .row:has(#bk-save){flex-wrap:wrap}.st-g .row:has(#bk-save)>div:last-child{width:100%;justify-content:flex-end}
+/* v35: gym */
+.gym-card .gc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gc-t{display:block;font-size:17px;margin-top:2px}
+.gc-week{display:grid;justify-items:end;gap:4px}.gc-week small{color:var(--muted);font-size:12px}
+.gc-dots{display:flex;gap:5px}.gc-dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.gc-dots i.on{background:var(--accent)}
+.gc-acts{display:flex;gap:8px;margin-top:12px}.gc-acts .btn{flex:1;min-height:42px}
+.gym-head .gh-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gh-n{display:block;font-family:var(--display);font-size:22px;margin-top:2px}
+.gm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}
+.gm-w{font-size:10.5px;color:var(--muted);font-weight:800}
+.gm-d{font-size:12.5px;padding:6px 0;border-radius:8px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.gm-d.pl{color:var(--ink);font-weight:700}
+.gm-d.on{background:var(--accent);color:#fff;font-weight:800}
+.gm-d.miss{background:color-mix(in srgb,#E5484D 14%,transparent)}
+.gm-d.now{box-shadow:inset 0 0 0 2px var(--accent)}
+.gym-seg{grid-template-columns:repeat(4,1fr)!important;margin-top:12px}.gym-seg button{font-size:13px;min-height:40px}
+.gym h2{margin:16px 2px 4px}
+.g-ex{margin-top:10px}.g-ex.done{opacity:.75}
+.g-ex-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.g-ex-h span{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+.g-ex.done .g-ex-h b::after{content:" ✓";color:#1F9D55}
+.g-last{margin:4px 0 6px;font-size:13px;color:var(--muted)}
+.g-sets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.g-set{display:inline-flex;align-items:center;gap:2px;background:var(--soft);border-radius:999px;padding:3px 4px 3px 10px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.g-set button{border:0;background:transparent;color:var(--muted);min-height:0;width:22px;height:22px;padding:0}
+.g-in{display:flex;gap:6px}.g-in input{min-width:0;flex:1;font-size:16px;min-height:42px;text-align:center}.g-in .btn{flex:none;min-height:42px;padding:0 12px}
+.g-rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px;background:#1C1C1E;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.g-rest b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.g-rest button{border:0;background:#2C2C2E;color:#fff;border-radius:10px;min-height:0;padding:6px 9px;font-weight:700}
+.g-chart{width:100%;height:auto;display:block}
+.g-body-in{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.g-body-in label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:700}.g-body-in input{font-size:16px;min-height:42px;text-align:center}
+.g-hist{list-style:none;margin:6px 0 0;padding:0}.g-hist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.g-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g-photos figure{margin:0;position:relative}.g-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.g-photos figcaption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}.g-photos figcaption button{border:0;background:transparent;color:var(--muted);min-height:0;padding:0 4px}
+.g-pl{list-style:none;margin:6px 0 0;padding:0}.g-pl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.g-pl li span:first-child{flex:1}
+.g-plan .g-in{margin-top:8px}
 </style>
 
 <div class="wrap">
@@ -1203,6 +1238,7 @@ function renderToday(){
         '<div class="es-foot"><div class="es-week">'+wk+'</div><div class="es-avg"><small>Среднее за 7 дней</small><b>'+(cnt?(avg/cnt).toFixed(1):"—")+'</b></div></div>'+
         '<details class="en-why"'+(d.note?" open":"")+'><summary>Добавить заметку</summary><textarea class="note" id="energy-note" rows="1" placeholder="Например: мало спал">'+esc(d.note||"")+'</textarea></details></div>'},
     de:function(){return deCardLine()},
+    gym:function(){return gymCard()},
     planner:function(){return '<button class="plan-cta'+(eve?" hot":"")+'" id="open-planner"><div><b>План на завтра</b><span>'+(tmN?"Уже "+tmN+" "+plural(tmN,"дело","дела","дел")+". Добавить ещё в пару касаний":"Спланируй завтра в пару касаний")+'</span></div><span class="go">›</span></button>'},
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
     learned:function(){return '<h2>Что я узнал сегодня?</h2><textarea class="note" id="learned" rows="2" placeholder="Одна строка: новая мысль, навык, факт">'+esc(d.learned||"")+'</textarea>'}
@@ -1266,7 +1302,7 @@ function bento(){
   if(!W.length&&!Q.length)return "";
   return '<div class="bento2">'+W.join("")+Q.join("")+'</div>';
 }
-var TILES=[["goals","Мақсаттар","🎯","w"],["plans","Планы","📅","w"],["de","Deutsch","📘","w"],["debts","Долги","💰","w"],["read","Кітап","📖","q"],["week","Неделя","🏆","q"],["rems","Напомнить","⏰","q"],["themes","Фон","🎨","q"]];
+var TILES=[["goals","Мақсаттар","🎯","w"],["plans","Планы","📅","w"],["de","Deutsch","📘","w"],["debts","Долги","💰","w"],["read","Кітап","📖","q"],["week","Неделя","🏆","q"],["rems","Напомнить","⏰","q"],["themes","Фон","🎨","q"],["gym","Зал","💪","q"]];
 function tilesOn(){var s=state.settings;if(!s.tilesOn)s.tilesOn={goals:1,read:1,rems:1};return s.tilesOn}
 function dueDebtsLine(){var T=today(),l=state.debts.filter(function(d){return left(d)>0&&d.due&&d.due<=T});if(!l.length)return "";var d=l[0];return '<button class="due-line" data-goto="debts"><span>💸 '+(l.length>1?"Сроки долгов: "+l.length+" "+plural(l.length,"запись","записи","записей"):(d.dir==="in"?esc(d.name)+" должен вернуть "+money(left(d)):"Вернуть "+esc(d.name)+" "+money(left(d))))+'</span><span class="go" style="color:var(--warn)">›</span></button>'}
 function eveStart(){var e=state.settings.evening||"21:00";var h=Math.max(0,+e.slice(0,2)-3);return pad(h)+e.slice(2)}
@@ -2160,8 +2196,113 @@ function render(){
   var d=new Date();document.getElementById("today-label").textContent=WD[d.getDay()]+", "+d.getDate()+" "+MONTHS[d.getMonth()];
   document.querySelectorAll("nav.tabs button").forEach(function(b){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   document.body.classList.remove("fin-mode");
-  if(tab==="today")renderToday();else if(tab==="plans")renderPlans();else if(tab==="debts")renderDebts();else if(tab==="de")renderDe();else if(tab==="read")renderRead();else if(tab==="fin")renderFin();else renderWeek();
+  if(tab==="today")renderToday();else if(tab==="plans")renderPlans();else if(tab==="debts")renderDebts();else if(tab==="de")renderDe();else if(tab==="read")renderRead();else if(tab==="fin")renderFin();else if(tab==="gym")renderGym();else renderWeek();
 }
+
+/* ---------- 💪 Gym: visits calendar, weekly plan, workout log, rest timer, progress, body, iPhone reminders ---------- */
+var GYM_TPL={"Грудь + трицепс":[["Жим лёжа",4,10],["Жим гантелей на наклонной",3,10],["Разводка гантелей",3,12],["Французский жим",3,12],["Отжимания на брусьях",3,10]],
+ "Спина + бицепс":[["Подтягивания",4,8],["Тяга штанги в наклоне",4,10],["Тяга верхнего блока",3,12],["Подъём штанги на бицепс",3,10],["Молотки",3,12]],
+ "Ноги + плечи":[["Приседания",4,10],["Жим ногами",3,12],["Выпады",3,10],["Жим гантелей сидя",4,10],["Махи в стороны",3,15]],
+ "Всё тело":[["Приседания",3,10],["Жим лёжа",3,10],["Тяга верхнего блока",3,10],["Жим гантелей сидя",3,10],["Планка (сек)",3,45]]};
+var GWD=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+var gymView="today",gymProgEx="",gymEditDay=null,gymTimer=null;
+function gymInit(){if(!state.gym)state.gym={goal:3,days:[1,3,5],time:"18:00",rest:90,plan:{},visits:{},body:[]};var G=state.gym;
+  if(!G.plan||!Object.keys(G.plan).length){G.plan={};var t=Object.keys(GYM_TPL);G.days.forEach(function(d,i){G.plan[d]={title:t[i%3],ex:GYM_TPL[t[i%3]].map(function(e){return {n:e[0],s:e[1],r:e[2]}})}})}
+  return G}
+function gymWeekCount(off){var G=gymInit(),d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*(off||0));var n=0;for(var i=0;i<7;i++){var k=ymd(addDays(d,i));if(G.visits[k]&&G.visits[k].done)n++}return n}
+function gymStreak(){var w=0;var cur=gymWeekCount(0)>=gymInit().goal?1:0;for(var i=1;i<60;i++){if(gymWeekCount(-i)>=gymInit().goal)w++;else break}return w+cur}
+function gymLast(name,before){var G=gymInit(),best=null;Object.keys(G.visits).sort().forEach(function(k){if(before&&k>=before)return;(G.visits[k].sets||[]).forEach(function(s){if(s.ex===name){if(!best||k>best.d||(k===best.d&&s.w>best.w))best={d:k,w:s.w,r:s.r}}})});return best}
+function gymPR(name,exceptDay){var G=gymInit(),m=0;Object.keys(G.visits).forEach(function(k){if(k===exceptDay)return;(G.visits[k].sets||[]).forEach(function(s){if(s.ex===name&&s.w>m)m=s.w})});return m}
+function gymToday(){var G=gymInit(),T=today(),v=G.visits[T];if(!v){v={sets:[],done:false,day:new Date().getDay()};}return v}
+function gymCard(){var G=gymInit(),T=today(),wd=new Date().getDay(),pl=G.plan[wd],v=G.visits[T],n=gymWeekCount(0);
+  var dots="";for(var i=0;i<G.goal;i++)dots+='<i class="'+(i<n?"on":"")+'"></i>';
+  return '<div class="card gym-card"><div class="gc-top"><div><span class="es-k">💪 Зал</span><b class="gc-t">'+(v&&v.done?"Сегодня был ✓":pl?"Сегодня: "+esc(pl.title):"Сегодня отдых")+'</b></div><div class="gc-week"><span class="gc-dots">'+dots+'</span><small>'+n+' из '+G.goal+' за неделю</small></div></div>'+
+    '<div class="gc-acts">'+(v&&v.done?'<button class="btn ghost" data-gym="open">Открыть</button>':'<button class="btn accent" data-gym="start">'+(pl?"Начать тренировку":"Пришёл в зал")+'</button><button class="btn ghost" data-gym="quick">✓ Был в зале</button>')+'</div></div>'}
+function gymMonth(){var G=gymInit(),d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1),off=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),h="";
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(function(w){h+='<span class="gm-w">'+w+'</span>'});for(var i=0;i<off;i++)h+='<span></span>';
+  for(var k=1;k<=days;k++){var key=ymd(new Date(y,m,k)),v=G.visits[key],pd=G.days.indexOf(new Date(y,m,k).getDay())>=0;h+='<span class="gm-d'+(v&&v.done?" on":"")+(key===today()?" now":"")+(pd&&!(v&&v.done)&&key<today()?" miss":"")+(pd?" pl":"")+'">'+k+'</span>'}
+  return '<div class="gm">'+h+'</div>'}
+function gymChart(points,unit){if(points.length<2)return '<p class="small">Нужно хотя бы 2 записи, чтобы показать график.</p>';var W=320,H=120,P=24,xs=points.map(function(p,i){return P+i*(W-2*P)/(points.length-1)}),mn=Math.min.apply(0,points.map(function(p){return p[1]})),mx=Math.max.apply(0,points.map(function(p){return p[1]}));if(mx===mn){mx+=1;mn-=1}
+  var ys=points.map(function(p){return H-P-(p[1]-mn)/(mx-mn)*(H-2*P)}),path=xs.map(function(x,i){return (i?"L":"M")+x.toFixed(1)+" "+ys[i].toFixed(1)}).join(" ");
+  return '<svg class="g-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="График"><path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>'+xs.map(function(x,i){return '<circle cx="'+x.toFixed(1)+'" cy="'+ys[i].toFixed(1)+'" r="3.5" fill="var(--accent)"/>'}).join("")+
+    '<text x="'+xs[0]+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+esc(nice(points[0][0]))+'</text><text x="'+xs[xs.length-1]+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)" text-anchor="end">'+esc(nice(points[points.length-1][0]))+'</text>'+
+    '<text x="'+(xs[xs.length-1])+'" y="'+(ys[ys.length-1]-8)+'" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="end">'+points[points.length-1][1]+unit+'</text></svg>'}
+function renderGym(){var G=gymInit(),T=today(),wd=new Date().getDay(),v=gymToday(),pl=G.plan[v.day!=null?v.day:wd];
+  var tabs=[["today","Тренировка"],["prog","Прогресс"],["body","Тело"],["plan","План"]];
+  var h='<div class="gym"><div class="card gym-head"><div class="gh-row"><div><span class="es-k">Эта неделя</span><b class="gh-n">'+gymWeekCount(0)+' / '+G.goal+'</b></div><div><span class="es-k">Серия</span><b class="gh-n">'+gymStreak()+' нед.</b></div><div><span class="es-k">В месяце</span><b class="gh-n">'+Object.keys(G.visits).filter(function(k){return k.slice(0,7)===T.slice(0,7)&&G.visits[k].done}).length+'</b></div></div>'+gymMonth()+'</div>'+
+    '<div class="fx-seg gym-seg">'+tabs.map(function(t){return '<button class="'+(gymView===t[0]?"on":"")+'" data-gview="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
+  if(gymView==="today"){
+    if(!pl){h+='<div class="card"><p style="margin:0 0 10px">Сегодня по плану отдых. Можно всё равно потренироваться:</p><div class="chips">'+G.days.map(function(d){return '<button class="chip" data-gday="'+d+'">'+GWD[d]+': '+esc(G.plan[d].title)+'</button>'}).join("")+'</div></div>'}
+    else{h+='<h2>'+esc(pl.title)+'</h2>';
+      pl.ex.forEach(function(e,ei){var mine=v.sets.filter(function(s){return s.ex===e.n}),last=gymLast(e.n,T),sug=last?Math.round((last.w+(last.r>=e.r?2.5:0))*2)/2:"";
+        h+='<div class="card g-ex'+(mine.length>=e.s?" done":"")+'"><div class="g-ex-h"><b>'+esc(e.n)+'</b><span>'+mine.length+' / '+e.s+' × '+e.r+'</span></div>'+
+          (last?'<p class="g-last">Прошлый раз: '+last.w+' кг × '+last.r+(last.r>=e.r?' → попробуй <b>'+sug+' кг</b>':'')+'</p>':'<p class="g-last">Первый раз — выбери удобный вес</p>')+
+          (mine.length?'<div class="g-sets">'+mine.map(function(s,si){return '<span class="g-set">'+s.w+'×'+s.r+'<button data-gdelset="'+v.sets.indexOf(s)+'" aria-label="Удалить подход">×</button></span>'}).join("")+'</div>':'')+
+          '<div class="g-in"><input inputmode="decimal" data-gw="'+ei+'" placeholder="кг" value="'+(mine.length?mine[mine.length-1].w:(sug||""))+'" aria-label="Вес"><input inputmode="numeric" data-gr="'+ei+'" placeholder="повт." value="'+e.r+'" aria-label="Повторы"><button class="btn accent" data-gadd="'+ei+'">+ подход</button></div></div>'});
+      h+='<button class="btn '+(v.done?"ghost":"accent")+'" data-gym="finish" style="width:100%;margin-top:12px">'+(v.done?"Тренировка сохранена ✓":"Закончить тренировку")+'</button>'}
+  }else if(gymView==="prog"){var names={};Object.keys(G.visits).forEach(function(k){(G.visits[k].sets||[]).forEach(function(s){names[s.ex]=1})});var L=Object.keys(names);if(!gymProgEx||!names[gymProgEx])gymProgEx=L[0]||"";
+    if(!L.length)h+='<p class="empty">Здесь будет рост весов. Запиши первую тренировку.</p>';
+    else{var pts=[];Object.keys(G.visits).sort().forEach(function(k){var m=0;(G.visits[k].sets||[]).forEach(function(s){if(s.ex===gymProgEx&&s.w>m)m=s.w});if(m)pts.push([k,m])});
+      h+='<div class="chips">'+L.map(function(n){return '<button class="chip'+(n===gymProgEx?" sel":"")+'" data-gprog="'+esc(n)+'">'+esc(n)+'</button>'}).join("")+'</div><div class="card"><b>'+esc(gymProgEx)+'</b><p class="small" style="margin:2px 0 8px">Рекорд: '+gymPR(gymProgEx)+' кг</p>'+gymChart(pts," кг")+'</div>'}
+  }else if(gymView==="body"){var B=G.body.slice().sort(function(a,b){return a.d<b.d?-1:1}),lastB=B[B.length-1]||{};
+    h+='<div class="card"><b>Записать замеры</b><div class="g-body-in"><label>Вес, кг<input inputmode="decimal" id="gb-w" value="'+(lastB.w||"")+'"></label><label>Талия, см<input inputmode="decimal" id="gb-wa" value="'+(lastB.wa||"")+'"></label><label>Грудь, см<input inputmode="decimal" id="gb-c" value="'+(lastB.c||"")+'"></label></div><button class="btn accent" data-gym="body" style="width:100%">Сохранить на сегодня</button></div>'+
+      '<div class="card"><b>Вес</b>'+gymChart(B.filter(function(x){return x.w}).map(function(x){return [x.d,x.w]})," кг")+'</div>'+
+      (B.length?'<div class="card"><b>История</b><ul class="g-hist">'+B.slice().reverse().slice(0,12).map(function(x){return '<li><span>'+esc(nice(x.d))+'</span><span>'+(x.w?x.w+' кг':'')+(x.wa?' · талия '+x.wa:'')+(x.c?' · грудь '+x.c:'')+'</span></li>'}).join("")+'</ul></div>':'')+
+      '<div class="card"><b>Фото «было / стало»</b><p class="small" style="margin:2px 0 8px">Фото хранятся только на этом телефоне.</p><div class="g-photos" id="g-photos"></div><label class="btn ghost" style="display:grid;place-items:center;margin-top:8px">📷 Добавить фото<input type="file" accept="image/*" id="gb-photo" hidden></label></div>';
+  }else{var ed=gymEditDay;
+    h+='<div class="card"><b>Сколько раз в неделю</b><div class="chips" style="margin-top:6px">'+[1,2,3,4,5,6].map(function(n){return '<button class="chip'+(G.goal===n?" sel":"")+'" data-ggoal="'+n+'">'+n+'</button>'}).join("")+'</div>'+
+      '<b style="display:block;margin-top:12px">Дни зала</b><div class="chips" style="margin-top:6px">'+[1,2,3,4,5,6,0].map(function(d){return '<button class="chip'+(G.days.indexOf(d)>=0?" sel":"")+'" data-gdaytog="'+d+'">'+GWD[d]+'</button>'}).join("")+'</div>'+
+      '<div class="row" style="padding:10px 0 0"><div><b>Время</b><p>Для напоминания в iPhone</p></div><input type="time" id="g-time" value="'+G.time+'"></div>'+
+      '<div class="row"><div><b>Отдых между подходами</b></div><select id="g-rest">'+[45,60,90,120,180].map(function(n){return '<option value="'+n+'"'+(G.rest===n?" selected":"")+'>'+n+' сек</option>'}).join("")+'</select></div>'+
+      '<button class="btn accent" data-gym="ics" style="width:100%;margin-top:8px">📲 Напоминать о зале в iPhone</button></div>';
+    G.days.slice().sort(function(a,b){return ((a+6)%7)-((b+6)%7)}).forEach(function(d){var p=G.plan[d];
+      h+='<div class="card g-plan"><div class="g-ex-h"><b>'+GWD[d]+': '+esc(p.title)+'</b><button class="link" data-gedit="'+d+'">'+(ed===d?"готово":"изменить")+'</button></div>'+
+        (ed===d?'<div class="chips" style="margin:6px 0">'+Object.keys(GYM_TPL).map(function(t){return '<button class="chip" data-gtpl="'+d+'|'+esc(t)+'">'+esc(t)+'</button>'}).join("")+'</div>':'')+
+        '<ul class="g-pl">'+p.ex.map(function(e,i){return '<li><span>'+esc(e.n)+'</span><span class="small">'+e.s+'×'+e.r+'</span>'+(ed===d?'<button class="step-x" data-gexdel="'+d+'|'+i+'" aria-label="Удалить">×</button>':'')+'</li>'}).join("")+'</ul>'+
+        (ed===d?'<div class="g-in"><input id="gx-n" placeholder="Упражнение" style="flex:2"><input id="gx-s" inputmode="numeric" placeholder="подх." value="3"><input id="gx-r" inputmode="numeric" placeholder="повт." value="10"><button class="btn accent" data-gexadd="'+d+'">+</button></div>':'')+'</div>'})}
+  view.innerHTML=h+'</div>';if(gymView==="body")gymPhotos();
+}
+/* photos live in IndexedDB so they don't fill the main storage */
+function gymDB(){return new Promise(function(res,rej){try{var r=indexedDB.open("qadam-photos",1);r.onupgradeneeded=function(){r.result.createObjectStore("p",{keyPath:"id"})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+function gymPhotos(){var box=document.getElementById("g-photos");if(!box)return;gymDB().then(function(db){var q=db.transaction("p").objectStore("p").getAll();q.onsuccess=function(){var L=q.result.sort(function(a,b){return a.d<b.d?-1:1});
+  box.innerHTML=L.length?L.map(function(x){return '<figure><img src="'+x.img+'" alt="Фото '+esc(nice(x.d))+'"><figcaption>'+esc(nice(x.d))+'<button data-gphdel="'+x.id+'" aria-label="Удалить фото">×</button></figcaption></figure>'}).join(""):'<p class="small">Пока нет фото.</p>'}}).catch(function(){box.innerHTML='<p class="small">Фото здесь не поддерживаются.</p>'})}
+function gymRestStart(){var G=gymInit();clearInterval(gymTimer&&gymTimer.iv);var el=document.getElementById("g-rest-bar");if(!el){el=document.createElement("div");el.id="g-rest-bar";el.className="g-rest";document.body.appendChild(el)}
+  var end=Date.now()+G.rest*1000;remUnlock();
+  function draw(){var left=Math.max(0,Math.round((end-Date.now())/1000));el.innerHTML='<span>⏱ Отдых</span><b>'+Math.floor(left/60)+':'+pad(left%60)+'</b><button data-grest="-15">−15</button><button data-grest="15">+15</button><button data-grest="x">✕</button>';
+    if(left<=0){clearInterval(gymTimer.iv);remBeep();el.innerHTML='<span>💪 Следующий подход!</span><button data-grest="x">OK</button>';setTimeout(function(){if(el.parentNode&&!gymTimer.iv2)el.remove()},8000)}}
+  gymTimer={iv:setInterval(draw,500),add:function(s){end+=s*1000;draw()}};draw();
+  el.onclick=function(e){var b=e.target.closest("[data-grest]");if(!b)return;if(b.dataset.grest==="x"){clearInterval(gymTimer.iv);el.remove();return}gymTimer.add(+b.dataset.grest)}}
+function gymICS(){var G=gymInit(),D=["SU","MO","TU","WE","TH","FR","SA"],d=new Date(),day=ymd(d).replace(/-/g,""),t=G.time.replace(":","")+"00",url=location.href.split("#")[0].split("?")[0];
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","BEGIN:VEVENT","UID:qadam-gym@qadam","DTSTAMP:"+day+"T000000Z","DTSTART:"+day+"T"+t,"DTEND:"+day+"T"+addMin(G.time,60).replace(":","")+"00","RRULE:FREQ=WEEKLY;BYDAY="+G.days.map(function(x){return D[x]}).join(","),"SUMMARY:💪 Сегодня день зала","URL:"+url,"DESCRIPTION:Открой Qadam → Зал: "+url,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:💪 Сегодня зал — не пропусти","TRIGGER:-PT60M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:💪 Пора в зал","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);a.download="qadam-zal.ics";document.body.appendChild(a);a.click();a.remove();toast("В открывшемся окне нажми «Добавить»")}
+function onGymClick(b){var G=gymInit(),T=today();
+  if(b.dataset.gym==="start"||b.dataset.gym==="open"){tab="gym";gymView="today";render();scrollTo(0,0);return true}
+  if(b.dataset.gym==="quick"){var v=G.visits[T]||{sets:[],day:new Date().getDay()};v.done=true;G.visits[T]=v;save();render();toast("💪 Отмечено: "+gymWeekCount(0)+" из "+G.goal+" на этой неделе");return true}
+  if(tab!=="gym")return false;
+  if(b.dataset.gview){gymView=b.dataset.gview;render();return true}
+  if(b.dataset.gday){var v1=G.visits[T]||{sets:[],done:false};v1.day=+b.dataset.gday;G.visits[T]=v1;save();render();return true}
+  if(b.dataset.gadd!==undefined){var v2=G.visits[T]||{sets:[],done:false,day:new Date().getDay()};var pl=G.plan[v2.day],e=pl.ex[+b.dataset.gadd],w=num(view.querySelector('[data-gw="'+b.dataset.gadd+'"]').value)||0,r=parseInt(view.querySelector('[data-gr="'+b.dataset.gadd+'"]').value,10)||0;
+    if(!r){toast("Напиши повторы");return true}var pr=gymPR(e.n,T);v2.sets.push({ex:e.n,w:w,r:r});G.visits[T]=v2;save();if(w>pr&&pr>0){chime(true);toast("🏆 Новый рекорд: "+e.n+" "+w+" кг!")}else chime(false);render();gymRestStart();return true}
+  if(b.dataset.gdelset!==undefined){var v3=G.visits[T];if(v3){v3.sets.splice(+b.dataset.gdelset,1);save();render()}return true}
+  if(b.dataset.gym==="finish"){var v4=G.visits[T]||{sets:[],day:new Date().getDay()};v4.done=true;G.visits[T]=v4;save();var el=document.getElementById("g-rest-bar");if(el)el.remove();chime(true);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}render();toast("💪 Тренировка сохранена! На этой неделе "+gymWeekCount(0)+" из "+G.goal+(gymWeekCount(0)>=G.goal?" — норма выполнена 🔥":""));return true}
+  if(b.dataset.gprog){gymProgEx=b.dataset.gprog;render();return true}
+  if(b.dataset.gym==="body"){var w5=num(view.querySelector("#gb-w").value)||0,wa=num(view.querySelector("#gb-wa").value)||0,c=num(view.querySelector("#gb-c").value)||0;if(!w5&&!wa&&!c){toast("Впиши хотя бы вес");return true}
+    G.body=G.body.filter(function(x){return x.d!==T});G.body.push({d:T,w:w5,wa:wa,c:c});save();render();toast("Замеры сохранены");return true}
+  if(b.dataset.gphdel){gymDB().then(function(db){var tx=db.transaction("p","readwrite");tx.objectStore("p").delete(b.dataset.gphdel);tx.oncomplete=gymPhotos});return true}
+  if(b.dataset.ggoal){G.goal=+b.dataset.ggoal;save();render();return true}
+  if(b.dataset.gdaytog!==undefined){var d=+b.dataset.gdaytog,i=G.days.indexOf(d);if(i>=0){if(G.days.length<2)return true;G.days.splice(i,1)}else{G.days.push(d);if(!G.plan[d]){var t=Object.keys(GYM_TPL)[G.days.length%4];G.plan[d]={title:t,ex:GYM_TPL[t].map(function(e){return {n:e[0],s:e[1],r:e[2]}})}}}save();render();return true}
+  if(b.dataset.gedit!==undefined){gymEditDay=gymEditDay===+b.dataset.gedit?null:+b.dataset.gedit;render();return true}
+  if(b.dataset.gtpl){var q=b.dataset.gtpl.split("|");G.plan[+q[0]]={title:q[1],ex:GYM_TPL[q[1]].map(function(e){return {n:e[0],s:e[1],r:e[2]}})};save();render();return true}
+  if(b.dataset.gexdel){var q2=b.dataset.gexdel.split("|");G.plan[+q2[0]].ex.splice(+q2[1],1);save();render();return true}
+  if(b.dataset.gexadd!==undefined){var n=view.querySelector("#gx-n").value.trim();if(!n){view.querySelector("#gx-n").focus();return true}G.plan[+b.dataset.gexadd].ex.push({n:n,s:parseInt(view.querySelector("#gx-s").value,10)||3,r:parseInt(view.querySelector("#gx-r").value,10)||10});save();render();var f=view.querySelector("#gx-n");if(f)f.focus();return true}
+  if(b.dataset.gym==="ics"){gymICS();return true}
+  return false}
+view.addEventListener("change",function(e){if(tab!=="gym")return;var G=gymInit();
+  if(e.target.id==="g-time"&&e.target.value){G.time=e.target.value;save()}
+  if(e.target.id==="g-rest"){G.rest=+e.target.value;save()}
+  if(e.target.id==="gb-photo"&&e.target.files[0]){shrinkImg(e.target.files[0]).then(function(bl){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.readAsDataURL(bl)})}).then(function(img){return gymDB().then(function(db){var tx=db.transaction("p","readwrite");tx.objectStore("p").put({id:uid(),d:today(),img:img});tx.oncomplete=function(){gymPhotos();toast("Фото добавлено")}})}).catch(function(){toast("Не получилось сохранить фото")});e.target.value=""}
+});
 
 /* ---------- evening planner ---------- */
 var plannerEl=null;
@@ -2213,6 +2354,7 @@ view.addEventListener("click",function(e){
   if(b.id==="open-planner"){openPlanner();return}
   if(b.id==="wk-phone"){weekPlanToPhone();return}
   if(onMedDeClick(b))return;
+  if(onGymClick(b))return;
   if(onFinClick(b))return;
   if(onDebtClick(b))return;
   if(b.id==="next-quote"){quoteIdx=pickQuote();render();return}
@@ -2379,7 +2521,7 @@ function openThemes(){
   });
 }
 /* ---------- layout: the user orders and hides blocks on Today and orders the bottom tabs ---------- */
-var BLOCKS=[["date","📆 Дата и сделано"],["quote","💬 Мудрость дня"],["tiles","🔲 Плитки"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"]];
+var BLOCKS=[["date","📆 Дата и сделано"],["quote","💬 Мудрость дня"],["tiles","🔲 Плитки"],["gym","💪 Зал"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"]];
 var TABS=[["today","Сегодня"],["plans","Планы"],["de","Deutsch"],["week","Неделя"],["debts","Долги"],["fin","Финансы"]];
 function layoutOrder(){var o=(state.settings.layout||[]).filter(function(k){return BLOCKS.some(function(b){return b[0]===k})});BLOCKS.forEach(function(b){if(o.indexOf(b[0])<0)o.push(b[0])});return o}
 function tabOrder(){var o=(state.settings.tabs||[]).filter(function(k){return TABS.some(function(t){return t[0]===k})});TABS.forEach(function(t){if(o.indexOf(t[0])<0)o.push(t[0])});return o}
@@ -2742,6 +2884,7 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
 })();
 
 if(state.settings&&state.settings.layoutV!==27){delete state.settings.layout;state.settings.layoutV=27;save()}
+if(state.settings&&state.settings.gymV!==1){var LG=state.settings.layout;if(LG&&LG.indexOf("gym")<0){var ti=LG.indexOf("tiles");LG.splice(ti<0?2:ti+1,0,"gym")}state.settings.gymV=1;state.settings.tilesOn=state.settings.tilesOn||{goals:1,read:1,rems:1};state.settings.tilesOn.gym=1;save()}
 if(state.settings&&state.settings.layoutV2!==28){var LO=state.settings.layout;if(LO){LO=LO.filter(function(k){return k!=="quote"});var di=LO.indexOf("date");LO.splice(di<0?0:di+1,0,"quote");state.settings.layout=LO}if(state.settings.hidden)delete state.settings.hidden.quote;state.settings.layoutV2=28;save()}
 trashClean();
 housekeeping();
