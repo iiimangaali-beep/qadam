@@ -759,6 +759,7 @@ button.pc-head{width:100%;background:transparent;border:0;padding:0;margin:0;tex
 .dl.k-b::before{content:"?";position:absolute;left:12px;top:0;color:#E5484D;font-weight:800;font-size:13px;line-height:1.7em}
 .dl.k-b{background:color-mix(in srgb,#E5484D 8%,transparent)}
 .cost-add .cost-close{align-self:center;font-size:22px;opacity:.8}
+.debt-sum{grid-template-columns:1fr!important}
 </style>
 
 <div class="wrap">
@@ -1168,9 +1169,9 @@ function renderDebts(){
   var F=[["open","Открытые"],["in","Мне должны"],["out","Я должен"],["closed","Закрытые"]];
   view.innerHTML=examplesBar()+
     '<div class="debt-sum"><button class="ds in" data-df="in"><span>Мне должны</span><b>'+money(ins)+'</b><small>'+cIn+' '+plural(cIn,"человек","человека","человек")+'</small></button>'+
-    '<button class="ds out" data-df="out"><span>Я должен</span><b>'+money(outs)+'</b><small>'+cOut+' '+plural(cOut,"человеку","людям","людям")+'</small></button></div>'+
-    '<div class="dnote in"><h4>Менен қарыз алғандар</h4><div class="dn-wrap"><div class="dn-bd" id="dn-in-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.in)+'</div><textarea id="dn-in" class="dn-ta" rows="3" placeholder="Асан 20к&#10;Болат 2000+5000&#10;&#10;Немец тілі&#10;Сәке 3к" spellcheck="false">'+esc(state.dnotes.in)+'</textarea></div><p class="dn-sum" id="dn-in-sum">'+dnSumText("in")+'</p></div>'+
-    '<div class="dnote out"><h4>Мен қарыз алғандар</h4><div class="dn-wrap"><div class="dn-bd" id="dn-out-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.out)+'</div><textarea id="dn-out" class="dn-ta" rows="3" placeholder="Нұрлан 10к" spellcheck="false">'+esc(state.dnotes.out)+'</textarea></div><p class="dn-sum" id="dn-out-sum">'+dnSumText("out")+'</p></div>'+
+    '</div>'+
+    '<div class="dnote in"><h4>Менен қарыз алғандар</h4><div class="dn-wrap"><div class="dn-bd" id="dn-in-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.in)+'</div><textarea id="dn-in" class="dn-ta" rows="3" placeholder="Осында жаз: аты мен сомасы" spellcheck="false">'+esc(state.dnotes.in)+'</textarea></div><p class="dn-sum" id="dn-in-sum">'+dnSumText("in")+'</p></div>'+
+    '<div class="dnote out"><h4>Мен қарыз алғандар</h4><div class="dn-wrap"><div class="dn-bd" id="dn-out-bd" aria-hidden="true">'+dnBackdrop(state.dnotes.out)+'</div><textarea id="dn-out" class="dn-ta" rows="3" placeholder="Осында жаз: аты мен сомасы" spellcheck="false">'+esc(state.dnotes.out)+'</textarea></div><p class="dn-sum" id="dn-out-sum">'+dnSumText("out")+'</p></div>'+
     '<details class="dmore"'+(state.debts.some(function(d){return !d.ex&&left(d)>0})?' open':'')+'><summary>Батырмалармен есеп (мерзім, қайтару)</summary>'+'<div class="dq"><input id="dq-in" placeholder="Аты мен сомасы: Асан 20к" autocomplete="off" enterkeyhint="done" aria-label="Аты мен сомасы"><div class="dq-b"><button class="btn accent" data-dq="in">+ Маған қарыз</button><button class="btn ghost" data-dq="out">+ Мен қарызбын</button></div><div class="dq-links"><button class="link dq-more" id="add-debt">толық форма</button><button class="link dq-more" id="paste-debts">📋 тізімді қою</button></div></div>'+
     '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="debt-q" type="search" placeholder="Найти: имя, сумма или заметка" value="'+esc(debtQ)+'" autocomplete="off" aria-label="Поиск по долгам"></div>'+
     '<div class="chips" style="margin-top:10px">'+F.map(function(f){return '<button class="chip'+(debtF===f[0]?" sel":"")+'" data-df="'+f[0]+'">'+f[1]+'</button>'}).join("")+'</div>'+
@@ -1259,7 +1260,7 @@ function dnBackdrop(text){var lines=(text||"").split("\n"),kind=[],grp=[],g=-1,p
     kind[i]="b";grp[i]=-1;pend=-1});
   return lines.map(function(raw,i){var k=kind[i];return '<div class="dl k-'+k+(grp[i]>=0&&grp[i]%2?' z':'')+'">'+(raw?esc(raw):'​')+'</div>'}).join("")}
 function dnTot(dir){var r=parseDebtText((state.dnotes||{})[dir]);return {sum:r.ok.reduce(function(t,x){return t+x.amount},0),n:r.ok.length,bad:r.bad}}
-function dnSumText(dir){var t=dnTot(dir);return t.n?'Барлығы <b>'+money(t.sum)+'</b> · '+t.n+' адам'+(t.bad.length?'<br><span class="dn-bad">Түсінбедім: '+esc(t.bad.join("; "))+'</span>':''):'Жаза бер: <b>Асан 20к</b>, келесі жолға <b>Болат 5000</b>…'}
+function dnSumText(dir){var t=dnTot(dir);return t.n?'Барлығы <b>'+money(t.sum)+'</b> · '+t.n+' адам'+(t.bad.length?'<br><span class="dn-bad">Түсінбедім: '+esc(t.bad.join("; "))+'</span>':''):'Әзірге бос'}
 function dnGrow(t){t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px"}
 function openDebtPaste(){
   var bg=document.createElement("div");bg.className="sheet-bg";
@@ -2001,7 +2002,7 @@ view.addEventListener("submit",function(e){
 view.addEventListener("input",function(e){
   if(e.target.id==="de-q"){deSearch=e.target.value.trim();renderDict();return}
   if(e.target.id==="dn-in"||e.target.id==="dn-out"){var dd=e.target.id.slice(3);state.dnotes[dd]=e.target.value;save();document.getElementById("dn-"+dd+"-bd").innerHTML=dnBackdrop(e.target.value);document.getElementById("dn-"+dd+"-sum").innerHTML=dnSumText(dd);
-    var ti=0,to=0;state.debts.forEach(function(d){var l=left(d);if(l>0){if(d.dir==="in")ti+=l;else to+=l}});ti+=dnTot("in").sum;to+=dnTot("out").sum;var cb=view.querySelectorAll(".ds b");if(cb[0])cb[0].textContent=money(ti);if(cb[1])cb[1].textContent=money(to);return}
+    var ti=0,to=0;state.debts.forEach(function(d){var l=left(d);if(l>0){if(d.dir==="in")ti+=l;else to+=l}});ti+=dnTot("in").sum;to+=dnTot("out").sum;var cb=view.querySelectorAll(".ds b");if(cb[0])cb[0].textContent=money(ti);var nm={};state.debts.forEach(function(d){if(d.dir==="in"&&left(d)>0)nm[d.name.toLowerCase()]=1});parseDebtText(state.dnotes.in).ok.forEach(function(x){nm[x.name.toLowerCase()]=1});var cs=view.querySelector(".ds small"),cn=Object.keys(nm).length;if(cs)cs.textContent=cn+" "+plural(cn,"человек","человека","человек");return}
   if(e.target.id==="debt-q"){debtQ=e.target.value.trim();debtPay=null;renderDebtList();return}
   if(e.target.id==="energy-note"){day(today()).note=e.target.value;save()}
   if(e.target.id==="learned"){day(today()).learned=e.target.value;save()}
@@ -2404,6 +2405,7 @@ function tick(){
   applyTheme();
   if(changed)save();
 }
+if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex});state.debts=state.debts.filter(function(d){return !d.ex});state.routines=state.routines.filter(function(r){return !r.ex});Object.keys(state.days).forEach(function(k){var d=state.days[k];if(d.learned&&d.learned.indexOf("Пример:")===0)delete state.days[k]});state.examples=false;state.exCleared2=1;save()}
 housekeeping();
 /* first run: mark already-passed reminders as sent so the user isn't flooded */
 if(!state.settings.started){var n0=new Date(),T0=ymd(n0),H0=hm(n0);if(H0>=state.settings.morning)state.settings.sent.morning=T0;if(H0>=state.settings.evening)state.settings.sent.evening=T0;state.tasks.forEach(function(t){if(t.date===T0&&t.time&&H0>=t.time)t.notified=T0});state.settings.started=true;save()}
