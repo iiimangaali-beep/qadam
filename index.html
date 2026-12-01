@@ -893,6 +893,9 @@ html,body{overscroll-behavior-y:none}
 .sw{appearance:none;-webkit-appearance:none;width:46px!important;height:28px!important;min-height:0!important;border-radius:14px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0;padding:0;border:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw:checked{background:#34C759}.sw:checked::after{transform:translateX(18px)}
+/* v33: grabber on sheets */
+.sheet{position:relative}
+.sheet::before{content:"";position:sticky;top:-12px;display:block;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:-10px auto 12px}
 </style>
 
 <div class="wrap">
@@ -2679,6 +2682,20 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
   view.addEventListener("touchend",function(){cancel();end()});view.addEventListener("touchcancel",function(){cancel();end()});
   view.addEventListener("click",function(e){if(Date.now()-noClick<400){e.stopPropagation();e.preventDefault()}},true);
   view.addEventListener("contextmenu",function(e){if(e.target.closest(".blk")&&tab==="today")e.preventDefault()});
+})();
+
+/* ---------- swipe a bottom sheet down to close it (like iPhone) ---------- */
+(function(){var g=null;
+  document.addEventListener("touchstart",function(e){var sh=e.target.closest&&e.target.closest(".sheet");if(!sh||e.touches.length!==1)return;var bg=sh.parentElement;if(!bg||!bg.classList.contains("sheet-bg"))return;
+    if(e.target.closest("textarea,input[type=range],.sw-row,.fc-row,.chips"))return;
+    g={sh:sh,bg:bg,y0:e.touches[0].clientY,x0:e.touches[0].clientX,dy:0,on:false}},{passive:true});
+  document.addEventListener("touchmove",function(e){if(!g)return;var t=e.touches[0],dy=t.clientY-g.y0,dx=t.clientX-g.x0;
+    if(!g.on){if(Math.abs(dx)>Math.abs(dy)||dy<8){if(dy<-8||Math.abs(dx)>12)g=null;return}if(g.sh.scrollTop>0){g=null;return}g.on=true;g.sh.style.transition="none"}
+    g.dy=Math.max(0,dy);g.sh.style.transform="translateY("+g.dy+"px)";g.bg.style.background="rgba(5,8,15,"+Math.max(0,.5-g.dy/600)+")";e.preventDefault()},{passive:false});
+  function fin(){if(!g)return;var c=g;g=null;if(!c.on)return;c.sh.style.transition="transform .22s ease";
+    if(c.dy>110){c.sh.style.transform="translateY(100%)";setTimeout(function(){c.bg.dispatchEvent(new MouseEvent("click",{bubbles:true}));if(document.body.contains(c.bg)){c.sh.style.transform="";c.bg.style.background=""}},200)}
+    else{c.sh.style.transform="";c.bg.style.background=""}}
+  document.addEventListener("touchend",fin);document.addEventListener("touchcancel",fin);
 })();
 
 /* ---------- pull down at the top to refresh (iPhone-style spinner) ---------- */
