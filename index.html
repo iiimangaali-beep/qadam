@@ -854,6 +854,28 @@ html,body{overscroll-behavior-y:none}
 .en-why{margin-top:8px}.en-why summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);list-style:none}
 .en-why summary::-webkit-details-marker{display:none}
 .en-why .note{margin-top:6px}
+/* v30: energy, calm version */
+.energy3 .es-top{display:flex;justify-content:space-between;align-items:baseline}
+.es-k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.es-v{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.es-v b{font-family:var(--display);font-size:30px;color:var(--ink);line-height:1}
+.es-l{font-size:17px;font-weight:700;margin-top:2px}
+.es-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.es-s{border:0;background:transparent;padding:6px 0 0;min-height:0;display:grid;gap:6px;justify-items:center;cursor:pointer}
+.es-s i{display:block;width:100%;height:10px;border-radius:5px;background:var(--line);transition:background .25s}
+.es-s.on i{background:var(--accent)}
+.es-s small{font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.es-s[aria-pressed="true"] small{color:var(--ink)}
+.es-hint{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.es-foot{display:flex;align-items:flex-end;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.es-week{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:56px}
+.es-d{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:4px;height:100%}
+.es-d i{align-self:end;width:8px;border-radius:4px;background:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.es-d i.no{background:var(--line)}
+.es-d.now i{background:var(--accent)}
+.es-d small{font-size:10px;color:var(--muted);font-weight:700}
+.es-avg{display:grid;justify-items:end;gap:2px}.es-avg small{font-size:10.5px;color:var(--muted);font-weight:700}
+.es-avg b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
 </style>
 
 <div class="wrap">
@@ -1136,14 +1158,15 @@ function renderToday(){
     meds:function(){return medsCard()},
     fin:function(){return finCard()},
     debts:function(){return dueDebtsLine()+(isSunEve?'<div class="banner"><span>Итог недели готов</span><button data-goto="week">Открыть</button></div>':"")},
-    energy:function(){var FACES=["😴","😩","😕","🙂","😊","🔥"],LBL=["Белгіленбеген","Күш жоқ","Күш аз","Қалыпты","Күш жақсы","Толық заряд"];
-      var wk="";for(var j=6;j>=0;j--){var dk=ymd(addDays(new Date(),-j)),ev=(state.days[dk]||{}).energy||0;wk+='<span class="ew-d'+(j===0?" now":"")+'" title="'+dk+'"><i class="ew-dot e'+ev+'"></i><small>'+(["Жс","Дс","Сс","Ср","Бс","Жм","Сн"])[parse(dk).getDay()]+'</small></span>'}
-      var seg="";for(var k=1;k<=5;k++)seg+='<button data-energy="'+k+'" class="ez'+(e&&k<=e?" on":"")+(e===k?" cur":"")+'" aria-pressed="'+(e===k)+'" aria-label="Энергия '+k+' из 5"><span class="ez-f">'+FACES[k]+'</span></button>';
-      return '<div class="card energy2 lv'+e+'"><div class="en-top"><div><span class="en-k">Бүгінгі күш-қуат</span><b class="en-l">'+LBL[e]+'</b></div><span class="en-face" aria-hidden="true">'+FACES[e]+'</span></div>'+
-        '<div class="en-track"><div class="en-fill" style="width:'+(e*20)+'%"></div><div class="en-zones">'+seg+'</div></div>'+
-        '<p class="en-hint">'+(e?ENERGY_TXT[e]:"Өзіңе сәйкес бетті бас.")+'</p>'+
-        '<div class="en-week" aria-label="Соңғы 7 күн">'+wk+'</div>'+
-        '<details class="en-why"'+(d.note?" open":"")+'><summary>✎ Неге осылай?</summary><textarea class="note" id="energy-note" rows="1" placeholder="Мысалы: аз ұйықтадым">'+esc(d.note||"")+'</textarea></details></div>'},
+    energy:function(){var LBL=["Белгіленбеген","Өте төмен","Төмен","Орташа","Жоғары","Өте жоғары"];
+      var wk="",avg=0,cnt=0;for(var j=6;j>=0;j--){var dk=ymd(addDays(new Date(),-j)),ev=(state.days[dk]||{}).energy||0;if(ev){avg+=ev;cnt++}wk+='<span class="es-d'+(j===0?" now":"")+'"><i style="height:'+(ev?ev*20:6)+'%" class="'+(ev?"":"no")+'"></i><small>'+(["Жс","Дс","Сс","Ср","Бс","Жм","Сн"])[parse(dk).getDay()]+'</small></span>'}
+      var seg="";for(var k=1;k<=5;k++)seg+='<button data-energy="'+k+'" class="es-s'+(e&&k<=e?" on":"")+'" aria-pressed="'+(e===k)+'" aria-label="Энергия '+k+' из 5"><i></i><small>'+k+'</small></button>';
+      return '<div class="card energy3"><div class="es-top"><span class="es-k">Энергия</span><span class="es-v">'+(e?'<b>'+e+'</b><span>/5</span>':'<span>—</span>')+'</span></div>'+
+        '<div class="es-l">'+LBL[e]+'</div>'+
+        '<div class="es-bar" role="group" aria-label="Энергия деңгейі">'+seg+'</div>'+
+        '<p class="es-hint">'+(e?ENERGY_TXT[e]:"Бүгінгі деңгейді белгіле.")+'</p>'+
+        '<div class="es-foot"><div class="es-week">'+wk+'</div><div class="es-avg"><small>7 күн орташа</small><b>'+(cnt?(avg/cnt).toFixed(1):"—")+'</b></div></div>'+
+        '<details class="en-why"'+(d.note?" open":"")+'><summary>Ескертпе қосу</summary><textarea class="note" id="energy-note" rows="1" placeholder="Мысалы: аз ұйықтадым">'+esc(d.note||"")+'</textarea></details></div>'},
     de:function(){return deCardLine()},
     planner:function(){return '<button class="plan-cta'+(eve?" hot":"")+'" id="open-planner"><div><b>План на завтра</b><span>'+(tmN?"Уже "+tmN+" "+plural(tmN,"дело","дела","дел")+". Добавить ещё в пару касаний":"Спланируй завтра в пару касаний")+'</span></div><span class="go">›</span></button>'},
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
