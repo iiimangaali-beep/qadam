@@ -173,6 +173,7 @@ ul.tasks li::before{content:"";position:absolute;left:67px;top:0;bottom:0;width:
 ul.tasks li:first-child::before{top:50%}
 ul.tasks li:last-child::before{bottom:50%}
 ul.tasks li:only-child::before{display:none}
+ul.tasks li.rt{grid-template-columns:34px 1fr 32px}ul.tasks li.rt::before{display:none}
 .t-time{font-family:var(--display);font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
 .t-time.none{color:var(--muted);font-family:var(--body);font-weight:500}
 .check{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--card);display:grid;place-items:center;padding:0}
@@ -985,7 +986,7 @@ function renderPlans(){
     '<div class="form-grid"><label class="small">Дата<br><input id="p-date" type="date" value="'+tomorrow()+'" style="width:100%"></label><label class="small">Время напоминания<br><input id="p-time" type="time" style="width:100%"></label>'+
     '<label class="small full">Повторять<br><select id="p-rep" style="width:100%"><option value="">Не повторять</option><option value="all">Каждый день</option><option value="wk">По будням</option><option value="we">По выходным</option><option value="day">Каждую неделю в этот день</option></select></label>'+
     '<button class="btn full" type="submit">Добавить в планы</button></div><p class="hint">Можно писать прямо в строке: «спорт каждый день 7:00», «врач в пятницу в 10».</p></form>'+
-    (state.routines.length?'<h2>Повторяется само</h2><ul class="tasks">'+state.routines.map(function(r){return '<li data-rid="'+r.id+'"><span class="rep" style="flex:none">↻</span><div class="t-body"><div class="t-title">'+esc(r.title)+'</div><div class="t-meta">'+daysText(r.days)+(r.time?" · ⏰ "+r.time:"")+(r.ex?' <span class="tag-ex">пример</span>':"")+'</div></div><button class="del" data-act="delr" aria-label="Больше не повторять">×</button></li>'}).join("")+'</ul>':"")+
+    (state.routines.length?'<h2>Повторяется само</h2><ul class="tasks">'+state.routines.map(function(r){return '<li class="rt" data-rid="'+r.id+'"><span class="rep" style="flex:none;justify-self:start">↻</span><div class="t-body"><div class="t-title">'+esc(r.title)+'</div><div class="t-meta">'+daysText(r.days)+(r.time?" · ⏰ "+r.time:"")+(r.ex?' <span class="tag-ex">пример</span>':"")+'</div></div><button class="del" data-act="delr" aria-label="Больше не повторять">×</button></li>'}).join("")+'</ul>':"")+
     (order.length?order.map(function(dt){return '<h2>'+esc(relDay(dt))+'</h2><ul class="tasks">'+groups[dt].map(function(t){return taskLi(t)}).join("")+'</ul>'}).join(""):'<p class="empty" style="margin-top:18px">Будущих планов пока нет.</p>')+
     '<h2>Когда-нибудь</h2>'+(someday.length?'<ul class="tasks">'+someday.map(function(t){return taskLi(t)}).join("")+'</ul>':'<p class="empty">Пусто. Сюда попадают дела без даты.</p>');
 }
@@ -2142,7 +2143,7 @@ if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").t
 function notify(title,body){
   toast(title+(body?": "+body:""));
   if(notifStatus()!=="granted")return;
-  try{if(swReg&&swReg.showNotification)swReg.showNotification(title,{body:body,icon:"icon-192.png",tag:title});else new Notification(title,{body:body})}catch(e){}
+  try{if(swReg&&swReg.showNotification)swReg.showNotification(title,{body:body,icon:"icon.svg",tag:title});else new Notification(title,{body:body})}catch(e){}
 }
 function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
 function tick(){
