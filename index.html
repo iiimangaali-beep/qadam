@@ -701,6 +701,31 @@ input,select,textarea{font-size:16px}
 .cost-x{border:0;background:transparent;color:var(--muted);min-height:0;width:22px;height:22px;padding:0;font-size:15px;line-height:1;cursor:pointer}
 .cost-sum{color:var(--ink);font-weight:800}
 .grp-h{margin:18px 2px 0;font-family:var(--body);font-size:16px;font-weight:800}
+/* v20 debts: Notes-sized, quick add line */
+.dq{display:grid;gap:8px;margin-top:12px}
+.dq input{width:100%;font-size:16px;min-height:42px;border-radius:12px}
+.dq-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dq-b .btn{font-size:14px;padding:9px 10px;min-height:40px}
+.dq-more{justify-self:start;font-size:13px}
+.ds{padding:10px 12px!important}.ds b{font-size:18px!important}.ds span,.ds small{font-size:11.5px!important}
+.person-card{padding:10px 12px!important;margin-top:8px!important;border-radius:14px!important}
+.pc-head{gap:10px!important}.pc-head b{font-size:15px!important}.pc-head .pos,.pc-head .neg,.pc-head .small{font-size:12.5px}
+.ava{width:30px!important;height:30px!important;border-radius:50%!important;font-size:13px}
+.debt{margin-top:8px!important;padding-top:6px!important}
+.d-main{gap:8px!important}
+.d-amt{font-family:var(--body)!important;font-size:15px!important;font-weight:700!important}
+.d-note{font-size:13px!important;color:var(--muted)}
+.debt .t-meta{font-size:11.5px}
+.d-act{gap:5px!important;margin-top:6px!important}
+.d-act button{font-size:12px!important;padding:5px 9px!important;border-radius:8px!important;min-height:0}
+.dir{transform:scale(.85)}
+/* v21: debts collapsed like a list; tap a name to see details and buttons */
+button.pc-head{width:100%;background:transparent;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;min-height:0;cursor:pointer;display:flex}
+.pc-chev{color:var(--muted);font-size:22px;line-height:1;transition:transform .2s}
+.person-card.open .pc-chev{transform:rotate(90deg)}
+.person-card:not(.open) .debt{display:none}
+.person-card.open .debt{display:block}
+.dq-links{display:flex;gap:14px}
 </style>
 
 <div class="wrap">
@@ -1108,12 +1133,13 @@ function renderDebts(){
   view.innerHTML=examplesBar()+
     '<div class="debt-sum"><button class="ds in" data-df="in"><span>Мне должны</span><b>'+money(ins)+'</b><small>'+cIn+' '+plural(cIn,"человек","человека","человек")+'</small></button>'+
     '<button class="ds out" data-df="out"><span>Я должен</span><b>'+money(outs)+'</b><small>'+cOut+' '+plural(cOut,"человеку","людям","людям")+'</small></button></div>'+
-    '<button class="btn accent" id="add-debt" style="width:100%;margin-top:12px">+ Записать долг</button>'+
+    '<div class="dq"><input id="dq-in" placeholder="Аты мен сомасы: Асан 20к" autocomplete="off" enterkeyhint="done" aria-label="Аты мен сомасы"><div class="dq-b"><button class="btn accent" data-dq="in">+ Маған қарыз</button><button class="btn ghost" data-dq="out">+ Мен қарызбын</button></div><div class="dq-links"><button class="link dq-more" id="add-debt">толық форма</button><button class="link dq-more" id="paste-debts">📋 тізімді қою</button></div></div>'+
     '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="debt-q" type="search" placeholder="Найти: имя, сумма или заметка" value="'+esc(debtQ)+'" autocomplete="off" aria-label="Поиск по долгам"></div>'+
     '<div class="chips" style="margin-top:10px">'+F.map(function(f){return '<button class="chip'+(debtF===f[0]?" sel":"")+'" data-df="'+f[0]+'">'+f[1]+'</button>'}).join("")+'</div>'+
     '<div id="debt-list"></div>';
   renderDebtList();
 }
+var debtOpen={};
 function renderDebtList(){
   var box=document.getElementById("debt-list");if(!box)return;
   var T=today(),list=state.debts.filter(debtMatches),groups={},order=[];
@@ -1124,7 +1150,7 @@ function renderDebtList(){
     var g=groups[k],net=0;g.items.forEach(function(d){net+=(d.dir==="in"?1:-1)*left(d)});
     var netTxt=net>0?'<span class="pos">должен тебе '+money(net)+'</span>':net<0?'<span class="neg">ты должен '+money(-net)+'</span>':'<span class="small">всё закрыто</span>';
     var ini=g.name.replace(/^Пример:\s*/,"").charAt(0).toUpperCase();
-    return '<div class="person-card"><div class="pc-head"><span class="ava">'+esc(ini)+'</span><div style="min-width:0"><b>'+hl(g.name)+'</b><div>'+netTxt+'</div></div></div>'+
+    return '<div class="person-card'+(debtOpen[k]?" open":"")+'" data-pk="'+esc(k)+'"><button type="button" class="pc-head pc-tap" aria-expanded="'+!!debtOpen[k]+'"><span class="ava">'+esc(ini)+'</span><div style="min-width:0;flex:1"><b>'+hl(g.name)+'</b><div>'+netTxt+'</div></div><span class="pc-chev" aria-hidden="true">›</span></button>'+
       g.items.map(function(d){
         var l=left(d),p=paid(d),late=l>0&&d.due&&d.due<T,dueToday=l>0&&d.due===T;
         var bits=[];
@@ -1169,8 +1195,40 @@ function openDebtForm(){
   });
   setTimeout(function(){bg.querySelector("#df-name").focus()},50);
 }
+function kNum(t){t=t.toLowerCase().replace(/\s/g,"").replace(",",".");var m=/^(\d+(?:\.\d+)?)(к|k|мың|тыс|т)?$/.exec(t);if(!m)return NaN;return Math.round(+m[1]*(m[2]?1000:1))}
+function parseDebtLine(v){v=v.trim();var m=/([\d][\d\s.,]*(?:к|k|мың|тыс)?(?:\s*[+\-−]\s*[\d][\d\s.,]*(?:к|k|мың|тыс)?)*)\s*$/i.exec(v);if(!m)return null;
+  var expr=m[1].replace(/−/g,"-"),name=v.slice(0,m.index).replace(/[—–:\-]+\s*$/,"").trim(),tot=0,ok=true;
+  expr.replace(/([+\-]?)\s*([^+\-]+)/g,function(_,sg,n){var x=kNum(n);if(isNaN(x))ok=false;else tot+=(sg==="-"?-1:1)*x;return ""});
+  if(!ok||!name||tot<=0)return null;return {name:name,amount:tot,note:/[+\-]/.test(expr)?expr.replace(/\s+/g,""):""}}
+function quickDebt(dir){var i=document.getElementById("dq-in");if(!i)return;var r=parseDebtLine(i.value);
+  if(!r){toast("Былай жаз: Асан 20к немесе Асан 20000");i.focus();return}
+  state.debts.push({id:uid(),dir:dir,name:r.name,amount:r.amount,date:today(),due:"",note:r.note,pays:[]});save();debtF="open";debtQ="";render();
+  toast(dir==="in"?r.name+" саған "+money(r.amount)+" қарыз":"Сен "+r.name+"-ға "+money(r.amount)+" қарызсың");var n=document.getElementById("dq-in");if(n)n.focus()}
+function openDebtPaste(){
+  var bg=document.createElement("div");bg.className="sheet-bg";
+  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dp-h"><h3 id="dp-h">Тізімді қою</h3>'+
+    '<p class="small" style="margin:0">Заметкадан тізімді көшіріп, осында қой. Әр жолда бір адам: <b>Асан 20к</b> немесе <b>Болат 2000+5000-1000</b>. Сомасыз жол (мысалы «Немец тілі») астындағы адамдарға белгі болады.</p>'+
+    '<div class="seg" role="radiogroup"><label><input type="radio" name="pdir" value="in" checked><span>Маған қарыз</span></label><label><input type="radio" name="pdir" value="out"><span>Мен қарызбын</span></label></div>'+
+    '<textarea class="note" id="dp-in" rows="9" placeholder="Асан 20к&#10;Үсен 2к&#10;&#10;Немец тілі&#10;Болат 3к"></textarea><p class="small" id="dp-prev" style="margin:0"></p>'+
+    '<div class="goal-act"><button class="btn accent" id="dp-go" style="flex:1">Қосу</button><button class="btn ghost" id="dp-x">Отмена</button></div></div>';
+  document.body.appendChild(bg);
+  function parseAll(){var tag="",ptag="",pend="",out=[],bad=[];bg.querySelector("#dp-in").value.split(/\n/).forEach(function(line){var l=line.replace(/^[\s•\-–—*]+/,"").trim();if(!l){return}
+    var r=parseDebtLine(l);if(!r&&pend&&/^[\d\s.,+\-−кkКK]+$/.test(l)){r=parseDebtLine(pend+" "+l);if(r)tag=ptag}
+    if(r){if(tag&&!r.note)r.note=tag;else if(tag)r.note=tag+" · "+r.note;out.push(r);pend=""}else if(!/\d/.test(l)){ptag=tag;pend=l;tag=l.replace(/[:：]\s*$/,"")}else{bad.push(l);pend=""}});return {ok:out,bad:bad}}
+  function prev(){var r=parseAll(),sum=r.ok.reduce(function(t,x){return t+x.amount},0);bg.querySelector("#dp-prev").textContent=r.ok.length?r.ok.length+" адам, барлығы "+money(sum)+(r.bad.length?". Түсінбеген жол: "+r.bad.join("; "):""):""}
+  bg.addEventListener("input",prev);
+  bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="dp-x"){bg.remove();return}
+    if(e.target.id==="dp-go"){var r=parseAll();if(!r.ok.length){toast("Бірде-бір жол түсінікті емес. Былай жаз: Асан 20к");return}
+      var dir=bg.querySelector('input[name="pdir"]:checked').value,T=today(),n=0;
+      r.ok.forEach(function(x){if(state.debts.some(function(d){return d.name===x.name&&d.amount===x.amount&&d.dir===dir}))return;state.debts.push({id:uid(),dir:dir,name:x.name,amount:x.amount,date:T,due:"",note:x.note,pays:[]});n++});
+      save();bg.remove();debtF="open";debtQ="";render();toast("Қосылды: "+n+" адам"+(r.bad.length?". Түсінбеген жол: "+r.bad.length:""))}});
+  setTimeout(function(){bg.querySelector("#dp-in").focus()},50);
+}
 function onDebtClick(b){
+  if(b.classList&&b.classList.contains("pc-tap")){var pc=b.closest(".person-card");debtOpen[pc.dataset.pk]=!debtOpen[pc.dataset.pk];pc.classList.toggle("open");return true}
+  if(b.dataset.dq){quickDebt(b.dataset.dq);return true}
   if(b.id==="add-debt"){openDebtForm();return true}
+  if(b.id==="paste-debts"){openDebtPaste();return true}
   if(b.dataset.df){debtF=b.dataset.df;render();return true}
   if(!b.dataset.dact)return false;
   var box=b.closest("[data-did]"),d=state.debts.find(function(x){return x.id===box.dataset.did});if(!d)return true;
@@ -1178,7 +1236,8 @@ function onDebtClick(b){
   if(a==="part"){debtPay=d.id;renderDebtList();var i=document.getElementById("pay-amt");if(i)i.focus();return true}
   if(a==="close"){d.closed=true;d.closedAt=today();save();render();toast("Долг закрыт: "+d.name);return true}
   if(a==="reopen"){d.closed=false;d.pays=[];save();render();return true}
-  if(a==="del"){state.debts=state.debts.filter(function(x){return x!==d});save();render();return true}
+  if(a==="del"){var di=state.debts.indexOf(d);state.debts.splice(di,1);save();render();
+    document.querySelectorAll(".undo-bar").forEach(function(x){x.remove()});var ub=document.createElement("div");ub.className="undo-bar";var us=document.createElement("span");us.textContent="Өшірілді: "+d.name;var bt=document.createElement("button");bt.textContent="Вернуть";bt.onclick=function(){ub.remove();state.debts.splice(di,0,d);save();render()};ub.appendChild(us);ub.appendChild(bt);document.body.appendChild(ub);setTimeout(function(){ub.remove()},5000);return true}
   return true;
 }
 function onPaySubmit(form){
@@ -1798,6 +1857,7 @@ function onReadClick(e){
   var rt=0;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(document.body.classList.contains("reading"))layoutPage()},150)})})();
 view.addEventListener("keydown",function(e){if(tab==="read"&&e.key==="Enter"&&e.target.classList.contains("w")){e.preventDefault();e.target.click()}});
 view.addEventListener("change",function(e){if(e.target.id==="book-file"&&e.target.files[0]){var f=e.target.files[0],rd=new FileReader();rd.onload=function(){setOwn(String(rd.result));openBook("own")};rd.readAsText(f)}});
+view.addEventListener("keydown",function(e){if(e.target.id==="dq-in"&&e.key==="Enter"){e.preventDefault();quickDebt("in")}});
 view.addEventListener("input",function(e){if(e.target.id==="bw-q"){var l=document.getElementById("bw-list");if(l)l.innerHTML=bwItems(e.target.value)}});
 view.addEventListener("submit",function(e){if(e.target.id==="tr-form"){e.preventDefault();var q=document.getElementById("tr-q").value.trim();if(q)showTr(q,q,document.getElementById("tr-q"))}});
 function render(){
