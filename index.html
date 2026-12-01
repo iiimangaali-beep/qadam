@@ -944,6 +944,18 @@ html,body{overscroll-behavior-y:none}
 .g-photos figcaption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}.g-photos figcaption button{border:0;background:transparent;color:var(--muted);min-height:0;padding:0 4px}
 .g-pl{list-style:none;margin:6px 0 0;padding:0}.g-pl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.g-pl li span:first-child{flex:1}
 .g-plan .g-in{margin-top:8px}
+/* v36: user font + size; goals keep theirs */
+body{zoom:var(--fz,1)}
+.goals-bg{zoom:calc(1 / var(--fz,1));--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Unbounded","Onest",system-ui,sans-serif;font-family:var(--body)}
+.motto{font-size:calc(16.5px / var(--fz,1))!important}
+.fz-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 0 10px}
+.fz{border:0;background:var(--soft);color:var(--ink);border-radius:10px;min-height:40px;padding:0;font-weight:800;cursor:pointer}
+.fz.on{background:var(--accent);color:#fff}
+.ff-list{display:grid;gap:6px;padding:0 0 12px}
+.ff{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:var(--soft);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:0;text-align:left;cursor:pointer}
+.ff b{font-weight:700;font-size:15px}.ff span{color:var(--muted);font-size:14px;white-space:nowrap}
+.ff.on{box-shadow:inset 0 0 0 2px var(--accent)}.ff.on b::after{content:" ✓";color:var(--accent)}
+.tile.sq .tile-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:min(14px,3.4vw)}
 </style>
 
 <div class="wrap">
@@ -2572,6 +2584,9 @@ function openSettings(){
         TILES.map(function(t){var on=!!tilesOn()[t[0]];return '<li><label><span>'+t[2]+' '+esc(t[1])+' <small>(плитка)</small></span><input type="checkbox" class="sw" data-vis-t="'+t[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+'</ul></details>'+
       '<div class="row"><div><b>Порядок и размер</b><p>Стрелки, размер S · M · L</p></div><button class="btn ghost" id="open-layout">Изменить</button></div>'+
       '<div class="row"><div><b>Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div></div>'+
+    '<div class="st-g"><div class="st-gt">🔤 Шрифт</div>'+
+      '<div class="row"><div><b>Размер текста</b><p>Выбери, как удобнее читать</p></div></div><div class="fz-row">'+FSIZES.map(function(z){return '<button class="fz'+((s.fz||1)===z[0]?" on":"")+'" data-fz="'+z[0]+'" style="font-size:'+Math.round(13*z[0])+'px">'+z[1]+'</button>'}).join("")+'</div>'+
+      '<div class="row"><div><b>Вид шрифта</b><p>В «Целях» шрифт не меняется</p></div></div><div class="ff-list">'+FONTS.map(function(f){return '<button class="ff'+((s.font||"qadam")===f[0]?" on":"")+'" data-ff="'+f[0]+'" style="font-family:'+f[3].replace(/"/g,"&quot;")+'"><b>'+esc(f[1])+'</b><span>Аа Әә Ққ Ңң 123</span></button>'}).join("")+'</div></div>'+
     '<div class="st-g"><div class="st-gt">📅 Планы</div>'+
       '<div class="row"><div><b>Переносить несделанное</b><p>Утром само переходит на новый день</p></div><input type="checkbox" class="sw" id="s-move" '+(s.autoMove?"checked":"")+'></div></div>'+
     (state.goalsVault&&state.goalsVault.salt?'<div class="st-g"><div class="st-gt">🔒 Безопасность</div><div class="row"><div><b>PIN-код целей</b><p>Введи старый, потом новый. Цели не удалятся</p></div><button class="btn ghost" id="st-pin">Сменить</button></div></div>':'')+
@@ -2588,6 +2603,8 @@ function openSettings(){
   function close(){s.morning=bg.querySelector("#s-morning").value||s.morning;s.evening=bg.querySelector("#s-evening").value||s.evening;s.remind=bg.querySelector("#s-remind").checked;s.autoMove=bg.querySelector("#s-move").checked;save();bg.remove();render()}
   bg.addEventListener("click",function(e){var tb=e.target.closest&&e.target.closest(".st-q");if(tb&&tb.id){e={target:tb}}
     if(e.target===bg||e.target.id==="close-st")close();
+    var fzb=e.target.closest&&e.target.closest("[data-fz],[data-ff]");if(fzb){if(fzb.dataset.fz)s.fz=+fzb.dataset.fz;if(fzb.dataset.ff){s.font=fzb.dataset.ff;FONTS.forEach(function(f){if(f[2]&&!document.getElementById("font-"+f[0])){var l=document.createElement("link");l.id="font-"+f[0];l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.appendChild(l)}})}save();applyFont();
+      bg.querySelectorAll("[data-fz]").forEach(function(x){x.classList.toggle("on",+x.dataset.fz===(s.fz||1))});bg.querySelectorAll("[data-ff]").forEach(function(x){x.classList.toggle("on",x.dataset.ff===(s.font||"qadam"))});render();return}
     if(e.target.id==="open-themes"){close();openThemes();return}
     if(e.target.id==="open-layout"){close();openLayout();return}
     if(e.target.id==="st-trash"){close();openTrash();return}
@@ -2866,6 +2883,21 @@ if(state.exCleared2!==1){state.tasks=state.tasks.filter(function(t){return !t.ex
     else{c.sh.style.transform="";c.bg.style.background=""}}
   document.addEventListener("touchend",fin);document.addEventListener("touchcancel",fin);
 })();
+
+/* ---------- font and text size chosen by the user (goals keep their own font) ---------- */
+var FONTS=[["qadam","Qadam (обычный)",null,'"Onest",system-ui,sans-serif','"Unbounded","Onest",system-ui,sans-serif'],
+ ["system","Как в iPhone",null,'-apple-system,system-ui,"Segoe UI",sans-serif','-apple-system,system-ui,"Segoe UI",sans-serif'],
+ ["montserrat","Montserrat","Montserrat:wght@400;500;600;700;800",'"Montserrat",system-ui,sans-serif','"Montserrat",system-ui,sans-serif'],
+ ["nunito","Nunito (округлый)","Nunito:wght@400;600;700;800",'"Nunito",system-ui,sans-serif','"Nunito",system-ui,sans-serif'],
+ ["rubik","Rubik","Rubik:wght@400;500;600;700",'"Rubik",system-ui,sans-serif','"Rubik",system-ui,sans-serif'],
+ ["comfortaa","Comfortaa (мягкий)","Comfortaa:wght@400;600;700",'"Comfortaa",system-ui,sans-serif','"Comfortaa",system-ui,sans-serif'],
+ ["lora","Lora (книжный)","Lora:wght@400;600;700",'"Lora",Georgia,serif','"Lora",Georgia,serif']];
+var FSIZES=[[0.9,"S"],[1,"M"],[1.1,"L"],[1.2,"XL"],[1.32,"XXL"]];
+function applyFont(){var s=state.settings||{},f=FONTS.find(function(x){return x[0]===s.font})||FONTS[0],r=document.documentElement;
+  if(f[2]&&!document.getElementById("font-"+f[0])){var l=document.createElement("link");l.id="font-"+f[0];l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.appendChild(l)}
+  if(f[0]==="qadam"){r.style.removeProperty("--body");r.style.removeProperty("--display")}else{r.style.setProperty("--body",f[3]);r.style.setProperty("--display",f[4])}
+  r.style.setProperty("--fz",String(s.fz||1))}
+applyFont();
 
 /* ---------- pull down at the top to refresh (iPhone-style spinner) ---------- */
 (function(){
