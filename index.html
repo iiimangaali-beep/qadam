@@ -824,6 +824,36 @@ html,body{overscroll-behavior-y:none}
 .motto{display:block;font-family:"Cormorant Garamond","Cormorant","Didot","Bodoni 72","Baskerville","Hoefler Text","Georgia",serif;font-style:italic;font-weight:300;font-size:16.5px;line-height:1.35;letter-spacing:.01em;color:var(--ink);opacity:.82;text-wrap:pretty}
 .qs label{font-weight:800;font-size:15px;display:block;margin-bottom:6px}
 .qs-row{display:flex;gap:8px}.qs-row input{flex:1;min-width:0;font-size:16px}
+/* v29: new energy card */
+.energy2{--e1:#E5484D;--e2:#F2994A;--e3:#F2C94C;--e4:#6FCF97;--e5:#27AE60;position:relative;overflow:hidden}
+.en-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.en-k{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.en-l{display:block;font-family:var(--display);font-size:22px;margin-top:2px}
+.en-face{font-size:44px;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.18));transition:transform .3s}
+.energy2.lv0 .en-face{opacity:.5;filter:grayscale(1)}
+@media (prefers-reduced-motion:no-preference){.energy2:not(.lv0) .en-face{animation:enPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes enPop{from{transform:scale(.4) rotate(-20deg)}}}
+.en-track{position:relative;height:58px;border-radius:18px;background:var(--soft);margin-top:12px;overflow:hidden}
+.en-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--e1),var(--e2) 25%,var(--e3) 50%,var(--e4) 75%,var(--e5));background-size:500% 100%;transition:width .45s cubic-bezier(.2,.9,.3,1);border-radius:18px}
+.lv1 .en-fill{background:var(--e1)}.lv2 .en-fill{background:linear-gradient(90deg,var(--e1),var(--e2))}.lv3 .en-fill{background:linear-gradient(90deg,var(--e1),var(--e2),var(--e3))}.lv4 .en-fill{background:linear-gradient(90deg,var(--e1),var(--e2),var(--e3),var(--e4))}.lv5 .en-fill{background:linear-gradient(90deg,var(--e1),var(--e2),var(--e3),var(--e4),var(--e5))}
+.en-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%);border-radius:inherit}
+.en-zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.ez{border:0;background:transparent;min-height:0;padding:0;display:grid;place-items:center;cursor:pointer;position:relative}
+.ez+.ez::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.ez-f{font-size:24px;opacity:.45;filter:grayscale(.7);transition:transform .2s,opacity .2s}
+.ez.on .ez-f{opacity:.9;filter:none}
+.ez.cur .ez-f{opacity:1;transform:scale(1.35)}
+.ez:active .ez-f{transform:scale(.85)}
+.en-hint{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.en-week{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ew-d{display:grid;justify-items:center;gap:3px}
+.ew-d small{font-size:10.5px;color:var(--muted);font-weight:700}
+.ew-d.now small{color:var(--accent)}
+.ew-dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.ew-dot.e1{background:var(--e1)}.ew-dot.e2{background:var(--e2)}.ew-dot.e3{background:var(--e3)}.ew-dot.e4{background:var(--e4)}.ew-dot.e5{background:var(--e5)}
+.ew-d.now .ew-dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.en-why{margin-top:8px}.en-why summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);list-style:none}
+.en-why summary::-webkit-details-marker{display:none}
+.en-why .note{margin-top:6px}
 </style>
 
 <div class="wrap">
@@ -1106,7 +1136,14 @@ function renderToday(){
     meds:function(){return medsCard()},
     fin:function(){return finCard()},
     debts:function(){return dueDebtsLine()+(isSunEve?'<div class="banner"><span>Итог недели готов</span><button data-goto="week">Открыть</button></div>':"")},
-    energy:function(){return '<div class="card energy"><div class="energy-head"><strong>Сколько у тебя сил?</strong><span>нажми на уровень</span></div>'+'<div class="battery lv'+e+'" style="--c:var(--e'+(e||3)+')"><div class="cells">'+cells+'</div><span class="nub"></span></div>'+'<div class="meter-hint">'+(e?ENERGY_TXT[e]:"Отметь, сколько у тебя сил сегодня.")+'</div>'+'<textarea class="note" id="energy-note" rows="1" placeholder="Почему так? (по желанию)">'+esc(d.note||"")+'</textarea></div>'},
+    energy:function(){var FACES=["😴","😩","😕","🙂","😊","🔥"],LBL=["Белгіленбеген","Күш жоқ","Күш аз","Қалыпты","Күш жақсы","Толық заряд"];
+      var wk="";for(var j=6;j>=0;j--){var dk=ymd(addDays(new Date(),-j)),ev=(state.days[dk]||{}).energy||0;wk+='<span class="ew-d'+(j===0?" now":"")+'" title="'+dk+'"><i class="ew-dot e'+ev+'"></i><small>'+(["Жс","Дс","Сс","Ср","Бс","Жм","Сн"])[parse(dk).getDay()]+'</small></span>'}
+      var seg="";for(var k=1;k<=5;k++)seg+='<button data-energy="'+k+'" class="ez'+(e&&k<=e?" on":"")+(e===k?" cur":"")+'" aria-pressed="'+(e===k)+'" aria-label="Энергия '+k+' из 5"><span class="ez-f">'+FACES[k]+'</span></button>';
+      return '<div class="card energy2 lv'+e+'"><div class="en-top"><div><span class="en-k">Бүгінгі күш-қуат</span><b class="en-l">'+LBL[e]+'</b></div><span class="en-face" aria-hidden="true">'+FACES[e]+'</span></div>'+
+        '<div class="en-track"><div class="en-fill" style="width:'+(e*20)+'%"></div><div class="en-zones">'+seg+'</div></div>'+
+        '<p class="en-hint">'+(e?ENERGY_TXT[e]:"Өзіңе сәйкес бетті бас.")+'</p>'+
+        '<div class="en-week" aria-label="Соңғы 7 күн">'+wk+'</div>'+
+        '<details class="en-why"'+(d.note?" open":"")+'><summary>✎ Неге осылай?</summary><textarea class="note" id="energy-note" rows="1" placeholder="Мысалы: аз ұйықтадым">'+esc(d.note||"")+'</textarea></details></div>'},
     de:function(){return deCardLine()},
     planner:function(){return '<button class="plan-cta'+(eve?" hot":"")+'" id="open-planner"><div><b>План на завтра</b><span>'+(tmN?"Уже "+tmN+" "+plural(tmN,"дело","дела","дел")+". Добавить ещё в пару касаний":"Спланируй завтра в пару касаний")+'</span></div><span class="go">›</span></button>'},
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
