@@ -2175,13 +2175,17 @@ var Goals=(function(){
      steps:["Қаржылық білім алу (Financial Department)","Виза рәсімдеуді толық меңгеру","Клиенттермен жұмыс істеуді меңгеру","Аудитория жинауды меңгеру"]},
     {title:"2028: Германияға оқуға түсу",area:"Учёба",due:"2028-12-31",
      why:"Иншалла, 4-курсты аяқтаған соң. Оқумен қатар өзімнің жеке бизнесімді жүргіземін.",
-     steps:["4-курсты аяқтау","Германияға оқуға түсу","Жеке бизнесімді жүргізу"]}
+     steps:["4-курсты аяқтау","Германияға оқуға түсу","Work and Travel студенттерімен жұмыс: Германияға келетін клиенттерге қызмет көрсету","Travel-ұйымдастыру: жазда Европада жүрген клиенттерге саяхаттар мен авторлық турлар ұйымдастыру"]}
   ];
   function seedIn(){
     if(!goals)return false;var ch=false;
     if(state.goalsSeeded2!==SEED2_ID){var hv={};goals.forEach(function(g){hv[(g.title||"").toLowerCase()]=1});
       SEED2.forEach(function(r){if(hv[r.title.toLowerCase()])return;goals.push({id:uid(),title:r.title,area:r.area,why:r.why,due:r.due,big:true,future:false,created:today(),done:false,doneAt:null,steps:r.steps.map(function(t){return {t:t,done:false}})})});
       state.goalsSeeded2=SEED2_ID;ch=true}
+    if(state.goalsSeeded3!=="2026-12-02b"){var g28=goals.find(function(g){return g.title==="2028: Германияға оқуға түсу"});
+      if(g28){g28.steps=g28.steps.filter(function(x){return x.done||x.t!=="Жеке бизнесімді жүргізу"});var hs={};g28.steps.forEach(function(x){hs[x.t]=1});
+        ["4-курсты аяқтау","Германияға оқуға түсу","Work and Travel студенттерімен жұмыс: Германияға келетін клиенттерге қызмет көрсету","Travel-ұйымдастыру: жазда Европада жүрген клиенттерге саяхаттар мен авторлық турлар ұйымдастыру"].forEach(function(t){if(!hs[t])g28.steps.push({t:t,done:false})})}
+      state.goalsSeeded3="2026-12-02b";ch=true}
     if(state.goalsSeeded===SEED_ID)return ch;
     var have={};goals.forEach(function(g){have[(g.title||"").toLowerCase()]=1});
     SEED.forEach(function(r){if(have[r[0].toLowerCase()])return;
