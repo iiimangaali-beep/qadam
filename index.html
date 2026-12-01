@@ -962,11 +962,12 @@ body{zoom:var(--fz,1)}
 .bento-q.n5,.bento-q.n6,.bento-q.n7,.bento-q.n8{grid-template-columns:repeat(4,1fr)}
 .bento-q .tile{grid-column:auto!important}
 .bento2:empty{display:none}
+.brand-logo{width:26px;height:26px;flex:none;border-radius:7px;box-shadow:0 2px 6px rgba(47,111,228,.35)}
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><i></i>Qadam<small id="today-label"></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="qlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6FE4"/><stop offset="1" stop-color="#36B39A"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#qlg)"/><path d="M7 25V20h5v-4.5h5V11h5V6.5h3V25z" fill="#fff"/></svg>Qadam<small id="today-label"></small></div>
     <div class="top-btns"><button class="icon-btn lang-btn" id="open-lang" aria-label="Язык"><img data-icon="globe_with_meridians" alt=""></button><button class="icon-btn acct" id="acct" hidden aria-label="Аккаунт и синхронизация"><span class="acct-i">☁</span><i aria-hidden="true"></i></button><button class="icon-btn goals-btn" id="open-goals" aria-label="Мақсаттар (с замком)"><img data-icon="bullseye" alt="" style="width:24px;height:24px"><i aria-hidden="true">🔒</i></button>
     <button class="icon-btn trash-btn" id="open-trash" aria-label="Удалённые">🗑</button><button class="icon-btn" id="open-settings" aria-label="Напоминания и настройки">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
