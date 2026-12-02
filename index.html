@@ -966,6 +966,9 @@ body{zoom:var(--fz,1)}
 /* v38: account */
 .acc-acts{display:flex;gap:8px;padding:0 0 12px}.acc-acts .btn{flex:1}
 .g-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;margin:0 0 12px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;font-weight:700}
+.acc-st{margin:-4px 0 10px;color:#E5622D}
+.acc-mail{padding:0 0 12px}.acc-mail summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);list-style:none}.acc-mail summary::-webkit-details-marker{display:none}
+.acc-mail input{font-size:16px}
 </style>
 
 <div class="wrap">
@@ -1052,7 +1055,7 @@ var FB=(function(){
   function js(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
   function boot(){if(ready)return ready;ready=js("https://www.gstatic.com/firebasejs/"+V+"/firebase-app-compat.js").then(function(){return Promise.all([js("https://www.gstatic.com/firebasejs/"+V+"/firebase-auth-compat.js"),js("https://www.gstatic.com/firebasejs/"+V+"/firebase-firestore-compat.js")])})
     .then(function(){firebase.initializeApp(CFG);return firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}).then(function(){
-      return new Promise(function(res){var first=true;firebase.auth().onAuthStateChanged(function(u){user=u;if(first){first=false;res()}if(u)afterLogin();if(window.__stDraw)window.__stDraw()});firebase.auth().getRedirectResult().catch(function(e){toast("Вход не удался: "+(e.code||e.message))})})});
+      return new Promise(function(res){var first=true;firebase.auth().onAuthStateChanged(function(u){var was=user;user=u;if(first){first=false;res()}if(u)afterLogin();if((was&&was.uid)!==(u&&u.uid)&&window.__stDraw)window.__stDraw()});firebase.auth().getRedirectResult().catch(function(e){toast("Вход не удался: "+(e.code||e.message))})})});
     ready.catch(function(){ready=null});return ready}
   function b64(a){var s="",u=new Uint8Array(a);for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
   function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -1092,14 +1095,18 @@ var FB=(function(){
         var json=new TextDecoder().decode(plain);
         if(interactive||!state.updatedAt||confirm("В облаке есть более новые данные (с другого телефона). Загрузить их?")){window.__noSave=true;localStorage.setItem(KEY,json);toast("☁️ Данные загружены из облака");setTimeout(function(){location.reload()},600)}})})
     .catch(function(e){toast("Облако: "+(e.code||e.message||"ошибка"))})}
-  function signIn(){boot().then(function(){var pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
-      return firebase.auth().signInWithPopup(pr).catch(function(e){if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"||e.code==="auth/cancelled-popup-request")return firebase.auth().signInWithRedirect(pr);throw e})})
-    .catch(function(e){if(e&&e.code!=="auth/popup-closed-by-user")toast("Вход не удался: "+(e.code||e.message))})}
+  function fail(e){status="Вход не удался ("+(e&&(e.code||e.message)||"ошибка")+")";toast(status);if(window.__stDraw)window.__stDraw()}
+  function signIn(){
+    if(!window.firebase||!firebase.apps||!firebase.apps.length){status="Загружаю… нажми ещё раз через секунду";boot().then(function(){status="Готово — нажми «Войти через Google» ещё раз";if(window.__stDraw)window.__stDraw()},fail);if(window.__stDraw)window.__stDraw();return}
+    var pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+    firebase.auth().signInWithPopup(pr).catch(function(e){if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")return firebase.auth().signInWithRedirect(pr);if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"){status="Окно Google закрылось. Если так каждый раз — войди по email ниже";if(window.__stDraw)window.__stDraw();return}throw e}).catch(fail)}
+  function emailIn(email,pass,create){return boot().then(function(){var a=firebase.auth();return create?a.createUserWithEmailAndPassword(email,pass):a.signInWithEmailAndPassword(email,pass)})}
+  function resetPass(email){return boot().then(function(){return firebase.auth().sendPasswordResetEmail(email)})}
   function signOut(){if(!confirm("Выйти из аккаунта на этом телефоне? Данные останутся и в телефоне, и в облаке."))return;try{localStorage.removeItem(LK+"-"+user.uid)}catch(e){}key=null;firebase.auth().signOut().then(function(){status="";if(window.__stDraw)window.__stDraw()})}
   // start silently if the user signed in before
   try{if(localStorage.getItem("qadam-cloud-on"))boot()}catch(e){}
   document.addEventListener("visibilitychange",function(){if(document.hidden)push(true)});
-  return {signIn:function(){try{localStorage.setItem("qadam-cloud-on","1")}catch(e){}signIn()},signOut:signOut,push:push,sync:function(){if(user&&key)pull(true);else if(user)askPass()},
+  return {signIn:function(){try{localStorage.setItem("qadam-cloud-on","1")}catch(e){}signIn()},emailIn:function(e,p,c){try{localStorage.setItem("qadam-cloud-on","1")}catch(x){}return emailIn(e,p,c)},resetPass:resetPass,signOut:signOut,push:push,sync:function(){if(user&&key)pull(true);else if(user)askPass()},
     info:function(){return {user:user?{email:user.email,name:user.displayName}:null,hasKey:!!key,status:status}},boot:boot}
 })();
 
@@ -2637,6 +2644,7 @@ function openLayout(){
   });
 }
 function openSettings(){
+  try{FB.boot().then(function(){if(window.__stDrawPending){window.__stDrawPending=0}})}catch(e){}
   var s=state.settings,st=notifStatus();
   var stTxt=st==="granted"?"Включены":st==="denied"?"Заблокированы в браузере":st==="unsupported"?"Этот браузер не умеет":"Ещё не включены";
   var bg=document.createElement("div");bg.className="sheet-bg";
@@ -2644,7 +2652,9 @@ function openSettings(){
     '<div class="st-quick"><button class="st-q" id="st-goals"><span class="st-qi">🎯</span><b>Цели</b><small>под PIN-кодом</small></button><button class="st-q" id="st-trash"><span class="st-qi">🗑</span><b>Удалённые</b><small>хранятся 30 дней</small></button></div>'+
     (function(){var I=FB.info();return '<div class="st-g st-acc"><div class="st-gt">☁️ Аккаунт и облако</div>'+(I.user?
       '<div class="row"><div><b>'+esc(I.user.name||I.user.email)+'</b><p>'+esc(I.user.email||"")+' · '+(I.hasKey?"🔒 данные шифруются":"нужен пароль облака")+(I.status?" · "+esc(I.status):"")+'</p></div></div><div class="acc-acts"><button class="btn accent" id="fb-sync">'+(I.hasKey?"Синхронизировать":"Ввести пароль облака")+'</button><button class="btn ghost" id="fb-out">Выйти</button></div>':
-      '<div class="row"><div><b>Войти через Google</b><p>Данные сохранятся в облаке в зашифрованном виде и вернутся на новом телефоне</p></div></div><button class="btn accent g-btn" id="fb-in"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Войти через Google</button>')+'</div>'})()+
+      '<div class="row"><div><b>Войти через Google</b><p>Данные сохранятся в облаке в зашифрованном виде и вернутся на новом телефоне</p></div></div><button class="btn accent g-btn" id="fb-in"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" style="flex:none"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Войти через Google</button>'+(I.status?'<p class="small acc-st">'+esc(I.status)+'</p>':'')+
+      '<details class="acc-mail"><summary>✉️ Войти по email и паролю</summary><input type="email" id="fe-mail" placeholder="Твой email, например Gmail" autocomplete="username" style="width:100%;margin-top:8px"><input type="password" id="fe-pass" placeholder="Пароль для Qadam (не от Gmail!)" autocomplete="current-password" style="width:100%;margin-top:8px">'+
+      '<div class="acc-acts" style="margin-top:8px"><button class="btn accent" id="fe-in">Войти</button><button class="btn ghost" id="fe-new">Создать аккаунт</button></div><button class="link" id="fe-reset">Забыл пароль</button><p class="small" style="margin:6px 0 0">Придумай отдельный пароль для Qadam. Пароль от Gmail сюда не вводи.</p></details>')+'</div>'})()+
     '<h4 class="st-h">⚙️ Настройки</h4>'+
     '<div class="st-g"><div class="st-gt">🔔 Уведомления</div>'+
       '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
@@ -2684,7 +2694,13 @@ function openSettings(){
     if(e.target.id==="st-trash"){close();openTrash();return}
     if(e.target.id==="st-goals"){close();Goals.open();return}
     if(e.target.id==="st-pin"){close();Goals.changePin();return}
-    var fbb=e.target.closest&&e.target.closest("#fb-in,#fb-out,#fb-sync");if(fbb){if(fbb.id==="fb-in"){FB.signIn();toast("Открываю вход Google…")}if(fbb.id==="fb-out")FB.signOut();if(fbb.id==="fb-sync"){FB.sync();toast("Синхронизирую…")}return}
+    var feb=e.target.closest&&e.target.closest("#fe-in,#fe-new,#fe-reset");if(feb){var em=bg.querySelector("#fe-mail").value.trim(),pw=bg.querySelector("#fe-pass").value;
+      if(!/^\S+@\S+\.\S+$/.test(em)){toast("Напиши email");return}
+      if(feb.id==="fe-reset"){FB.resetPass(em).then(function(){toast("Письмо для сброса пароля отправлено на "+em)},function(x){toast("Не получилось: "+(x.code||x.message))});return}
+      if(pw.length<8){toast("Пароль — минимум 8 символов");return}
+      var ERR={"auth/user-not-found":"Такого аккаунта нет — нажми «Создать аккаунт»","auth/invalid-credential":"Неверный email или пароль","auth/wrong-password":"Неверный пароль","auth/email-already-in-use":"Такой аккаунт уже есть — нажми «Войти»","auth/operation-not-allowed":"Вход по email ещё не включён в Firebase","auth/weak-password":"Пароль слишком простой"};
+      FB.emailIn(em,pw,feb.id==="fe-new").then(function(){toast("Вход выполнен")},function(x){toast(ERR[x.code]||("Не получилось: "+(x.code||x.message)))});return}
+    var fbb=e.target.closest&&e.target.closest("#fb-in,#fb-out,#fb-sync");if(fbb){if(fbb.id==="fb-in"){FB.signIn()}if(fbb.id==="fb-out")FB.signOut();if(fbb.id==="fb-sync"){FB.sync();toast("Синхронизирую…")}return}
     if(e.target.id==="open-lang2"){close();openLang();return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
     if(e.target.id==="ask-perm"){try{Notification.requestPermission().then(function(p){close();openSettings();if(p==="granted")notify("Уведомления включены","Теперь я буду напоминать о делах.")})}catch(err){toast("Не получилось включить уведомления здесь.")}}
