@@ -978,6 +978,26 @@ body{zoom:var(--fz,1)}
 .ann-tag{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:3px 10px;margin-bottom:6px}
 .ann-text{font-size:16px;line-height:1.5;margin:6px 0}
 .adm{margin-top:12px}.adm .note{width:100%;font-size:16px}.adm input{font-size:16px}
+/* v40: faith card + awards */
+.iman .im-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.im-ev{display:block;font-size:15px;margin-top:3px}
+.im-next{flex:none}
+.im-kind{margin-top:12px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.im-ar{font-family:"Amiri","Geeza Pro","Al Nile","Noto Naskh Arabic","Traditional Arabic",serif;font-size:24px;line-height:1.9;margin:6px 0 4px;text-align:right}
+.im-kk{font-size:16px;line-height:1.45;margin:0;font-weight:600}
+.im-more{margin-top:6px}.im-more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);list-style:none}.im-more summary::-webkit-details-marker{display:none}.im-more p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.im-src{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.st-q-wide{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.st-q-wide .st-qi{grid-row:span 2}
+.aw-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.aw{display:grid;gap:3px;justify-items:start;background:var(--card);border-radius:14px;padding:12px;filter:grayscale(1);opacity:.7}
+.aw.ok{filter:none;opacity:1;box-shadow:inset 0 0 0 2px color-mix(in srgb,#F2C94C 70%,transparent)}
+.aw-i{font-size:30px;line-height:1.1}.aw b{font-size:14px}.aw small{font-size:12px;color:var(--muted)}
+.aw-bar{display:block;width:100%;height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.aw-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.aw-n{font-variant-numeric:tabular-nums}
+.aw-pop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:#1C1C1E;color:#fff;border-radius:18px;padding:12px 18px;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:awIn .5s cubic-bezier(.2,1.4,.4,1);cursor:pointer}
+.aw-pop.out{opacity:0;transform:translate(-50%,-20px);transition:all .35s}
+.aw-pi{font-size:32px}.aw-pop small{display:block;color:#F2C94C;font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}.aw-pop b{font-size:16px}
+@keyframes awIn{from{transform:translate(-50%,-30px) scale(.8);opacity:0}}
 </style>
 
 <div class="wrap">
@@ -1054,7 +1074,7 @@ function load(){
 }
 var userTouched=false;document.addEventListener("pointerdown",function(){userTouched=true},true);document.addEventListener("keydown",function(){userTouched=true},true);
 var saveWarned=0;
-function save(){if(window.__noSave)return;if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Не сохранилось: на телефоне кончилось место. Попробуй удалить большой текст из «Книг»")},50)}}Cloud.push();try{FB.push()}catch(e){}}
+var awT=0;function save(){if(window.__noSave)return;clearTimeout(awT);awT=setTimeout(function(){try{awardsCheck()}catch(e){}},700);if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Не сохранилось: на телефоне кончилось место. Попробуй удалить большой текст из «Книг»")},50)}}Cloud.push();try{FB.push()}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* ---------- account sync: signed in with your Claude account (Google/Gmail); data saved privately to it ---------- */
 /* ---------- ☁️ Account + encrypted cloud copy (Firebase). Data is encrypted on the phone with the user's cloud password before upload ---------- */
@@ -1335,6 +1355,7 @@ function renderToday(){
         '<details class="en-why"'+(d.note?" open":"")+'><summary>Добавить заметку</summary><textarea class="note" id="energy-note" rows="1" placeholder="Например: мало спал">'+esc(d.note||"")+'</textarea></details></div>'},
     de:function(){return deCardLine()},
     gym:function(){return gymCard()},
+    iman:function(){return imanCard()},
     planner:function(){return '<button class="plan-cta'+(eve?" hot":"")+'" id="open-planner"><div><b>План на завтра</b><span>'+(tmN?"Уже "+tmN+" "+plural(tmN,"дело","дела","дел")+". Добавить ещё в пару касаний":"Спланируй завтра в пару касаний")+'</span></div><span class="go">›</span></button>'},
     schedule:function(){return '<h2>Расписание дня <span class="small">'+(list.length?done+" из "+list.length:"")+'</span></h2>'+'<form class="add" id="quick-add"><input id="quick-title" placeholder="встреча в 15:00 · спорт каждый день 7:00" autocomplete="off" aria-label="Новое дело"><button class="btn" type="submit">Добавить</button><div class="preview" id="quick-prev" style="flex-basis:100%"></div></form>'+(list.length?'<ul class="tasks">'+list.map(function(t){return taskLi(t,{now:t===nextT})}).join("")+'</ul>':'<p class="empty">На сегодня дел нет. Добавь первое выше.</p>')+(late.length?'<h2>Не успел раньше</h2><ul class="tasks">'+late.map(function(t){return taskLi(t,{showDate:true})}).join("")+'</ul>':"")},
     learned:function(){return '<h2>Что я узнал сегодня?</h2><textarea class="note" id="learned" rows="2" placeholder="Одна строка: новая мысль, навык, факт">'+esc(d.learned||"")+'</textarea>'}
@@ -1400,8 +1421,8 @@ function bento(){
   if(QK.length===1){var t1=QK[0];return '<div class="bento2">'+W.join("")+tile("wide"+(t1[0]==="themes"?" gold":""),t1[0],t1[2],t1[1],t1[0]==="gym"?"Тренировка, прогресс, план":t1[0]==="read"?"Читать и учить слова":t1[0]==="rems"?"Напоминания на сегодня":t1[0]==="week"?"Итоги недели":"")+'</div>'}
   return '<div class="bento2">'+W.join("")+'</div>'+(Q.length?'<div class="bento-q n'+Q.length+'">'+Q.join("")+'</div>':'');
 }
-var TILES=[["goals","Мақсаттар","🎯","w"],["plans","Планы","📅","w"],["de","Deutsch","📘","w"],["debts","Долги","💰","w"],["read","Кітап","📖","q"],["week","Неделя","🏆","q"],["rems","Напомнить","⏰","q"],["themes","Фон","🎨","q"],["gym","Зал","💪","q"]];
-function tilesOn(){var s=state.settings;if(!s.tilesOn)s.tilesOn={goals:1,read:1,rems:1};return s.tilesOn}
+var TILES=[["goals","Мақсаттар","🎯","w"],["plans","Планы","📅","w"],["de","Deutsch","📘","w"],["debts","Долги","💰","w"],["read","Кітап","📖","q"],["week","Неделя","🏆","q"],["rems","Напомнить","⏰","q"],["themes","Фон","🎨","q"],["gym","Зал","💪","q"],["awards","Награды","🏆","q"]];
+function tilesOn(){var s=state.settings;if(!s.tilesOn)s.tilesOn={goals:1,read:1,rems:1,awards:1};return s.tilesOn}
 function dueDebtsLine(){var T=today(),l=state.debts.filter(function(d){return left(d)>0&&d.due&&d.due<=T});if(!l.length)return "";var d=l[0];return '<button class="due-line" data-goto="debts"><span>💸 '+(l.length>1?"Сроки долгов: "+l.length+" "+plural(l.length,"запись","записи","записей"):(d.dir==="in"?esc(d.name)+" должен вернуть "+money(left(d)):"Вернуть "+esc(d.name)+" "+money(left(d))))+'</span><span class="go" style="color:var(--warn)">›</span></button>'}
 function eveStart(){var e=state.settings.evening||"21:00";var h=Math.max(0,+e.slice(0,2)-3);return pad(h)+e.slice(2)}
 
@@ -2402,6 +2423,73 @@ view.addEventListener("change",function(e){if(tab!=="gym")return;var G=gymInit()
   if(e.target.id==="gb-photo"&&e.target.files[0]){shrinkImg(e.target.files[0]).then(function(bl){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.readAsDataURL(bl)})}).then(function(img){return gymDB().then(function(db){var tx=db.transaction("p","readwrite");tx.objectStore("p").put({id:uid(),d:today(),img:img});tx.oncomplete=function(){gymPhotos();toast("Фото добавлено")}})}).catch(function(){toast("Не получилось сохранить фото")});e.target.value=""}
 });
 
+/* ---------- 🌙 Faith card: verse/hadith of the day + Hijri calendar ---------- */
+var IMAN=[
+ ["q","لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا","Алла ешкімге шамасы жетпейтін жүк артпайды.","Басыңа түскен әр қиындықты көтеруге күшің жетеді. Берілме.","Бақара сүресі, 2:286"],
+ ["q","فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا","Расында, әр қиындықпен бірге жеңілдік бар. Расында, әр қиындықпен бірге жеңілдік бар.","Аят екі рет қайталанады — қиындықтан кейін жеңілдік міндетті түрде келеді деген сенім.","Иншира сүресі, 94:5–6"],
+ ["q","أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ","Біліңдер, жүрек тек Алланы еске алумен тынышталады.","Мазасыз кезде бір минут зікір ет — жүрек жайланады.","Рағд сүресі, 13:28"],
+ ["q","فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ","Мені еске алыңдар — Мен де сендерді еске аламын. Маған шүкір етіңдер, нығметке қарсы келмеңдер.","Бүгін шүкір ететін үш нәрсені есіңе түсір.","Бақара сүресі, 2:152"],
+ ["q","يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ","Әй, иман келтіргендер! Сабыр мен намаз арқылы көмек сұраңдар. Алла сабырлылармен бірге.","Қиын сәтте асықпа: сабыр мен намаз — ең мықты тірек.","Бақара сүресі, 2:153"],
+ ["q","وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ","Кім Аллаға тәуекел етсе, Алла оған жеткілікті.","Қолыңнан келгенін істе, қалғанын Аллаға тапсыр.","Талақ сүресі, 65:3"],
+ ["q","وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ","Адамға тек өзі еңбек еткені ғана тиесілі.","Нәтиже — сенің еңбегіңнің жемісі. Бүгін бір қадам жаса.","Нәжм сүресі, 53:39"],
+ ["q","إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ","Бір қауым өзін өзгертпейінше, Алла олардың жағдайын өзгертпейді.","Өзгеріс ішіңнен басталады: әдетіңді өзгерт — өмірің өзгереді.","Рағд сүресі, 13:11"],
+ ["q","وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ","Әлсіремеңдер, қайғырмаңдар. Егер иманды болсаңдар, жоғары боласыңдар.","Сәтсіздік — соңы емес. Тұр да, жалғастыр.","Әли Имран сүресі, 3:139"],
+ ["q","لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ","Алланың рақымынан үміт үзбеңдер.","Қателессең де, есік әрқашан ашық — тәубе ет те, жаңадан баста.","Зүмәр сүресі, 39:53"],
+ ["q","لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ","Егер шүкір етсеңдер, Мен сендерге одан да көп беремін.","Барыңа шүкір ет — береке көбейеді.","Ибраһим сүресі, 14:7"],
+ ["q","وَقُل رَّبِّ زِدْنِي عِلْمًا","«Раббым, білімімді арттыра гөр» де.","Бүгін бір жаңа нәрсе үйрен — бұл да ғибадат.","Таһа сүресі, 20:114"],
+ ["q","وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ","Құлдарым сенен Мен туралы сұраса, Мен оларға жақынмын.","Дұғаң естіледі. Тілегіңді Аллаға айт.","Бақара сүресі, 2:186"],
+ ["q","فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ","Бір іске бел байласаң, Аллаға тәуекел ет.","Ойланып шешім қабылда да, артынша батыл әрекет ет.","Әли Имран сүресі, 3:159"],
+ ["q","وَأَحْسِنُوا ۛ إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ","Жақсылық жасаңдар. Алла жақсылық жасаушыларды жақсы көреді.","Бүгін біреуге кішкене болса да жақсылық жаса.","Бақара сүресі, 2:195"],
+ ["h","إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ","Амалдар ниетке қарай бағаланады.","Не істесең де, ниетіңді таза ұста — сонда кәдімгі іс те сауапқа айналады.","Бұхари, 1; Мүслім, 1907"],
+ ["h","أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ","Аллаға ең сүйікті амал — аз болса да, тұрақты жасалғаны.","Күнде аз-аздан, бірақ үзбей істе. Тұрақтылық — табыстың кілті.","Бұхари, 6464; Мүслім, 783"],
+ ["h","لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ","Өзіңе тілегенді бауырыңа да тілемейінше, толық иманды бола алмайсың.","Басқаның жетістігіне қуан, оған да жақсылық тіле.","Бұхари, 13; Мүслім, 45"],
+ ["h","الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ","Жылы сөз — садақа.","Бүгін біреуге жылы сөз айт — бұл да садақа.","Бұхари, 2989; Мүслім, 1009"],
+ ["h","مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ","Аллаға және ақирет күніне иман келтірген адам не жақсы сөз айтсын, не үндемесін.","Ашуланғанда сөйлемей тұр. Сөздің құны үлкен.","Бұхари, 6018; Мүслім, 47"],
+ ["h","تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ","Бауырыңа күлімсіреуің — сен үшін садақа.","Күлкі тегін, ал сауабы үлкен.","Тирмизи, 1956"],
+ ["h","الطُّهُورُ شَطْرُ الْإِيمَانِ","Тазалық — иманның жартысы.","Денең, үйің, ойың таза болсын.","Мүслім, 223"],
+ ["h","خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ","Сендердің ең жақсыларың — Құранды үйреніп, оны басқаларға үйреткен адам.","Білгеніңді басқамен бөліс.","Бұхари, 5027"],
+ ["h","الْمُؤْمِنُ الْقَوِيُّ خَيْرٌ وَأَحَبُّ إِلَى اللَّهِ مِنَ الْمُؤْمِنِ الضَّعِيفِ","Күшті мұсылман әлсіз мұсылманнан жақсырақ әрі Аллаға сүйіктірек.","Денсаулығыңа, біліміңе, еркіңе қам жаса — күшті бол.","Мүслім, 2664"],
+ ["h","لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ","Палуан — күресте жыққан адам емес. Палуан — ашуланғанда өзін ұстай алған адам.","Ашу келгенде терең дем ал да, бірден жауап берме.","Бұхари, 6114; Мүслім, 2609"],
+ ["h","مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ","Кім білім іздеп жолға шықса, Алла оған жәннатқа баратын жолды жеңілдетеді.","Оқу, үйрену — ең жақсы жол. Бүгін де бір бет оқы.","Мүслім, 2699"]];
+var imanIdx=null;
+function imanPick(){if(imanIdx===null){var last=state.settings.imanLast;do{imanIdx=Math.floor(Math.random()*IMAN.length)}while(IMAN.length>1&&imanIdx===last);state.settings.imanLast=imanIdx}return IMAN[imanIdx]}
+var HM=["Мұхаррам","Сафар","Рабиғул-әууәл","Рабиғул-ахир","Жұмадәл-үлә","Жұмадәл-ахира","Ражап","Шағбан","Рамазан","Шәууәл","Зұлқағда","Зұлхижжа"];
+var hijriFmt=null;try{hijriFmt=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"});if(!/\d/.test(hijriFmt.format(new Date())))hijriFmt=null}catch(e){hijriFmt=null}
+function hijri(d){if(hijriFmt){var p={};hijriFmt.formatToParts(d).forEach(function(x){p[x.type]=x.value});return {d:+p.day,m:+p.month,y:parseInt(p.year,10)}}
+  /* fallback: tabular Islamic calendar */
+  var jd=Math.floor(d.getTime()/864e5)+2440588,l=jd-1948440+10632,n=Math.floor((l-1)/10631);l=l-10631*n+354;var j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;var m=Math.floor(24*l/709);return {d:l-Math.floor(709*m/24),m:m,y:30*n+j-30}}
+var HEVENTS=[[9,1,"🌙 Рамазан басталуына"],[10,1,"🎉 Ораза айтқа"],[12,10,"🐑 Құрбан айтқа"],[1,1,"Хижра жаңа жылына"],[3,12,"Мәуліт мерекесіне"]];
+function hijriNext(){var now=new Date(),best=null;for(var i=0;i<400&&!best;i++){var d=addDays(now,i),h=hijri(d);HEVENTS.forEach(function(e){if(!best&&h.m===e[0]&&h.d===e[1])best={days:i,label:e[2]}})}return best}
+function imanCard(){var it=imanPick(),h=hijri(new Date()),nx=hijriNext(),T=today();if(!state.imanDays)state.imanDays={};if(!state.imanDays[T]){state.imanDays[T]=1;setTimeout(save,0)}
+  var ram=h.m===9;
+  return '<div class="card iman"><div class="im-top"><div><span class="es-k">🌙 '+h.d+' '+HM[h.m-1]+' '+h.y+' ж.</span>'+(ram?'<b class="im-ev">Рамазан айы — '+h.d+'-күн</b>':nx?'<b class="im-ev">'+nx.label+' '+(nx.days===0?"— бүгін!":nx.days+" күн")+'</b>':'')+'</div><button class="q-refresh im-next" data-iman-next aria-label="Келесі">↻</button></div>'+
+    '<div class="im-kind">'+(it[0]==="q"?"Күннің аяты":"Күннің хадисі")+'</div><p class="im-ar" dir="rtl" lang="ar">'+esc(it[1])+'</p><p class="im-kk">'+esc(it[2])+'</p>'+
+    '<details class="im-more"><summary>Түсіндірме</summary><p>'+esc(it[3])+'</p></details><p class="im-src">— '+esc(it[4])+'</p></div>'}
+/* ---------- 🏆 Achievements ---------- */
+function streakOf(has){var n=0,d=new Date();if(!has(ymd(d)))d=addDays(d,-1);for(var i=0;i<400;i++){if(has(ymd(d))){n++;d=addDays(d,-1)}else break}return n}
+function awardsDefs(){var G=state.gym||{visits:{}},vis=Object.keys(G.visits||{}).filter(function(k){return G.visits[k].done}).length,gs=typeof gymStreak==="function"&&state.gym?gymStreak():0;
+  var en=streakOf(function(k){return (state.days[k]||{}).energy}),im=streakOf(function(k){return (state.imanDays||{})[k]}),
+    sp=streakOf(function(k){return state.fin&&state.fin.tx.some(function(t){return t.date===k&&t.amt<0})}),
+    done=Math.max(state.doneCount||0,state.tasks.filter(function(t){return t.done}).length),gd=state.goalsDoneCount||0,
+    pl=Object.keys(state.days).filter(function(k){return (state.days[k]||{}).planned}).length;
+  return [
+   ["gym1","💪","Первая тренировка","Отметь первый поход в зал",vis,1],["gym10","🏋️","10 раз в зале","Сходи в зал 10 раз",vis,10],["gym50","🦾","50 тренировок","Сходи в зал 50 раз",vis,50],
+   ["gymw4","🔥","Месяц без пропусков","4 недели подряд выполняй норму зала",gs,4],
+   ["en7","🔋","Неделя в балансе","Отмечай энергию 7 дней подряд",en,7],["en30","⚡","Месяц осознанности","Отмечай энергию 30 дней подряд",en,30],
+   ["im7","🌙","7 дней с аятом","Открывай аят или хадис дня 7 дней подряд",im,7],["im30","📿","Месяц с Кораном","30 дней подряд читай аят или хадис дня",im,30],
+   ["t10","✅","10 дел сделано","Выполни 10 дел",done,10],["t100","🏅","100 дел сделано","Выполни 100 дел",done,100],
+   ["sp7","💸","Неделя учёта","Записывай расходы 7 дней подряд",sp,7],["sp30","📊","Финансист месяца","Записывай расходы 30 дней подряд",sp,30],
+   ["g1","🎯","Первая цель","Достигни первой цели",gd,1],["g5","🏆","5 целей","Достигни 5 целей",gd,5]]}
+function awardsCheck(){if(!state.awards)state.awards={};var nw=[];awardsDefs().forEach(function(a){if(a[4]>=a[5]&&!state.awards[a[0]]){state.awards[a[0]]=today();nw.push(a)}});
+  if(nw.length){save();var a=nw[0];setTimeout(function(){awardPop(a)},400)}}
+function awardPop(a){chime(true);try{navigator.vibrate&&navigator.vibrate([60,40,140])}catch(e){}var el=document.createElement("div");el.className="aw-pop";el.setAttribute("role","status");
+  el.innerHTML='<span class="aw-pi">'+a[1]+'</span><div><small>Новая награда!</small><b>'+esc(a[2])+'</b></div>';document.body.appendChild(el);el.onclick=function(){el.remove();openAwards()};setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove()},400)},4200)}
+function openAwards(){var L=awardsDefs(),got=state.awards||{},n=L.filter(function(a){return got[a[0]]}).length;var bg=document.createElement("div");bg.className="sheet-bg";
+  bg.innerHTML='<div class="sheet aw-sheet" role="dialog" aria-modal="true" aria-labelledby="aw-h"><h3 id="aw-h">🏆 Награды</h3><p class="small" style="margin:0 0 10px">Получено '+n+' из '+L.length+'</p><div class="aw-grid">'+
+    L.map(function(a){var ok=!!got[a[0]],p=Math.min(1,a[4]/a[5]);return '<div class="aw'+(ok?" ok":"")+'"><span class="aw-i">'+a[1]+'</span><b>'+esc(a[2])+'</b><small>'+(ok?"✓ "+esc(nice(got[a[0]])):esc(a[3]))+'</small>'+(ok?'':'<i class="aw-bar"><i style="width:'+Math.round(p*100)+'%"></i></i><small class="aw-n">'+Math.min(a[4],a[5])+' / '+a[5]+'</small>')+'</div>'}).join("")+
+    '</div><button class="btn ghost" id="aw-x" style="width:100%;margin-top:12px">Готово</button></div>';
+  document.body.appendChild(bg);bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="aw-x")bg.remove()})}
+
 /* ---------- evening planner ---------- */
 var plannerEl=null;
 var planDate=null;
@@ -2452,6 +2540,8 @@ view.addEventListener("click",function(e){
   if(b.id==="open-planner"){openPlanner();return}
   if(b.id==="wk-phone"){weekPlanToPhone();return}
   if(onMedDeClick(b))return;
+  if(b.dataset.tile==="awards"){openAwards();return}
+  if(b.hasAttribute&&b.hasAttribute("data-iman-next")){imanIdx=(imanIdx+1)%IMAN.length;state.settings.imanLast=imanIdx;render();return}
   if(onGymClick(b))return;
   if(onFinClick(b))return;
   if(onDebtClick(b))return;
@@ -2619,7 +2709,7 @@ function openThemes(){
   });
 }
 /* ---------- layout: the user orders and hides blocks on Today and orders the bottom tabs ---------- */
-var BLOCKS=[["date","📆 Дата и сделано"],["quote","💬 Мудрость дня"],["tiles","🔲 Плитки"],["gym","💪 Зал"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"]];
+var BLOCKS=[["date","📆 Дата и сделано"],["quote","💬 Мудрость дня"],["iman","🌙 Аят, хадис и хиджра"],["tiles","🔲 Плитки"],["gym","💪 Зал"],["energy","🔋 Энергия"],["rems","⏰ Еске салғыштар"],["meds","💊 Дәрі мен маз"],["debts","💸 Сроки долгов"],["learned","💡 Что я узнал"],["planner","🌙 План на завтра"],["schedule","📋 Расписание дня"],["de","🇩🇪 Немецкий"],["fin","💳 Финансы за день"]];
 var TABS=[["today","Сегодня"],["plans","Планы"],["de","Deutsch"],["week","Неделя"],["debts","Долги"],["fin","Финансы"]];
 function layoutOrder(){var o=(state.settings.layout||[]).filter(function(k){return BLOCKS.some(function(b){return b[0]===k})});BLOCKS.forEach(function(b){if(o.indexOf(b[0])<0)o.push(b[0])});return o}
 function tabOrder(){var o=(state.settings.tabs||[]).filter(function(k){return TABS.some(function(t){return t[0]===k})});TABS.forEach(function(t){if(o.indexOf(t[0])<0)o.push(t[0])});return o}
@@ -2658,7 +2748,7 @@ function openSettings(){
   var stTxt=st==="granted"?"Включены":st==="denied"?"Заблокированы в браузере":st==="unsupported"?"Этот браузер не умеет":"Ещё не включены";
   var bg=document.createElement("div");bg.className="sheet-bg";
   bg.innerHTML='<div class="sheet st-sheet" role="dialog" aria-modal="true" aria-labelledby="st-h"><h3 id="st-h">Меню</h3>'+
-    '<div class="st-quick"><button class="st-q" id="st-goals"><span class="st-qi">🎯</span><b>Цели</b><small>под PIN-кодом</small></button><button class="st-q" id="st-trash"><span class="st-qi">🗑</span><b>Удалённые</b><small>хранятся 30 дней</small></button></div>'+
+    '<div class="st-quick"><button class="st-q" id="st-goals"><span class="st-qi">🎯</span><b>Цели</b><small>под PIN-кодом</small></button><button class="st-q" id="st-trash"><span class="st-qi">🗑</span><b>Удалённые</b><small>хранятся 30 дней</small></button><button class="st-q st-q-wide" id="st-awards"><span class="st-qi">🏆</span><b>Награды</b><small>'+Object.keys(state.awards||{}).length+' получено</small></button></div>'+
     '<h4 class="st-h">⚙️ Настройки</h4>'+
     '<div class="st-g"><div class="st-gt">🔔 Уведомления</div>'+
       '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
@@ -2699,6 +2789,7 @@ function openSettings(){
     if(e.target.id==="st-trash"){close();openTrash();return}
     if(e.target.id==="st-goals"){close();Goals.open();return}
     if(e.target.id==="st-pin"){close();Goals.changePin();return}
+    if(e.target.id==="st-awards"){close();openAwards();return}
 
     if(e.target.id==="open-lang2"){close();openLang();return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
@@ -2718,7 +2809,7 @@ function confetti(cv,origin,count,dur){var ctx=cv.getContext("2d"),W=cv.width=in
     P.push({x:(origin?origin[0]:(i%2?0.1:0.9)*innerWidth)*dp,y:(origin?origin[1]:innerHeight*0.85)*dp,vx:Math.cos(a)*sp*dp*(origin?1:(i%2?1:-1)*.5+ (i%2?.3:-.3)),vy:Math.sin(a)*sp*dp,w:(6+Math.random()*6)*dp,h:(3+Math.random()*5)*dp,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:C[i%C.length]})}
   var t0=performance.now();(function f(now){var k=(now-t0)/dur;ctx.clearRect(0,0,W,H);if(k>1)return;P.forEach(function(p){p.vy+=.28*dp;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.globalAlpha=Math.min(1,(1-k)*2);ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});requestAnimationFrame(f)})(t0)}
 function miniBurst(x,y){var cv=document.createElement("canvas");cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90";document.body.appendChild(cv);confetti(cv,[x,y],40,1100);setTimeout(function(){cv.remove()},1200)}
-function celebrate(title,n){
+function celebrate(title,n){if(n&&n>(state.goalsDoneCount||0)){state.goalsDoneCount=n;save()}
   chime(true);try{if(navigator.vibrate)navigator.vibrate([80,60,80,60,200])}catch(e){}
   var el=document.createElement("div");el.className="cele";el.setAttribute("role","alertdialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","cele-h");
   el.innerHTML='<canvas aria-hidden="true"></canvas><div class="cele-card"><img src="'+ICON_DATA.trophy+'" alt=""><h3 id="cele-h">Поздравляю! 🎉</h3><p>Цель достигнута</p><div class="cele-goal">«'+esc(title)+'»</div><p>'+esc(CELE_LINES[Math.floor(Math.random()*CELE_LINES.length)])+'</p>'+(n>1?'<p class="cele-n">Это твоя '+n+'-я достигнутая цель!</p>':'<p class="cele-n">Твоя первая достигнутая цель!</p>')+'<button class="btn accent" id="cele-ok" style="margin-top:8px">Ура! 🥳</button></div>';
@@ -3002,6 +3093,7 @@ window.__stDraw=function(){accAvatar()};accAvatar();
 
 if(state.settings&&state.settings.layoutV!==27){delete state.settings.layout;state.settings.layoutV=27;save()}
 if(state.settings&&state.settings.gymV!==1){var LG=state.settings.layout;if(LG&&LG.indexOf("gym")<0){var ti=LG.indexOf("tiles");LG.splice(ti<0?2:ti+1,0,"gym")}state.settings.gymV=1;state.settings.tilesOn=state.settings.tilesOn||{goals:1,read:1,rems:1};state.settings.tilesOn.gym=1;save()}
+if(state.settings&&state.settings.imanV!==1){var LI=state.settings.layout;if(LI&&LI.indexOf("iman")<0){var qi=LI.indexOf("quote");LI.splice(qi<0?1:qi+1,0,"iman")}state.settings.tilesOn=state.settings.tilesOn||{goals:1,read:1,rems:1};state.settings.tilesOn.awards=1;state.settings.imanV=1;save()}
 if(state.settings&&state.settings.layoutV2!==28){var LO=state.settings.layout;if(LO){LO=LO.filter(function(k){return k!=="quote"});var di=LO.indexOf("date");LO.splice(di<0?0:di+1,0,"quote");state.settings.layout=LO}if(state.settings.hidden)delete state.settings.hidden.quote;state.settings.layoutV2=28;save()}
 trashClean();
 housekeeping();
@@ -3009,7 +3101,7 @@ housekeeping();
 if(!state.settings.started){var n0=new Date(),T0=ymd(n0),H0=hm(n0);if(H0>=state.settings.morning)state.settings.sent.morning=T0;if(H0>=state.settings.evening)state.settings.sent.evening=T0;state.tasks.forEach(function(t){if(t.date===T0&&t.time&&H0>=t.time)t.notified=T0});state.settings.started=true;save()}
 var lastDay=today();
 setInterval(function(){tick();if(today()!==lastDay){lastDay=today();if(!plannerEl)render()}},20000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){quoteIdx=null}if(!document.hidden&&!plannerEl){tick();render()}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){quoteIdx=null;imanIdx=null}if(!document.hidden&&!plannerEl){tick();render()}});
 window.__moiDen={parseQuick:parseQuick};
 I18N.start(state.settings.lang||"ru");applyTheme(true);applyTabs();
 render();tick();Cloud.start();
