@@ -1109,7 +1109,7 @@ var FB=(function(){
   function resetPass(email){return boot().then(function(){return firebase.auth().sendPasswordResetEmail(email)})}
   function signOut(){if(!confirm("Выйти из аккаунта на этом телефоне? Данные останутся и в телефоне, и в облаке."))return;try{localStorage.removeItem(LK+"-"+user.uid)}catch(e){}key=null;firebase.auth().signOut().then(function(){status="";if(window.__stDraw)window.__stDraw()})}
   // start silently if the user signed in before
-  try{if(localStorage.getItem("qadam-cloud-on"))boot()}catch(e){}
+  try{if(localStorage.getItem("qadam-cloud-on"))boot().catch(function(){})}catch(e){}
   document.addEventListener("visibilitychange",function(){if(document.hidden)push(true)});
   return {signIn:function(){try{localStorage.setItem("qadam-cloud-on","1")}catch(e){}signIn()},emailIn:function(e,p,c){try{localStorage.setItem("qadam-cloud-on","1")}catch(x){}return emailIn(e,p,c)},resetPass:resetPass,signOut:signOut,push:push,sync:function(){if(user&&key)pull(true);else if(user)askPass()},
     info:function(){return {user:user?{email:user.email,name:user.displayName,photo:user.photoURL||""}:null,hasKey:!!key,status:status}},boot:boot}
@@ -1390,7 +1390,7 @@ function bento(){
   function tile(cls,act,ico,title,sub){var sp=SP.map(function(s,i){return '<span class="spk s'+(i+1)+'" style="top:'+s[0]+';left:'+s[1]+'" aria-hidden="true">✦</span>'}).join("");var im=ICONS[ico];return '<button class="tile '+cls+'" data-tile="'+act+'"><span class="tile-t">'+title+'</span>'+(sub?'<span class="tile-s">'+sub+'</span>':"")+'<span class="ico" aria-hidden="true">'+(im&&ICON_DATA[im]?'<img src="'+ICON_DATA[im]+'" alt="" onerror="this.parentNode.textContent=this.dataset.e" data-e="'+ico+'">':ico)+'</span>'+sp+'</button>'}
   var on=tilesOn(),W=[],Q=[];
   var subs={goals:"Главные цели, под замком 🔒",plans:rest?rest+" "+plural(rest,"дело","дела","дел")+" осталось":"всё сделано",de:dd?dd+" "+plural(dd,"слово","слова","слов"):"на сегодня всё",debts:debts?debts+" "+plural(debts,"запись","записи","записей"):"никто не должен"};
-  TILES.forEach(function(t){if(!on[t[0]])return;if(t[0]==="goals"){W.push(tile("wide goals-t",t[0],t[2],t[1],'<span class="motto">Арманға жетудің жалғыз жолы — әрекет ету. Сондықтан әрекетіңді тоқтатпа: міндетті түрде Аллаһ әрекетіңе берекет береді.</span>'));return}if(t[3]==="w")W.push(tile("wide",t[0],t[2],t[1],subs[t[0]]||""));else Q.push(tile("sq"+(t[0]==="themes"?" gold":""),t[0],t[2],t[1],""))});
+  TILES.forEach(function(t){if(!on[t[0]])return;if(t[0]==="goals"){var mt=(state.settings.motto||"").trim();W.push(tile("wide"+(mt?" goals-t":""),t[0],t[2],t[1],mt?'<span class="motto">'+esc(mt)+'</span>':subs.goals));return}if(t[3]==="w")W.push(tile("wide",t[0],t[2],t[1],subs[t[0]]||""));else Q.push(tile("sq"+(t[0]==="themes"?" gold":""),t[0],t[2],t[1],""))});
   if(!W.length&&!Q.length)return "";
   var QK=TILES.filter(function(t){return on[t[0]]&&t[3]!=="w"});
   if(QK.length===1){var t1=QK[0];return '<div class="bento2">'+W.join("")+tile("wide"+(t1[0]==="themes"?" gold":""),t1[0],t1[2],t1[1],t1[0]==="gym"?"Тренировка, прогресс, план":t1[0]==="read"?"Читать и учить слова":t1[0]==="rems"?"Напоминания на сегодня":t1[0]==="week"?"Итоги недели":"")+'</div>'}
@@ -2649,7 +2649,7 @@ function openLayout(){
   });
 }
 function openSettings(){
-  try{FB.boot().then(function(){if(window.__stDrawPending){window.__stDrawPending=0}})}catch(e){}
+  try{FB.boot().catch(function(){})}catch(e){}
   var s=state.settings,st=notifStatus();
   var stTxt=st==="granted"?"Включены":st==="denied"?"Заблокированы в браузере":st==="unsupported"?"Этот браузер не умеет":"Ещё не включены";
   var bg=document.createElement("div");bg.className="sheet-bg";
@@ -2665,6 +2665,7 @@ function openSettings(){
       '<details class="st-vis"><summary><b>Что показывать</b><span>Выключи ненужное, потом можно включить обратно</span></summary><ul class="st-vlist">'+
         BLOCKS.filter(function(b){return b[0]!=="date"&&b[0]!=="tiles"}).map(function(b){var on=!(s.hidden||{})[b[0]];return '<li><label><span>'+esc(b[1])+'</span><input type="checkbox" class="sw" data-vis-b="'+b[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+
         TILES.map(function(t){var on=!!tilesOn()[t[0]];return '<li><label><span>'+t[2]+' '+esc(t[1])+' <small>(плитка)</small></span><input type="checkbox" class="sw" data-vis-t="'+t[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+'</ul></details>'+
+      '<div class="row st-motto"><div style="width:100%"><b>Девиз на плитке «Цели»</b><p>Твои слова, которые видишь каждый день. Можно оставить пустым</p><textarea class="note" id="s-motto" rows="3" maxlength="300" placeholder="Например: Арманға жету үшін әрекет ет">'+esc(s.motto||"")+'</textarea></div></div>'+
       '<div class="row"><div><b>Порядок и размер</b><p>Стрелки, размер S · M · L</p></div><button class="btn ghost" id="open-layout">Изменить</button></div>'+
       '<div class="row"><div><b>Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div></div>'+
     '<div class="st-g"><div class="st-gt">🔤 Шрифт</div>'+
@@ -2683,7 +2684,7 @@ function openSettings(){
     if(t.dataset.visT){var to=tilesOn();if(t.checked)to[t.dataset.visT]=1;else delete to[t.dataset.visT];save();render();return}});
   document.body.appendChild(bg);
   var bl=bg.querySelector("#bk-load");if(bl)bl.addEventListener("change",function(){var f=bl.files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(!d||d.app!=="qadam"||!d.data||!d.data[KEY])throw 0;Object.keys(d.data).forEach(function(k){if(k.indexOf(KEY)===0)localStorage.setItem(k,d.data[k])});toast("Данные восстановлены");setTimeout(function(){location.reload()},700)}).catch(function(){toast("Это не файл резервной копии Qadam")})});
-  function close(){s.morning=bg.querySelector("#s-morning").value||s.morning;s.evening=bg.querySelector("#s-evening").value||s.evening;s.remind=bg.querySelector("#s-remind").checked;s.autoMove=bg.querySelector("#s-move").checked;save();bg.remove();render()}
+  function close(){s.morning=bg.querySelector("#s-morning").value||s.morning;s.evening=bg.querySelector("#s-evening").value||s.evening;s.remind=bg.querySelector("#s-remind").checked;s.autoMove=bg.querySelector("#s-move").checked;var mo=bg.querySelector("#s-motto");if(mo)s.motto=mo.value.trim();save();bg.remove();render()}
 
   bg.addEventListener("click",function(e){var tb=e.target.closest&&e.target.closest(".st-q");if(tb&&tb.id){e={target:tb}}
     if(e.target===bg||e.target.id==="close-st")close();
@@ -2770,57 +2771,7 @@ var Goals=(function(){
     }).then(function(){tries=0;if(changing){mode="new2";drawPin("");return}if(seedIn())seal();drawGoals()}).catch(function(){tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}drawPin(tries?"Неверный PIN-код":"Неверный PIN. Подожди 30 сек.")});
   }
 
-  /* one-time import of the owner's goal list (added 2026-12-01); runs once after the PIN unlocks the vault */
-  var SEED_ID="2026-12-01";
-  var SEED=[
-    ["IELTS 7 алу","Учёба",0,[]],
-    ["Work and Travel бағдарламасымен АҚШ-қа бару","Жизнь",0,[]],
-    ["Академиялық мобильдікпен Еуропаға бару","Учёба",0,[]],
-    ["Үйдегілермен бизнес ашу","Семья",0,[]],
-    ["Отбасымен банкке барып шот ашу","Деньги",0,[]],
-    ["Документ жинау","Жизнь",1,[],"Шығын: 6488 + 12000 + 8000 + 2000 + 17000 + 4500 = 49 988"],
-    ["Права алу","Жизнь",0,[],"Шығын: 50 000 + 6 000 = 56 000"],
-    ["Машина алу","Деньги",0,[]],
-    ["Күнә нәрселерден арылу, нәпсіні ұстай білу","Жизнь",0,[]],
-    ["Өз адамымды кезіктіру","Жизнь",0,[]],
-    ["Кітаптар оқу","Учёба",0,[["Қаржы қағидасы",1],["Өмірде шектеу жоқ",1],["Шоқан Уәлиханов жайлы",0],["Моё утро",0],["Қуыс кеуде",0],["Великая шахматная доска",0],["Есенин мен Ұлпан",0],["Михаил Булгаков — Собачье сердце",0],["Виктор Франкл — Человек в поисках смысла",0]]],
-    ["Өз блогымды бастау","Работа",0,[]],
-    ["Жазған адамдармен дастархан үстінде сөйлесу","Жизнь",0,[]],
-    ["Магистратурада оқу","Учёба",0,[],"Университеттен кейін"],
-    ["Мамандығым бойынша жұмыс істеу","Работа",0,[],"Университеттен кейін"],
-    ["Жақсы табыс әкелетін бизнес ашу, өз икигайымды табу","Работа",0,[],"Университеттен кейін"],
-    ["700 мың жалақы алу","Деньги",0,[],"Университеттен кейін"],
-    ["Үй алу","Деньги",0,[],"Университеттен кейін"],
-    ["+5 шет елге шығу","Жизнь",0,[],"Университеттен кейін"]
-  ];
-  /* second import (2026-12-02): the owner's big plan from his note, shown under its own heading */
-  var SEED2_ID="2026-12-02";
-  var SEED2=[
-    {title:"Мамыр соңында Германияға Work and Travel бағдарламасымен аттану",area:"Жизнь",due:"2027-05-31",
-     why:"Күнделікті тәртіп: 8 сағат адал жұмыс істеп, бос уақытымды өзімді дамытуға және тіл үйренуге арнаймын. Сенбі мен жексенбі Европаның көрікті жерлерін аралаймын.",
-     steps:["Instagram мен TikTok-та сапалы контент жасап, белсенділікті арттыру","Саяхатта жаңа адамдармен танысып, Work and Travel сарапшыларымен байланыс орнату","Осы салада табыс табудың қыр-сырын зерттеп, білімім мен тәжірибемді тереңдету"]},
-    {title:"2027: қаржы бөліміне жауап бере алатын сауатты маман болу",area:"Работа",due:"2027-12-31",why:"",
-     steps:["Қаржылық білім алу (Financial Department)","Виза рәсімдеуді толық меңгеру","Клиенттермен жұмыс істеуді меңгеру","Аудитория жинауды меңгеру"]},
-    {title:"2028: Германияға оқуға түсу",area:"Учёба",due:"2028-12-31",
-     why:"Иншалла, 4-курсты аяқтаған соң. Оқумен қатар өзімнің жеке бизнесімді жүргіземін.",
-     steps:["4-курсты аяқтау","Германияға оқуға түсу","Work and Travel студенттерімен жұмыс: Германияға келетін клиенттерге қызмет көрсету","Travel-ұйымдастыру: жазда Европада жүрген клиенттерге саяхаттар мен авторлық турлар ұйымдастыру"]}
-  ];
-  function seedIn(){
-    if(!goals)return false;var ch=false;
-    if(state.goalsSeeded2!==SEED2_ID){var hv={};goals.forEach(function(g){hv[(g.title||"").toLowerCase()]=1});
-      SEED2.forEach(function(r){if(hv[r.title.toLowerCase()])return;goals.push({id:uid(),title:r.title,area:r.area,why:r.why,due:r.due,big:true,future:false,created:today(),done:false,doneAt:null,steps:r.steps.map(function(t){return {t:t,done:false}})})});
-      state.goalsSeeded2=SEED2_ID;ch=true}
-    if(state.goalsSeeded3!=="2026-12-02b"){var g28=goals.find(function(g){return g.title==="2028: Германияға оқуға түсу"});
-      if(g28){g28.steps=g28.steps.filter(function(x){return x.done||x.t!=="Жеке бизнесімді жүргізу"});var hs={};g28.steps.forEach(function(x){hs[x.t]=1});
-        ["4-курсты аяқтау","Германияға оқуға түсу","Work and Travel студенттерімен жұмыс: Германияға келетін клиенттерге қызмет көрсету","Travel-ұйымдастыру: жазда Европада жүрген клиенттерге саяхаттар мен авторлық турлар ұйымдастыру"].forEach(function(t){if(!hs[t])g28.steps.push({t:t,done:false})})}
-      state.goalsSeeded3="2026-12-02b";ch=true}
-    if(state.goalsSeeded===SEED_ID)return ch;
-    var have={};goals.forEach(function(g){have[(g.title||"").toLowerCase()]=1});
-    SEED.forEach(function(r){if(have[r[0].toLowerCase()])return;
-      var g={id:uid(),title:r[0],area:r[1],why:r[4]||"",due:"",created:today(),done:!!r[2],doneAt:r[2]?today():null,steps:r[3].map(function(x){return {t:x[0],done:!!x[1]}})};
-      goals.push(g)});
-    state.goalsSeeded=SEED_ID;return true;
-  }
+  function seedIn(){return false}
   function pct(g){if(!g.steps.length)return g.done?100:0;return Math.round(g.steps.filter(function(s){return s.done}).length/g.steps.length*100)}
   function left(g){if(!g.due)return "";var d=Math.round((new Date(g.due+"T12:00")-new Date(today()+"T12:00"))/864e5);return d<0?"срок прошёл":d===0?"срок сегодня":"осталось "+d+" "+plural(d,"день","дня","дней")}
   var AREAS=["Жизнь","Здоровье","Деньги","Работа","Учёба","Семья"];
@@ -2992,7 +2943,7 @@ function accHtml(){var I=FB.info();return '<div class="st-g st-acc"><div class="
       '<div class="acc-acts" style="margin-top:8px"><button class="btn accent" id="fe-in">Войти</button><button class="btn ghost" id="fe-new">Создать аккаунт</button></div><button class="link" id="fe-reset">Забыл пароль</button><p class="small" style="margin:6px 0 0">Придумай отдельный пароль для Qadam. Пароль от Gmail сюда не вводи.</p></details>')+'</div>'}
 function accAvatar(){var I=FB.info(),b=document.getElementById("open-acc");if(!b)return;if(I.user){var n=(I.user.name||I.user.email||"?").trim();b.innerHTML=I.user.photo?'<img src="'+esc(I.user.photo)+'" alt="" referrerpolicy="no-referrer">':'<span>'+esc(n.charAt(0).toUpperCase())+'</span>';b.classList.add("on");b.setAttribute("aria-label","Аккаунт: "+n)}
   else{b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.3-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>';b.classList.remove("on");b.setAttribute("aria-label","Войти в аккаунт")}}
-function openAccount(){try{FB.boot()}catch(e){}
+function openAccount(){try{FB.boot().catch(function(){})}catch(e){}
   var bg=document.createElement("div");bg.className="sheet-bg";
   function draw(){bg.innerHTML='<div class="sheet acc-sheet" role="dialog" aria-modal="true" aria-labelledby="ac-h"><h3 id="ac-h">Аккаунт</h3>'+accHtml()+
     '<p class="small">🔒 Данные шифруются на телефоне паролем облака. Прочитать их не может никто, кроме тебя.</p><button class="btn ghost" id="ac-x" style="width:100%;margin-top:6px">Готово</button></div>'}
