@@ -897,6 +897,8 @@ html,body{overscroll-behavior-y:none}
 .sheet{position:relative}
 .sheet::before{content:"";position:sticky;top:-12px;display:block;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:-10px auto 12px}
 .pl-date{display:flex;align-items:center;gap:10px;margin-top:6px}.pl-date span{font-weight:700}.pl-date input{flex:1;min-height:40px;font-size:16px}
+.t-time-in{width:76px;font-size:14px;padding:4px 6px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
+li[data-id]:not(.done) .t-time{cursor:pointer}
 .wk-phone{display:block;margin:10px 4px 0;font-size:13.5px;text-align:left}
 /* v34: settings menu grouped */
 .st-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
@@ -1454,6 +1456,8 @@ function renderPlans(){
     '<button class="btn full" type="submit">Добавить в планы</button></div><p class="hint">Можно писать прямо в строке: «спорт каждый день 7:00», «врач в пятницу в 10».</p></form>'+
     (state.routines.length?'<h2>Повторяется само</h2><ul class="tasks">'+state.routines.map(function(r){return '<li class="rt" data-rid="'+r.id+'"><span class="rep" style="flex:none;justify-self:start">↻</span><div class="t-body"><div class="t-title">'+esc(r.title)+'</div><div class="t-meta">'+daysText(r.days)+(r.time?" · ⏰ "+r.time:"")+(r.ex?' <span class="tag-ex">пример</span>':"")+'</div></div><button class="del" data-act="delr" aria-label="Больше не повторять">×</button></li>'}).join("")+'</ul>':"")+
     (order.length?order.map(function(dt){return '<h2>'+esc(relDay(dt))+'</h2><ul class="tasks">'+groups[dt].map(function(t){return taskLi(t)}).join("")+'</ul>'}).join(""):'<p class="empty" style="margin-top:18px">Будущих планов пока нет.</p>')+
+    (function(){var T=today(),n=state.tasks.filter(function(t){return !t.done&&!t.rid&&t.date&&t.date>=T&&t.time}).length+state.routines.filter(function(r){return r.time}).length,nt=future.filter(function(t){return !t.time}).length;
+      return '<button class="btn full" id="plan-phone" style="margin-top:16px;width:100%;display:block">📲 Напомнить на iPhone'+(n?" · "+n+" "+plural(n,"дело","дела","дел"):"")+'</button><p class="hint">Так напоминание придёт, даже когда Qadam закрыт. Попадают дела со временем. Добавил новые дела — нажми ещё раз.'+(nt?" Без времени: "+nt+" — у них напоминания нет: нажми «—» слева от дела и укажи время.":"")+'</p>'})()+
     '<h2>Когда-нибудь</h2>'+(someday.length?'<ul class="tasks">'+someday.map(function(t){return taskLi(t)}).join("")+'</ul>':'<p class="empty">Пусто. Сюда попадают дела без даты.</p>');
 }
 
@@ -1930,6 +1934,16 @@ function remICS(list){function d8(dt){return dt.replace(/-/g,"")}function t6(t){
 function weekPlanToPhone(){var ev=state.settings.evening||"21:00",d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));var day=ymd(d).replace(/-/g,""),t=ev.replace(":","")+"00",url=location.href.split("#")[0].split("?")[0];
   var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","BEGIN:VEVENT","UID:qadam-weekplan@qadam","DTSTAMP:"+day+"T000000Z","DTSTART:"+day+"T"+t,"DTEND:"+day+"T"+t.slice(0,2)+"1500","RRULE:FREQ=WEEKLY;BYDAY=SU","SUMMARY:📅 Посмотри планы на неделю","URL:"+url,"DESCRIPTION:Открой Qadam, вкладку «Планы»: "+url,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Посмотри планы на неделю","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);a.download="qadam-apta.ics";document.body.appendChild(a);a.click();a.remove();toast("В открывшемся окне нажми «Добавить»")}
+function planToPhone(){var T=today(),BD=["SU","MO","TU","WE","TH","FR","SA"];function cl(x){return String(x).replace(/[,;\\\n]/g," ")}
+  var tasks=state.tasks.filter(function(t){return !t.done&&!t.rid&&t.date&&t.date>=T&&t.time}),rts=state.routines.filter(function(r){return r.time&&r.days&&r.days.length});
+  if(!tasks.length&&!rts.length){toast("Нет дел со временем. Укажи время у дела, и оно попадёт в календарь.");return}
+  var st=T.replace(/-/g,"")+"T000000Z",L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Qadam//KZ","CALSCALE:GREGORIAN"];
+  function ev(id,day,time,title,rr){var e=addMin(time,15);L.push("BEGIN:VEVENT","UID:qadam-"+id+"@qadam","DTSTAMP:"+st,"DTSTART:"+day.replace(/-/g,"")+"T"+time.replace(":","")+"00","DTEND:"+day.replace(/-/g,"")+"T"+(e<time?time:e).replace(":","")+"00","SUMMARY:⏰ "+cl(title));if(rr)L.push(rr);
+    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Не забудь: "+cl(title),"TRIGGER:PT0M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Через 10 минут: "+cl(title),"TRIGGER:-PT10M","END:VALARM","END:VEVENT")}
+  tasks.forEach(function(t){ev(t.id,t.date,t.time,t.title)});
+  rts.forEach(function(r){ev("r"+r.id,T,r.time,r.title,"RRULE:FREQ=WEEKLY;BYDAY="+r.days.map(function(d){return BD[d]}).join(","))});
+  L.push("END:VCALENDAR");var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(L.join("\r\n"));a.download="qadam-plany.ics";document.body.appendChild(a);a.click();a.remove();
+  toast("В открывшемся окне нажми «Добавить все»")}
 function remToPhone(list){if(!list.length){toast("Сначала напиши напоминание сверху и нажми «Добавить»");return}var a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(remICS(list));a.download="qadam-eske-salu.ics";document.body.appendChild(a);a.click();a.remove();
   toast("В открывшемся окне нажми «Добавить все»")}
 function openRems(focusNew){
@@ -2552,10 +2566,15 @@ function closePlanner(){if(plannerEl){plannerEl.remove();plannerEl=null}render()
 document.querySelectorAll("nav.tabs button").forEach(function(b){var t=b.textContent.trim();if(t){b.setAttribute("aria-label",t);b.title=t}});
 document.querySelector("nav.tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(tab===b.dataset.tab){window.scrollTo({top:0,behavior:"smooth"});return}tab=b.dataset.tab;weekOffset=0;window.scrollTo(0,0);render()});
 view.addEventListener("click",function(e){
+  var tsp=e.target.closest(".t-time");if(tsp&&tsp.tagName==="SPAN"){var tli=tsp.closest("li[data-id]"),tt=tli&&state.tasks.find(function(x){return x.id===tli.dataset.id});
+    if(tt&&!tt.done){var ti=document.createElement("input");ti.type="time";ti.className="t-time-in";ti.value=tt.time||"";ti.setAttribute("aria-label","Время для: "+tt.title);tsp.replaceWith(ti);
+      var fin=function(){if(ti.value!==(tt.time||"")){tt.time=ti.value;delete tt.notified;save();toast(ti.value?"Время "+ti.value+". Нажми «📲 Напомнить на iPhone», чтобы пришло и при закрытом Qadam.":"Время убрано")}render()};
+      ti.addEventListener("change",fin);ti.addEventListener("blur",function(){setTimeout(fin,50)},{once:true});ti.focus();try{ti.showPicker&&ti.showPicker()}catch(_){}return}}
   if(onReadClick(e))return;
   var b=e.target.closest("button");if(!b)return;
   if(b.id==="open-planner"){openPlanner();return}
   if(b.id==="wk-phone"){weekPlanToPhone();return}
+  if(b.id==="plan-phone"){planToPhone();return}
   if(onMedDeClick(b))return;
   if(b.dataset.tile==="awards"){openAwards();return}
   if(b.hasAttribute&&b.hasAttribute("data-iman-next")){imanIdx=(imanIdx+1)%IMAN.length;state.settings.imanLast=imanIdx;render();return}
