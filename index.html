@@ -3093,6 +3093,8 @@ window.__stDraw=function(){accAvatar()};accAvatar();
 
 if(state.settings&&state.settings.layoutV!==27){delete state.settings.layout;state.settings.layoutV=27;save()}
 if(state.settings&&state.settings.gymV!==1){var LG=state.settings.layout;if(LG&&LG.indexOf("gym")<0){var ti=LG.indexOf("tiles");LG.splice(ti<0?2:ti+1,0,"gym")}state.settings.gymV=1;state.settings.tilesOn=state.settings.tilesOn||{goals:1,read:1,rems:1};state.settings.tilesOn.gym=1;save()}
+var DEFAULT_MOTTO="Арманға жетудің жалғыз жолы — әрекет ету. Сондықтан әрекетіңді тоқтатпа: міндетті түрде Аллаһ әрекетіңе берекет береді.";
+if(state.settings&&state.settings.mottoV!==1){if(!state.settings.motto)state.settings.motto=DEFAULT_MOTTO;state.settings.hidden=state.settings.hidden||{};state.settings.hidden.quote=true;state.settings.mottoV=1;save();setTimeout(function(){try{render()}catch(e){}},0)}
 if(state.settings&&state.settings.imanV!==1){var LI=state.settings.layout;if(LI&&LI.indexOf("iman")<0){var qi=LI.indexOf("quote");LI.splice(qi<0?1:qi+1,0,"iman")}state.settings.tilesOn=state.settings.tilesOn||{goals:1,read:1,rems:1};state.settings.tilesOn.awards=1;state.settings.imanV=1;save()}
 if(state.settings&&state.settings.layoutV2!==28){var LO=state.settings.layout;if(LO){LO=LO.filter(function(k){return k!=="quote"});var di=LO.indexOf("date");LO.splice(di<0?0:di+1,0,"quote");state.settings.layout=LO}if(state.settings.hidden)delete state.settings.hidden.quote;state.settings.layoutV2=28;save()}
 trashClean();
