@@ -974,6 +974,10 @@ body{zoom:var(--fz,1)}
 .acc-btn img{width:100%;height:100%;object-fit:cover;display:block}
 .top-actions,.topbar-actions{gap:8px}
 .acc-sheet .st-gt{display:none}.acc-sheet .st-acc{margin-top:6px}
+/* v39: announcements */
+.ann-tag{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.ann-text{font-size:16px;line-height:1.5;margin:6px 0}
+.adm{margin-top:12px}.adm .note{width:100%;font-size:16px}.adm input{font-size:16px}
 </style>
 
 <div class="wrap">
@@ -2935,6 +2939,21 @@ function applyFont(){var s=state.settings||{},f=FONTS.find(function(x){return x[
   r.style.setProperty("--fz",String(s.fz||1))}
 applyFont();
 
+/* ---------- 📣 announcements from the app owner to everyone (read by all, written only by the owner — enforced by Firestore rules) ---------- */
+var ADMIN_EMAIL="iiimangaali@gmail.com";
+var Ann=(function(){var lastCheck=0;
+  var URL_="https://firestore.googleapis.com/v1/projects/qadam-f13b3/databases/(default)/documents/meta/announcement?key=AIzaSyCUuN4-S_qR5P4L8fmPSRhagWzhvem2Ukk";
+  function check(){if(Date.now()-lastCheck<10*60000)return;lastCheck=Date.now();
+    fetch(URL_,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.fields)return;var f=d.fields,a={id:(f.id||{}).stringValue,title:(f.title||{}).stringValue||"",text:(f.text||{}).stringValue||"",at:(f.at||{}).stringValue||""};
+      if(!a.id||!a.text)return;state.settings.annLast=a;if(state.settings.annSeen===a.id){save();return}save();show(a)}).catch(function(){})}
+  function show(a){if(document.querySelector(".ann-bg"))return;var bg=document.createElement("div");bg.className="sheet-bg ann-bg";
+    bg.innerHTML='<div class="sheet ann" role="dialog" aria-modal="true" aria-labelledby="an-h"><div class="ann-tag">📣 Объявление</div><h3 id="an-h">'+esc(a.title||"Новости Qadam")+'</h3><p class="ann-text">'+esc(a.text).replace(/\n/g,"<br>")+'</p>'+(a.at?'<p class="small">'+esc(a.at)+'</p>':'')+'<button class="btn accent" id="an-ok" style="width:100%;margin-top:8px">Понятно</button></div>';
+    document.body.appendChild(bg);bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="an-ok"){state.settings.annSeen=a.id;save();bg.remove()}})}
+  function publish(title,text){return FB.boot().then(function(){var u=firebase.auth().currentUser;if(!u||u.email!==ADMIN_EMAIL)throw new Error("Только владелец приложения может публиковать");
+    var a={id:String(Date.now()),title:title,text:text,at:new Date().toLocaleDateString("ru-RU")};return firebase.firestore().collection("meta").doc("announcement").set(a).then(function(){return a})})}
+  return {check:check,show:show,publish:publish}})();
+setTimeout(function(){Ann.check()},2500);document.addEventListener("visibilitychange",function(){if(!document.hidden)Ann.check()});
+
 /* ---------- account sheet (top-right avatar) ---------- */
 function accHtml(){var I=FB.info();return '<div class="st-g st-acc"><div class="st-gt">☁️ Аккаунт и облако</div>'+(I.user?
       '<div class="row"><div><b>'+esc(I.user.name||I.user.email)+'</b><p>'+esc(I.user.email||"")+' · '+(I.hasKey?"🔒 данные шифруются":"нужен пароль облака")+(I.status?" · "+esc(I.status):"")+'</p></div></div><div class="acc-acts"><button class="btn accent" id="fb-sync">'+(I.hasKey?"Синхронизировать":"Ввести пароль облака")+'</button><button class="btn ghost" id="fb-out">Выйти</button></div>':
@@ -2946,10 +2965,13 @@ function accAvatar(){var I=FB.info(),b=document.getElementById("open-acc");if(!b
 function openAccount(){try{FB.boot().catch(function(){})}catch(e){}
   var bg=document.createElement("div");bg.className="sheet-bg";
   function draw(){bg.innerHTML='<div class="sheet acc-sheet" role="dialog" aria-modal="true" aria-labelledby="ac-h"><h3 id="ac-h">Аккаунт</h3>'+accHtml()+
+    ((FB.info().user&&FB.info().user.email===ADMIN_EMAIL)?'<div class="st-g adm"><div class="st-gt" style="display:block">👑 Владелец · объявление для всех</div><input id="an-t" placeholder="Заголовок, например: Обновление" maxlength="80" style="width:100%;margin-top:6px"><textarea class="note" id="an-x" rows="4" maxlength="1500" placeholder="Текст — увидят все, когда откроют Qadam" style="margin-top:8px"></textarea><button class="btn accent" id="an-pub" style="width:100%;margin:8px 0 12px">📣 Отправить всем</button></div>':'')+
     '<p class="small">🔒 Данные шифруются на телефоне паролем облака. Прочитать их не может никто, кроме тебя.</p><button class="btn ghost" id="ac-x" style="width:100%;margin-top:6px">Готово</button></div>'}
   draw();document.body.appendChild(bg);var prev=window.__stDraw;
   window.__stDraw=function(){if(document.body.contains(bg)){var op=bg.querySelector(".acc-mail")&&bg.querySelector(".acc-mail").open;draw();if(op&&bg.querySelector(".acc-mail"))bg.querySelector(".acc-mail").open=true}accAvatar()};
   bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="ac-x"){bg.remove();window.__stDraw=function(){accAvatar()};return}
+    if(e.target.id==="an-pub"){var tt=bg.querySelector("#an-t").value.trim(),tx=bg.querySelector("#an-x").value.trim();if(!tx){toast("Напиши текст объявления");return}
+      if(!confirm("Отправить объявление всем пользователям Qadam?"))return;Ann.publish(tt,tx).then(function(a){state.settings.annSeen=a.id;save();toast("📣 Отправлено. Все увидят при следующем открытии");bg.querySelector("#an-t").value="";bg.querySelector("#an-x").value=""},function(x){toast("Не получилось: "+(x.code||x.message))});return}
     var feb=e.target.closest&&e.target.closest("#fe-in,#fe-new,#fe-reset");if(feb){var em=bg.querySelector("#fe-mail").value.trim(),pw=bg.querySelector("#fe-pass").value;
       if(!/^\S+@\S+\.\S+$/.test(em)){toast("Напиши email");return}
       if(feb.id==="fe-reset"){FB.resetPass(em).then(function(){toast("Письмо для сброса пароля отправлено на "+em)},function(x){toast("Не получилось: "+(x.code||x.message))});return}
