@@ -890,9 +890,9 @@ html,body{overscroll-behavior-y:none}
 .st-vlist li{border-top:1px solid var(--line)}
 .st-vlist label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;font-size:15px;cursor:pointer}
 .st-vlist small{color:var(--muted)}
-.sw{appearance:none;-webkit-appearance:none;width:46px!important;height:28px!important;min-height:0!important;border-radius:14px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0;padding:0;border:0}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
-.sw:checked{background:#34C759}.sw:checked::after{transform:translateX(18px)}
+.tg{appearance:none;-webkit-appearance:none;width:46px!important;height:28px!important;min-height:0!important;border-radius:14px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0;padding:0;border:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tg:checked{background:#34C759}.tg:checked::after{transform:translateX(18px)}
 /* v33: grabber on sheets */
 .sheet{position:relative}
 .sheet::before{content:"";position:sticky;top:-12px;display:block;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:-10px auto 12px}
@@ -945,7 +945,7 @@ html,body{overscroll-behavior-y:none}
 .g-pl{list-style:none;margin:6px 0 0;padding:0}.g-pl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.g-pl li span:first-child{flex:1}
 .g-plan .g-in{margin-top:8px}
 /* v36: user font + size; goals keep theirs */
-body{zoom:var(--fz,1)}
+.wrap{zoom:var(--fz,1)}
 .goals-bg{zoom:calc(1 / var(--fz,1));--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Unbounded","Onest",system-ui,sans-serif;font-family:var(--body)}
 .motto{font-size:calc(16.5px / var(--fz,1))!important}
 .fz-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 0 10px}
@@ -1005,6 +1005,12 @@ nav.tabs button svg{width:25px!important;height:25px!important;stroke-width:2.1}
 nav.tabs button[aria-current="page"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
 nav.tabs button[aria-current="page"] svg{color:#fff!important}
 nav.tabs button:active{background:rgba(255,255,255,.1)!important}
+/* v42: steady bottom bar — no jumping between pages */
+html{background:var(--bg,var(--paper));min-height:100%;height:auto!important}
+body{height:auto!important;min-height:100vh;min-height:100dvh;background-attachment:scroll!important}
+nav.tabs{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform;contain:layout paint}
+nav.tabs button{transition:none!important}
+.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 </style>
 
 <div class="wrap">
@@ -2544,7 +2550,7 @@ function closePlanner(){if(plannerEl){plannerEl.remove();plannerEl=null}render()
 
 /* ---------- events ---------- */
 document.querySelectorAll("nav.tabs button").forEach(function(b){var t=b.textContent.trim();if(t){b.setAttribute("aria-label",t);b.title=t}});
-document.querySelector("nav.tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;weekOffset=0;render();window.scrollTo(0,0)});
+document.querySelector("nav.tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(tab===b.dataset.tab){window.scrollTo({top:0,behavior:"smooth"});return}tab=b.dataset.tab;weekOffset=0;window.scrollTo(0,0);render()});
 view.addEventListener("click",function(e){
   if(onReadClick(e))return;
   var b=e.target.closest("button");if(!b)return;
@@ -2687,7 +2693,7 @@ function themeById(id){return THEMES.find(function(t){return t.id===id})||THEMES
 function themeNow(){var s=state.settings,H=hm(new Date()),eve=H>=(s.themeEveAt||"19:00")||H<"06:00";return themeById(eve?(s.themeEve||s.themeDay||"white"):(s.themeDay||"white"))}
 var appliedTheme="";
 function applyTheme(force){
-  if(!state.settings.themeDay&&!state.settings.themeEve){if(appliedTheme){document.documentElement.removeAttribute("style");appliedTheme=""}return}
+  if(!state.settings.themeDay&&!state.settings.themeEve){if(appliedTheme){["--paper","--card","--ink","--muted","--line","--soft","--accent","--accent-ink","--bg","color-scheme"].forEach(function(k){document.documentElement.style.removeProperty(k)});appliedTheme=""}return}
   var t=themeNow();if(t.id===appliedTheme&&!force)return;appliedTheme=t.id;
   var r=document.documentElement.style;
   [["--paper",t.paper],["--card",t.card],["--ink",t.ink],["--muted",t.muted],["--line",t.line],["--soft",t.soft],["--accent",t.accent],["--accent-ink",t.accentInk],["--bg",t.bg]].forEach(function(p){r.setProperty(p[0],p[1])});
@@ -2763,13 +2769,13 @@ function openSettings(){
     '<h4 class="st-h">⚙️ Настройки</h4>'+
     '<div class="st-g"><div class="st-gt">🔔 Уведомления</div>'+
       '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
-      '<div class="row"><div><b>Напоминать о делах по времени</b><p>Для дел, где стоит ⏰</p></div><input type="checkbox" class="sw" id="s-remind" '+(s.remind?"checked":"")+'></div>'+
+      '<div class="row"><div><b>Напоминать о делах по времени</b><p>Для дел, где стоит ⏰</p></div><input type="checkbox" class="tg" id="s-remind" '+(s.remind?"checked":"")+'></div>'+
       '<div class="row"><div><b>Утром: план на день</b><p>Сколько дел сегодня</p></div><input type="time" id="s-morning" value="'+s.morning+'"></div>'+
       '<div class="row"><div><b>Вечером: план на завтра</b><p>Энергия, что узнал, план на завтра</p></div><input type="time" id="s-evening" value="'+s.evening+'"></div></div>'+
     '<div class="st-g"><div class="st-gt">🏠 Главный экран</div>'+
       '<details class="st-vis"><summary><b>Что показывать</b><span>Выключи ненужное, потом можно включить обратно</span></summary><ul class="st-vlist">'+
-        BLOCKS.filter(function(b){return b[0]!=="date"&&b[0]!=="tiles"}).map(function(b){var on=!(s.hidden||{})[b[0]];return '<li><label><span>'+esc(b[1])+'</span><input type="checkbox" class="sw" data-vis-b="'+b[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+
-        TILES.map(function(t){var on=!!tilesOn()[t[0]];return '<li><label><span>'+t[2]+' '+esc(t[1])+' <small>(плитка)</small></span><input type="checkbox" class="sw" data-vis-t="'+t[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+'</ul></details>'+
+        BLOCKS.filter(function(b){return b[0]!=="date"&&b[0]!=="tiles"}).map(function(b){var on=!(s.hidden||{})[b[0]];return '<li><label><span>'+esc(b[1])+'</span><input type="checkbox" class="tg" data-vis-b="'+b[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+
+        TILES.map(function(t){var on=!!tilesOn()[t[0]];return '<li><label><span>'+t[2]+' '+esc(t[1])+' <small>(плитка)</small></span><input type="checkbox" class="tg" data-vis-t="'+t[0]+'"'+(on?" checked":"")+'></label></li>'}).join("")+'</ul></details>'+
       '<div class="row st-motto"><div style="width:100%"><b>Девиз на плитке «Цели»</b><p>Твои слова, которые видишь каждый день. Можно оставить пустым</p><textarea class="note" id="s-motto" rows="3" maxlength="300" placeholder="Например: Арманға жету үшін әрекет ет">'+esc(s.motto||"")+'</textarea></div></div>'+
       '<div class="row"><div><b>Порядок и размер</b><p>Стрелки, размер S · M · L</p></div><button class="btn ghost" id="open-layout">Изменить</button></div>'+
       '<div class="row"><div><b>Фон</b><p>☀️ '+themeById(s.themeDay||"white").name+' · 🌙 '+themeById(s.themeEve||s.themeDay||"white").name+'</p></div><button class="btn ghost" id="open-themes">Выбрать</button></div></div>'+
@@ -2777,7 +2783,7 @@ function openSettings(){
       '<div class="row"><div><b>Размер текста</b><p>Выбери, как удобнее читать</p></div></div><div class="fz-row">'+FSIZES.map(function(z){return '<button class="fz'+((s.fz||1)===z[0]?" on":"")+'" data-fz="'+z[0]+'" style="font-size:'+Math.round(13*z[0])+'px">'+z[1]+'</button>'}).join("")+'</div>'+
       '<div class="row"><div><b>Вид шрифта</b><p>В «Целях» шрифт не меняется</p></div></div><div class="ff-list">'+FONTS.map(function(f){return '<button class="ff'+((s.font||"qadam")===f[0]?" on":"")+'" data-ff="'+f[0]+'" style="font-family:'+f[3].replace(/"/g,"&quot;")+'"><b>'+esc(f[1])+'</b><span>Аа Әә Ққ Ңң 123</span></button>'}).join("")+'</div></div>'+
     '<div class="st-g"><div class="st-gt">📅 Планы</div>'+
-      '<div class="row"><div><b>Переносить несделанное</b><p>Утром само переходит на новый день</p></div><input type="checkbox" class="sw" id="s-move" '+(s.autoMove?"checked":"")+'></div></div>'+
+      '<div class="row"><div><b>Переносить несделанное</b><p>Утром само переходит на новый день</p></div><input type="checkbox" class="tg" id="s-move" '+(s.autoMove?"checked":"")+'></div></div>'+
     (state.goalsVault&&state.goalsVault.salt?'<div class="st-g"><div class="st-gt">🔒 Безопасность</div><div class="row"><div><b>PIN-код целей</b><p>Введи старый, потом новый. Цели не удалятся</p></div><button class="btn ghost" id="st-pin">Сменить</button></div></div>':'')+
     '<div class="st-g"><div class="st-gt">🌐 Язык</div><div class="row"><div><b>Язык приложения</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div></div>'+
     '<div class="st-g"><div class="st-gt">💾 Данные</div>'+
