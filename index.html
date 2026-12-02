@@ -963,6 +963,9 @@ body{zoom:var(--fz,1)}
 .bento-q .tile{grid-column:auto!important}
 .bento2:empty{display:none}
 .brand-logo{width:26px;height:26px;flex:none;border-radius:7px;box-shadow:0 2px 6px rgba(47,111,228,.35)}
+/* v38: account */
+.acc-acts{display:flex;gap:8px;padding:0 0 12px}.acc-acts .btn{flex:1}
+.g-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;margin:0 0 12px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;font-weight:700}
 </style>
 
 <div class="wrap">
@@ -1039,9 +1042,67 @@ function load(){
 }
 var userTouched=false;document.addEventListener("pointerdown",function(){userTouched=true},true);document.addEventListener("keydown",function(){userTouched=true},true);
 var saveWarned=0;
-function save(){if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Не сохранилось: на телефоне кончилось место. Попробуй удалить большой текст из «Книг»")},50)}}Cloud.push()}
+function save(){if(window.__noSave)return;if(userTouched||!state.updatedAt)state.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){if(Date.now()-saveWarned>60000){saveWarned=Date.now();setTimeout(function(){toast("⚠️ Не сохранилось: на телефоне кончилось место. Попробуй удалить большой текст из «Книг»")},50)}}Cloud.push();try{FB.push()}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* ---------- account sync: signed in with your Claude account (Google/Gmail); data saved privately to it ---------- */
+/* ---------- ☁️ Account + encrypted cloud copy (Firebase). Data is encrypted on the phone with the user's cloud password before upload ---------- */
+var FB=(function(){
+  var CFG={apiKey:"AIzaSyCUuN4-S_qR5P4L8fmPSRhagWzhvem2Ukk",authDomain:"qadam-f13b3.firebaseapp.com",projectId:"qadam-f13b3",storageBucket:"qadam-f13b3.firebasestorage.app",messagingSenderId:"38931771954",appId:"1:38931771954:web:71d1dff08daa9b383dc22b"};
+  var V="10.12.2",LK="qadam-cloud-key",ready=null,user=null,key=null,timer=0,last=0,busy=false,status="";
+  function js(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+  function boot(){if(ready)return ready;ready=js("https://www.gstatic.com/firebasejs/"+V+"/firebase-app-compat.js").then(function(){return Promise.all([js("https://www.gstatic.com/firebasejs/"+V+"/firebase-auth-compat.js"),js("https://www.gstatic.com/firebasejs/"+V+"/firebase-firestore-compat.js")])})
+    .then(function(){firebase.initializeApp(CFG);return firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}).then(function(){
+      return new Promise(function(res){var first=true;firebase.auth().onAuthStateChanged(function(u){user=u;if(first){first=false;res()}if(u)afterLogin();if(window.__stDraw)window.__stDraw()});firebase.auth().getRedirectResult().catch(function(e){toast("Вход не удался: "+(e.code||e.message))})})});
+    ready.catch(function(){ready=null});return ready}
+  function b64(a){var s="",u=new Uint8Array(a);for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+  function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function derive(pass,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},true,["encrypt","decrypt"])})}
+  function saveKeyLocal(k){return crypto.subtle.exportKey("raw",k).then(function(r){try{localStorage.setItem(LK+"-"+user.uid,b64(r))}catch(e){}})}
+  function loadKeyLocal(){try{var r=localStorage.getItem(LK+"-"+user.uid);if(!r)return Promise.resolve(null);return crypto.subtle.importKey("raw",unb64(r),{name:"AES-GCM"},true,["encrypt","decrypt"])}catch(e){return Promise.resolve(null)}}
+  function doc(){return firebase.firestore().collection("users").doc(user.uid)}
+  function meta(){return doc().get().then(function(d){return d.exists?d.data():null})}
+  function afterLogin(){loadKeyLocal().then(function(k){if(k){key=k;pull(false)}else askPass()})}
+  function askPass(){meta().then(function(m){var isNew=!m||!m.salt;
+    var bg=document.createElement("div");bg.className="sheet-bg";
+    bg.innerHTML='<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="cp-h"><h3 id="cp-h">'+(isNew?"🔐 Придумай пароль облака":"🔐 Пароль облака")+'</h3>'+
+      '<p class="small" style="margin:0">'+(isNew?"Этим паролем данные шифруются прямо на телефоне. Без него их не прочитает никто: ни Google, ни Claude, ни создатель приложения. <b>Если забудешь пароль — данные из облака не восстановить.</b> Запиши его в надёжное место.":"Введи пароль облака, который придумал раньше, чтобы открыть свои данные на этом телефоне.")+'</p>'+
+      '<input type="password" id="cp-1" placeholder="Пароль, минимум 8 символов" autocomplete="new-password" style="width:100%;margin-top:10px">'+(isNew?'<input type="password" id="cp-2" placeholder="Повтори пароль" autocomplete="new-password" style="width:100%;margin-top:8px">':'')+
+      '<p class="small" id="cp-msg" style="margin:6px 0 0;color:#E5484D"></p><button class="btn accent" type="submit" style="width:100%;margin-top:10px">Продолжить</button><button class="btn ghost" type="button" id="cp-x" style="width:100%;margin-top:8px">Позже</button></form>';
+    document.body.appendChild(bg);setTimeout(function(){bg.querySelector("#cp-1").focus()},50);
+    bg.addEventListener("click",function(e){if(e.target===bg||e.target.id==="cp-x")bg.remove()});
+    bg.addEventListener("submit",function(e){e.preventDefault();var p1=bg.querySelector("#cp-1").value,msg=bg.querySelector("#cp-msg");
+      if(p1.length<8){msg.textContent="Нужно минимум 8 символов";return}
+      if(isNew){if(p1!==bg.querySelector("#cp-2").value){msg.textContent="Пароли не совпали";return}
+        var salt=crypto.getRandomValues(new Uint8Array(16));derive(p1,salt).then(function(k){key=k;return doc().set({salt:b64(salt),v:1,created:Date.now()},{merge:true}).then(function(){return saveKeyLocal(k)})}).then(function(){bg.remove();push(true);toast("☁️ Облако включено. Данные защищены")}).catch(function(err){msg.textContent="Не получилось: "+(err.code||err.message)});return}
+      derive(p1,unb64(m.salt)).then(function(k){return decryptMeta(k,m).then(function(){key=k;return saveKeyLocal(k)})}).then(function(){bg.remove();pull(true)}).catch(function(){msg.textContent="Неверный пароль облака"})});
+  }).catch(function(e){toast("Облако недоступно: "+(e.code||e.message))})}
+  function decryptMeta(k,m){if(!m.check)return Promise.resolve();return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.checkIv)},k,unb64(m.check))}
+  function enc(obj){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(JSON.stringify(obj))).then(function(c){return {iv:b64(iv),data:b64(c)}})}
+  function push(force){if(!user||!key||busy||window.__noSave)return;if(!force&&Date.now()-last<3000){clearTimeout(timer);timer=setTimeout(function(){push(true)},3500);return}
+    busy=true;var snap=JSON.parse(JSON.stringify(state));var at=snap.updatedAt||Date.now();
+    Promise.all([enc(snap),enc({ok:1})]).then(function(r){var data=r[0].data,parts=[],SZ=700000;for(var i=0;i<data.length;i+=SZ)parts.push(data.slice(i,i+SZ));
+      var db=firebase.firestore(),batch=db.batch();parts.forEach(function(p,i){batch.set(doc().collection("parts").doc(String(i)),{p:p})});
+      batch.set(doc(),{iv:r[0].iv,n:parts.length,updatedAt:at,check:r[1].data,checkIv:r[1].iv,device:navigator.userAgent.slice(0,80)},{merge:true});return batch.commit()})
+      .then(function(){last=Date.now();status="Сохранено "+new Date().toTimeString().slice(0,5);if(window.__stDraw)window.__stDraw()})
+      .catch(function(e){status="Ошибка: "+(e.code||e.message)}).then(function(){busy=false})}
+  function pull(interactive){meta().then(function(m){if(!m||!m.iv){push(true);return}
+      if(!interactive&&m.updatedAt<=(state.updatedAt||0)){push(true);status="Синхронизировано";return}
+      return Promise.all(Array.from({length:m.n},function(_,i){return doc().collection("parts").doc(String(i)).get()})).then(function(ds){var data=ds.map(function(d){return d.data().p}).join("");
+        return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},key,unb64(data))}).then(function(plain){
+        var json=new TextDecoder().decode(plain);
+        if(interactive||!state.updatedAt||confirm("В облаке есть более новые данные (с другого телефона). Загрузить их?")){window.__noSave=true;localStorage.setItem(KEY,json);toast("☁️ Данные загружены из облака");setTimeout(function(){location.reload()},600)}})})
+    .catch(function(e){toast("Облако: "+(e.code||e.message||"ошибка"))})}
+  function signIn(){boot().then(function(){var pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+      return firebase.auth().signInWithPopup(pr).catch(function(e){if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"||e.code==="auth/cancelled-popup-request")return firebase.auth().signInWithRedirect(pr);throw e})})
+    .catch(function(e){if(e&&e.code!=="auth/popup-closed-by-user")toast("Вход не удался: "+(e.code||e.message))})}
+  function signOut(){if(!confirm("Выйти из аккаунта на этом телефоне? Данные останутся и в телефоне, и в облаке."))return;try{localStorage.removeItem(LK+"-"+user.uid)}catch(e){}key=null;firebase.auth().signOut().then(function(){status="";if(window.__stDraw)window.__stDraw()})}
+  // start silently if the user signed in before
+  try{if(localStorage.getItem("qadam-cloud-on"))boot()}catch(e){}
+  document.addEventListener("visibilitychange",function(){if(document.hidden)push(true)});
+  return {signIn:function(){try{localStorage.setItem("qadam-cloud-on","1")}catch(e){}signIn()},signOut:signOut,push:push,sync:function(){if(user&&key)pull(true);else if(user)askPass()},
+    info:function(){return {user:user?{email:user.email,name:user.displayName}:null,hasKey:!!key,status:status}},boot:boot}
+})();
+
 var Cloud=(function(){
   var ref=null,me=null,timer=0,status="off",lastPushed=0,unsub=null;
   function setStatus(s){status=s;var b=document.getElementById("acct");if(!b)return;
@@ -2581,6 +2642,9 @@ function openSettings(){
   var bg=document.createElement("div");bg.className="sheet-bg";
   bg.innerHTML='<div class="sheet st-sheet" role="dialog" aria-modal="true" aria-labelledby="st-h"><h3 id="st-h">Меню</h3>'+
     '<div class="st-quick"><button class="st-q" id="st-goals"><span class="st-qi">🎯</span><b>Цели</b><small>под PIN-кодом</small></button><button class="st-q" id="st-trash"><span class="st-qi">🗑</span><b>Удалённые</b><small>хранятся 30 дней</small></button></div>'+
+    (function(){var I=FB.info();return '<div class="st-g st-acc"><div class="st-gt">☁️ Аккаунт и облако</div>'+(I.user?
+      '<div class="row"><div><b>'+esc(I.user.name||I.user.email)+'</b><p>'+esc(I.user.email||"")+' · '+(I.hasKey?"🔒 данные шифруются":"нужен пароль облака")+(I.status?" · "+esc(I.status):"")+'</p></div></div><div class="acc-acts"><button class="btn accent" id="fb-sync">'+(I.hasKey?"Синхронизировать":"Ввести пароль облака")+'</button><button class="btn ghost" id="fb-out">Выйти</button></div>':
+      '<div class="row"><div><b>Войти через Google</b><p>Данные сохранятся в облаке в зашифрованном виде и вернутся на новом телефоне</p></div></div><button class="btn accent g-btn" id="fb-in"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Войти через Google</button>')+'</div>'})()+
     '<h4 class="st-h">⚙️ Настройки</h4>'+
     '<div class="st-g"><div class="st-gt">🔔 Уведомления</div>'+
       '<div class="row"><div><b>Уведомления на телефоне</b><p>'+stTxt+'</p></div>'+(st==="default"?'<button class="btn" id="ask-perm">Включить</button>':"")+'</div>'+
@@ -2610,6 +2674,7 @@ function openSettings(){
   document.body.appendChild(bg);
   var bl=bg.querySelector("#bk-load");if(bl)bl.addEventListener("change",function(){var f=bl.files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(!d||d.app!=="qadam"||!d.data||!d.data[KEY])throw 0;Object.keys(d.data).forEach(function(k){if(k.indexOf(KEY)===0)localStorage.setItem(k,d.data[k])});toast("Данные восстановлены");setTimeout(function(){location.reload()},700)}).catch(function(){toast("Это не файл резервной копии Qadam")})});
   function close(){s.morning=bg.querySelector("#s-morning").value||s.morning;s.evening=bg.querySelector("#s-evening").value||s.evening;s.remind=bg.querySelector("#s-remind").checked;s.autoMove=bg.querySelector("#s-move").checked;save();bg.remove();render()}
+  window.__stDraw=function(){if(!document.body.contains(bg))return;var sc=bg.querySelector(".sheet").scrollTop;close();openSettings();var nb=document.querySelector(".st-sheet");if(nb)nb.scrollTop=sc};
   bg.addEventListener("click",function(e){var tb=e.target.closest&&e.target.closest(".st-q");if(tb&&tb.id){e={target:tb}}
     if(e.target===bg||e.target.id==="close-st")close();
     var fzb=e.target.closest&&e.target.closest("[data-fz],[data-ff]");if(fzb){if(fzb.dataset.fz)s.fz=+fzb.dataset.fz;if(fzb.dataset.ff){s.font=fzb.dataset.ff;FONTS.forEach(function(f){if(f[2]&&!document.getElementById("font-"+f[0])){var l=document.createElement("link");l.id="font-"+f[0];l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.appendChild(l)}})}save();applyFont();
@@ -2619,6 +2684,7 @@ function openSettings(){
     if(e.target.id==="st-trash"){close();openTrash();return}
     if(e.target.id==="st-goals"){close();Goals.open();return}
     if(e.target.id==="st-pin"){close();Goals.changePin();return}
+    var fbb=e.target.closest&&e.target.closest("#fb-in,#fb-out,#fb-sync");if(fbb){if(fbb.id==="fb-in"){FB.signIn();toast("Открываю вход Google…")}if(fbb.id==="fb-out")FB.signOut();if(fbb.id==="fb-sync"){FB.sync();toast("Синхронизирую…")}return}
     if(e.target.id==="open-lang2"){close();openLang();return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
     if(e.target.id==="ask-perm"){try{Notification.requestPermission().then(function(p){close();openSettings();if(p==="granted")notify("Уведомления включены","Теперь я буду напоминать о делах.")})}catch(err){toast("Не получилось включить уведомления здесь.")}}
