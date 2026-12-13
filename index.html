@@ -1013,6 +1013,36 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;background-attachm
 nav.tabs{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform;contain:layout paint}
 nav.tabs button{transition:none!important}
 .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+
+/* v60: languages to learn + tour */
+.learn-chips{margin:0 -16px 12px;padding:2px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.learn-chips::-webkit-scrollbar{display:none}
+.learn-chips .chip{flex:none;white-space:nowrap}
+.learn-chips .chip{font-weight:700}
+.de-w[lang=ar]{font-size:1.3em;font-family:"Noto Naskh Arabic","Geeza Pro","Amiri",serif;line-height:1.5}
+.de-w[lang=zh]{font-size:1.25em;font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+.de-pr{display:block;font-size:13px;font-weight:600;color:var(--accent);margin-top:1px}
+.q-card .de-pr{font-size:16px;margin:4px 0 0}
+.learn-ru{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.tour-bg{position:fixed;inset:0;z-index:70;touch-action:none}
+.tour-dim{position:absolute;inset:0;background:rgba(6,8,16,.74)}
+.tour-hole{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(6,8,16,.74),0 0 0 3px var(--accent);transition:all .3s ease;pointer-events:none}
+.tour-card{position:absolute;left:50%;transform:translateX(-50%);width:min(400px,calc(100% - 28px));background:linear-gradient(var(--card),var(--card)),var(--paper,#14161f);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--ink);border-radius:22px;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:tourIn .25s ease}
+.tour-card.center{top:50%;transform:translate(-50%,-50%);text-align:center}
+.tour-card h3{font-family:var(--display);font-size:20px;margin:4px 0 6px;line-height:1.2}
+.tour-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+.tour-e{font-size:46px;line-height:1;margin-bottom:6px}
+.tour-langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:start}
+.tour-langs .lang-b{margin:0}
+.tour-foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tour-dots{display:flex;gap:5px;justify-content:center;margin-top:16px}
+.tour-foot .link{margin-inline-end:auto;white-space:nowrap}
+.tour-foot .btn.ghost:only-child{margin-inline-start:auto}
+.tour-dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .2s}
+.tour-dots i.on{width:20px;border-radius:4px;background:var(--accent)}
+.tour-foot .btn{min-height:42px;padding:0 18px}
+@keyframes tourIn{from{opacity:0;margin-top:8px}to{opacity:1;margin-top:0}}
+@media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:none;animation:none}}
+
 </style>
 
 <div class="wrap">
@@ -2041,6 +2071,155 @@ var DE_START=[
 ["das Wetter","погода"],["kalt","холодный"],["warm","тёплый"],["der Winter","зима"],["der Sommer","лето"],
 ["die Kraft","сила"],["das Ziel","цель"],["der Traum","мечта, сон"],["glücklich","счастливый"],["stark","сильный"]
 ];
+/* ---------- 🌍 languages to learn: German, English, Chinese, Arabic. Each keeps its own words, streak and progress ---------- */
+var EN_START=[
+["hello","привет"],["thank you","спасибо"],["please","пожалуйста"],["sorry","извините"],["goodbye","до свидания"],
+["yes","да"],["no","нет"],["water","вода"],["bread","хлеб"],["milk","молоко"],
+["apple","яблоко"],["food","еда"],["tea","чай"],["coffee","кофе"],["house","дом"],
+["family","семья"],["mother","мать"],["father","отец"],["brother","брат"],["sister","сестра"],
+["friend","друг"],["work","работа"],["school","школа"],["book","книга"],["table","стол"],
+["chair","стул"],["door","дверь"],["window","окно"],["city","город"],["street","улица"],
+["car","машина"],["bus","автобус"],["train","поезд"],["dog","собака"],["cat","кошка"],
+["day","день"],["night","ночь"],["morning","утро"],["evening","вечер"],["week","неделя"],
+["year","год"],["time","время"],["money","деньги"],["country","страна"],["language","язык"],
+["to eat","есть"],["to drink","пить"],["to go","идти"],["to come","приходить"],["to see","видеть"],
+["to know","знать"],["to want","хотеть"],["to learn","учить, учиться"],["to work","работать"],["to speak","говорить"],
+["to read","читать"],["to write","писать"],["to buy","покупать"],["to help","помогать"],["to love","любить"],
+["good","хороший"],["bad","плохой"],["big","большой"],["small","маленький"],["new","новый"],
+["old","старый"],["beautiful","красивый"],["fast","быстрый"],["slow","медленный"],["happy","счастливый"],
+["strong","сильный"],["cold","холодный"],["warm","тёплый"],["today","сегодня"],["tomorrow","завтра"],
+["yesterday","вчера"],["always","всегда"],["never","никогда"],["often","часто"],["here","здесь"],
+["there","там"],["health","здоровье"],["weather","погода"],["goal","цель"],["dream","мечта"]
+];
+var ZH_START=[
+["你好","привет","nǐ hǎo"],["谢谢","спасибо","xièxie"],["再见","до свидания","zàijiàn"],["对不起","извините","duìbuqǐ"],["是","да; быть","shì"],
+["不","не, нет","bù"],["我","я","wǒ"],["你","ты","nǐ"],["他","он","tā"],["她","она","tā"],
+["我们","мы","wǒmen"],["一","один","yī"],["二","два","èr"],["三","три","sān"],["四","четыре","sì"],
+["五","пять","wǔ"],["六","шесть","liù"],["七","семь","qī"],["八","восемь","bā"],["九","девять","jiǔ"],
+["十","десять","shí"],["水","вода","shuǐ"],["米饭","рис","mǐfàn"],["牛奶","молоко","niúnǎi"],["苹果","яблоко","píngguǒ"],
+["茶","чай","chá"],["咖啡","кофе","kāfēi"],["家","дом, семья","jiā"],["妈妈","мама","māma"],["爸爸","папа","bàba"],
+["哥哥","старший брат","gēge"],["姐姐","старшая сестра","jiějie"],["朋友","друг","péngyou"],["工作","работа","gōngzuò"],["学校","школа","xuéxiào"],
+["老师","учитель","lǎoshī"],["学生","студент","xuésheng"],["医生","врач","yīshēng"],["书","книга","shū"],["桌子","стол","zhuōzi"],
+["椅子","стул","yǐzi"],["门","дверь","mén"],["城市","город","chéngshì"],["车","машина","chē"],["火车","поезд","huǒchē"],
+["狗","собака","gǒu"],["猫","кошка","māo"],["今天","сегодня","jīntiān"],["明天","завтра","míngtiān"],["昨天","вчера","zuótiān"],
+["早上","утро","zǎoshang"],["晚上","вечер","wǎnshang"],["年","год","nián"],["时间","время","shíjiān"],["钱","деньги","qián"],
+["吃","есть","chī"],["喝","пить","hē"],["去","идти, ехать","qù"],["来","приходить","lái"],["看","смотреть","kàn"],
+["知道","знать","zhīdào"],["想","хотеть; думать","xiǎng"],["学习","учиться","xuéxí"],["说","говорить","shuō"],["读","читать","dú"],
+["写","писать","xiě"],["买","покупать","mǎi"],["爱","любить","ài"],["好","хороший","hǎo"],["大","большой","dà"],
+["小","маленький","xiǎo"],["新","новый","xīn"],["漂亮","красивый","piàoliang"],["快","быстрый","kuài"],["高兴","радостный","gāoxìng"],
+["热","жаркий","rè"],["冷","холодный","lěng"],["天气","погода","tiānqì"],["中国","Китай","Zhōngguó"],["中文","китайский язык","Zhōngwén"],
+["目标","цель","mùbiāo"],["梦想","мечта","mèngxiǎng"]
+];
+var AR_START=[
+["مَرْحَبًا","привет","marḥaban"],["شُكْرًا","спасибо","shukran"],["مِنْ فَضْلِك","пожалуйста","min faḍlik"],["مَعَ السَّلَامَة","до свидания","maʿa as-salāma"],["نَعَم","да","naʿam"],
+["لَا","нет","lā"],["أَنَا","я","anā"],["أَنْتَ","ты (м.)","anta"],["هُوَ","он","huwa"],["هِيَ","она","hiya"],
+["نَحْنُ","мы","naḥnu"],["وَاحِد","один","wāḥid"],["اِثْنَان","два","ithnān"],["ثَلَاثَة","три","thalātha"],["أَرْبَعَة","четыре","arbaʿa"],
+["خَمْسَة","пять","khamsa"],["سِتَّة","шесть","sitta"],["سَبْعَة","семь","sabʿa"],["ثَمَانِيَة","восемь","thamāniya"],["تِسْعَة","девять","tisʿa"],
+["عَشَرَة","десять","ʿashara"],["مَاء","вода","māʾ"],["خُبْز","хлеб","khubz"],["حَلِيب","молоко","ḥalīb"],["تُفَّاحَة","яблоко","tuffāḥa"],
+["طَعَام","еда","ṭaʿām"],["شَاي","чай","shāy"],["قَهْوَة","кофе","qahwa"],["بَيْت","дом","bayt"],["عَائِلَة","семья","ʿāʾila"],
+["أُمّ","мать","umm"],["أَب","отец","ab"],["أَخ","брат","akh"],["أُخْت","сестра","ukht"],["صَدِيق","друг","ṣadīq"],
+["عَمَل","работа","ʿamal"],["مَدْرَسَة","школа","madrasa"],["مُعَلِّم","учитель","muʿallim"],["طَالِب","студент","ṭālib"],["طَبِيب","врач","ṭabīb"],
+["كِتَاب","книга","kitāb"],["قَلَم","ручка","qalam"],["بَاب","дверь","bāb"],["نَافِذَة","окно","nāfidha"],["مَدِينَة","город","madīna"],
+["شَارِع","улица","shāriʿ"],["سَيَّارَة","машина","sayyāra"],["كَلْب","собака","kalb"],["قِطَّة","кошка","qiṭṭa"],["يَوْم","день","yawm"],
+["لَيْل","ночь","layl"],["صَبَاح","утро","ṣabāḥ"],["مَسَاء","вечер","masāʾ"],["اَلْيَوْم","сегодня","al-yawm"],["غَدًا","завтра","ghadan"],
+["أَمْس","вчера","ams"],["سَنَة","год","sana"],["وَقْت","время","waqt"],["مَال","деньги","māl"],["لُغَة","язык","lugha"],
+["كَبِير","большой","kabīr"],["صَغِير","маленький","ṣaghīr"],["جَدِيد","новый","jadīd"],["جَمِيل","красивый","jamīl"],["جَيِّد","хороший","jayyid"],
+["سَعِيد","счастливый","saʿīd"],["أَكَلَ","есть (он ел)","akala"],["شَرِبَ","пить (он пил)","shariba"],["ذَهَبَ","идти (он пошёл)","dhahaba"],["كَتَبَ","писать (он написал)","kataba"],
+["قَرَأَ","читать (он прочитал)","qaraʾa"],["عَرَفَ","знать (он узнал)","ʿarafa"],["حُبّ","любовь","ḥubb"],["قَلْب","сердце","qalb"],["نُور","свет","nūr"],
+["عِلْم","знание","ʿilm"],["سَلَام","мир","salām"],["هَدَف","цель","hadaf"],["حُلْم","мечта","ḥulm"]
+];
+var LEARN={
+  de:{flag:"🇩🇪",name:"Deutsch",ru:"Немецкий",tts:"de-DE",praise:"Ausgezeichnet!",ex:"der Hund — собака",start:DE_START},
+  en:{flag:"🇬🇧",name:"English",ru:"Английский",tts:"en-US",praise:"Excellent!",ex:"dog — собака",start:EN_START},
+  zh:{flag:"🇨🇳",name:"中文",ru:"Китайский",tts:"zh-CN",praise:"太棒了!",ex:"狗 gǒu — собака",start:ZH_START,hint:"Рядом с иероглифом написано, как он читается (пиньинь)."},
+  ar:{flag:"🇸🇦",name:"العربية",ru:"Арабский",tts:"ar-SA",praise:"مُمْتَاز!",ex:"كَلْب kalb — собака",start:AR_START,hint:"Арабский читается справа налево. Рядом написано, как слово звучит."}
+};
+var LEARN_ORDER=["de","en","zh","ar"];
+function learnCode(){var c=state.settings&&state.settings.learn;return LEARN[c]?c:"de"}
+function LL(){return LEARN[learnCode()]}
+function learnCount(c){var d=c===learnCode()?state.de:(state.learnStore||{})[c];return d&&d.words?d.words.filter(function(w){return w.intro}).length:0}
+function setLearn(c){
+  if(!LEARN[c]||c===learnCode())return false;deInit();
+  if(!state.learnStore)state.learnStore={};
+  state.learnStore[learnCode()]=state.de;
+  state.de=state.learnStore[c]||{perDay:state.de.perDay||5,words:[],next:0,streakDays:{}};
+  delete state.learnStore[c];state.settings.learn=c;save();applyLearn();return true;
+}
+function applyLearn(){
+  var l=LL();
+  TILES.forEach(function(t){if(t[0]==="de")t[1]=l.name});
+  TABS.forEach(function(t){if(t[0]==="de")t[1]=l.name});
+  BLOCKS.forEach(function(b){if(b[0]==="de")b[1]=l.flag+" "+l.ru});
+  var nb=document.querySelector('nav.tabs [data-tab="de"]');
+  if(nb){var tn=null;nb.childNodes.forEach(function(n){if(n.nodeType===3&&n.nodeValue.trim())tn=n});if(tn&&tn.nodeValue!==l.name)tn.nodeValue=l.name;nb.setAttribute("aria-label",l.name)}
+}
+function learnChips(){return '<div class="chips learn-chips" role="group" aria-label="Язык для изучения">'+LEARN_ORDER.map(function(c){var l=LEARN[c],on=c===learnCode();return '<button class="chip'+(on?" sel":"")+'" data-learn="'+c+'" aria-pressed="'+on+'"><span aria-hidden="true">'+l.flag+'</span> '+l.name+'</button>'}).join("")+'</div>'}
+function openLearn(){
+  var bg=document.createElement("div");bg.className="sheet-bg";
+  function draw(){var c=learnCode();
+    bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ln-h"><h3 id="ln-h">Язык для изучения</h3><p class="small" style="margin:0">Каждый язык помнит свои слова и прогресс. Переключайся когда хочешь.</p>'+
+      '<div class="lang-list">'+LEARN_ORDER.map(function(k){var l=LEARN[k],n=learnCount(k);return '<button class="lang-b'+(k===c?" on":"")+'" data-learn="'+k+'" aria-pressed="'+(k===c)+'"><span class="lang-f" aria-hidden="true">'+l.flag+'</span><span class="lang-n">'+l.name+' <small class="learn-ru">'+l.ru+(n?' · '+n+' '+plural(n,"слово","слова","слов"):"")+'</small></span>'+(k===c?'<span class="lang-ok">✓</span>':"")+'</button>'}).join("")+'</div>'+
+      '<button class="btn accent" id="ln-done" style="width:100%;margin-top:14px">Готово</button></div>'}
+  draw();document.body.appendChild(bg);
+  bg.addEventListener("click",function(e){
+    if(e.target===bg||e.target.id==="ln-done"){bg.remove();render();return}
+    var b=e.target.closest("[data-learn]");if(!b)return;
+    if(setLearn(b.dataset.learn))toast(LL().flag+" "+LL().name);draw();
+  });
+}
+function splitScript(left,re){var nat=(left.match(re)||[]).join(" ").replace(/\s+/g," ").trim();var pr=left.replace(re,"").replace(/\s+/g," ").trim();return {w:nat||left,pr:nat?pr:""}}
+
+/* ---------- 👋 tour: shown once to everyone when they open Qadam (new and existing users), again from Settings ---------- */
+var TOUR_V=1;
+var Tour=(function(){
+  var steps=[],i=0,bg=null;
+  function list(){return [
+    {e:"👋",t:"Добро пожаловать в Qadam",x:"Здесь твой день: дела, цели, языки, деньги и привычки. Покажу главное за минуту."},
+    {sel:".hero",t:"Твой день",x:"Дата и сколько дел ты уже сделал сегодня."},
+    {sel:'[data-tile="goals"]',t:"Цели под замком",x:"Главные цели жизни. Открываются только твоим PIN-кодом."},
+    {sel:'nav.tabs [data-tab="plans"]',t:"Планы",x:"Записывай дела на любой день. Если поставить время, Qadam напомнит."},
+    {sel:'nav.tabs [data-tab="de"]',nw:1,t:"Новое: учи языки",x:"Теперь не только немецкий: ещё английский, китайский и арабский. Каждый день новые слова и короткое повторение."},
+    {sel:"#open-acc",t:"Аккаунт",x:"Войди, чтобы данные не потерялись и были на любом телефоне."},
+    {sel:"#open-settings",t:"Настройки",x:"Уведомления, язык приложения, язык для изучения, фон и порядок блоков."},
+    {e:"🌍",pick:1,t:"Какой язык хочешь учить?",x:"Выбери сейчас. Потом можно поменять в настройках."}
+  ]}
+  function target(s){if(!s.sel)return null;var el=document.querySelector(s.sel);if(!el)return null;var r=el.getBoundingClientRect();return r.width&&r.height?el:null}
+  function start(force){
+    if(bg)return;if(!force&&(state.settings.tourSeen||0)>=TOUR_V)return;
+    if(document.querySelector(".sheet-bg,.goals-bg,.alarm-bg"))return;
+    if(force){tab="today";render()}
+    steps=list().filter(function(s){return !s.sel||target(s)});i=0;
+    bg=document.createElement("div");bg.className="tour-bg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");bg.setAttribute("aria-labelledby","tour-h");
+    document.body.appendChild(bg);document.body.classList.add("noscroll");
+    bg.addEventListener("click",onClick);addEventListener("resize",draw);draw();
+  }
+  function finish(){state.settings.tourSeen=TOUR_V;save();removeEventListener("resize",draw);if(bg){bg.remove();bg=null}document.body.classList.remove("noscroll");try{Ann.check()}catch(e){}}
+  function draw(){
+    if(!bg)return;var s=steps[i],el=target(s),last=i===steps.length-1;
+    if(el){var fixed=!!el.closest("nav.tabs,header.top");if(!fixed){var r0=el.getBoundingClientRect();if(r0.top<80||r0.bottom>innerHeight-120)scrollBy(0,r0.top-innerHeight*.3)}}
+    var r=el?el.getBoundingClientRect():null,pad=6;
+    var hole=r?'<div class="tour-hole" style="left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+(r.height+pad*2)+'px"></div>':'<div class="tour-dim"></div>';
+    var pos=!r?' center':'',st="";
+    if(r){if(r.top+r.height/2>innerHeight/2)st='bottom:'+Math.max(12,innerHeight-r.top+pad+12)+'px';else st='top:'+(r.bottom+pad+12)+'px'}
+    var dots=steps.map(function(_,k){return '<i class="'+(k===i?"on":"")+'"></i>'}).join("");
+    var body=s.pick?'<div class="tour-langs">'+LEARN_ORDER.map(function(c){var l=LEARN[c];return '<button class="lang-b'+(c===learnCode()?" on":"")+'" data-tl="'+c+'"><span class="lang-f" aria-hidden="true">'+l.flag+'</span><span class="lang-n">'+l.name+' <small class="learn-ru">'+l.ru+'</small></span></button>'}).join("")+'</div>':"";
+    bg.innerHTML=hole+'<div class="tour-card'+pos+'" style="'+st+'">'+(s.e?'<div class="tour-e" aria-hidden="true">'+s.e+'</div>':'')+(s.nw?'<span class="ann-tag">Новое</span>':'')+
+      '<h3 id="tour-h">'+s.t+'</h3><p>'+s.x+'</p>'+body+
+      '<div class="tour-dots" aria-label="Шаг '+(i+1)+' из '+steps.length+'">'+dots+'</div><div class="tour-foot">'+
+      (last?'<button class="btn ghost" data-tour="end">Позже</button>':'<button class="link" data-tour="end">Пропустить</button>'+(i?'<button class="btn ghost" data-tour="back" aria-label="Назад">‹</button>':'')+'<button class="btn accent" data-tour="next">Далее</button>')+'</div></div>';
+    var f=bg.querySelector('[data-tour="next"],[data-tl]');if(f)try{f.focus({preventScroll:true})}catch(e){}
+  }
+  function onClick(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.tl){var c=b.dataset.tl;setLearn(c);finish();tab="de";render();scrollTo(0,0);toast(LEARN[c].flag+" "+LEARN[c].name);return}
+    var a=b.dataset.tour;if(a==="end"){finish();return}
+    if(a==="back"&&i>0){i--;draw();return}
+    if(a==="next"){if(i<steps.length-1){i++;draw()}else finish()}
+  }
+  document.addEventListener("keydown",function(e){if(!bg)return;if(e.key==="Escape")finish();if(e.key==="ArrowRight"&&i<steps.length-1){i++;draw()}if(e.key==="ArrowLeft"&&i>0){i--;draw()}});
+  return {start:start,open:function(){return !!bg}};
+})();
+
 function deInit(){if(!state.de)state.de={perDay:5,words:[],next:0,streakDays:{}}}
 function deIntroduce(){
   deInit();var D=state.de,T=today();
@@ -2048,31 +2227,31 @@ function deIntroduce(){
   var own=D.words.filter(function(w){return !w.intro});
   var n=D.perDay,added=0;
   own.slice(0,n).forEach(function(w){w.intro=T;w.box=0;w.due=T;added++});
-  while(added<n&&D.next<DE_START.length){var s=DE_START[D.next++];if(!D.words.some(function(w){return w.de===s[0]})){D.words.push({id:uid(),de:s[0],ru:s[1],intro:T,box:0,due:T});added++}}
+  var SL=LL().start;while(added<n&&D.next<SL.length){var s=SL[D.next++];if(!D.words.some(function(w){return w.de===s[0]})){var nw={id:uid(),de:s[0],ru:s[1],intro:T,box:0,due:T};if(s[2])nw.pr=s[2];D.words.push(nw);added++}}
   D.introDay=T;return true;
 }
 var DE_INT=[0,1,2,4,7,15,30];
 function deDue(){var T=today();return state.de.words.filter(function(w){return w.intro&&w.due<=T})}
 function deToday(){var T=today();return state.de.words.filter(function(w){return w.intro===T})}
-function gender(de){var a=de.split(" ")[0].toLowerCase();return a==="der"?"m":a==="die"?"f":a==="das"?"n":""}
-function deWordHtml(de){var g=gender(de);if(!g)return '<span class="de-w">'+esc(de)+'</span>';var p=de.split(" ");return '<span class="de-w"><span class="art '+g+'">'+esc(p[0])+'</span> '+esc(p.slice(1).join(" "))+'</span>'}
-function speak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang="de-DE";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Звук здесь недоступен")}}
+function gender(de){if(learnCode()!=="de")return "";var a=de.split(" ")[0].toLowerCase();return a==="der"?"m":a==="die"?"f":a==="das"?"n":""}
+function deWordHtml(de,pr){var c=learnCode(),P=pr?' <span class="de-pr">'+esc(pr)+'</span>':'';if(c==="ar"||c==="zh")return '<span class="de-w" lang="'+c+'"'+(c==="ar"?' dir="rtl"':'')+'>'+esc(de)+'</span>'+P;var g=gender(de);if(!g)return '<span class="de-w">'+esc(de)+'</span>'+P;var p=de.split(" ");return '<span class="de-w"><span class="art '+g+'">'+esc(p[0])+'</span> '+esc(p.slice(1).join(" "))+'</span>'}
+function speak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang=LL().tts;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Звук здесь недоступен")}}
 function deStreak(){var n=0,d=new Date();if(!state.de.streakDays[ymd(d)])d=addDays(d,-1);while(state.de.streakDays[ymd(d)]){n++;d=addDays(d,-1)}return n}
 function deCardLine(){
   deInit();var due=deDue().length;
-  return '<button class="plan-cta de-cta" data-goto="de"><div><b>🇩🇪 Немецкий</b><span>'+(due?"Сегодня "+due+" "+plural(due,"слово","слова","слов")+" учить":"На сегодня всё выучено. Молодец!")+(deStreak()?" · 🔥 "+deStreak()+" "+plural(deStreak(),"день","дня","дней")+" подряд":"")+'</span></div><span class="go">›</span></button>';
+  return '<button class="plan-cta de-cta" data-goto="de"><div><b>'+LL().flag+' '+LL().ru+'</b><span>'+(due?"Сегодня "+due+" "+plural(due,"слово","слова","слов")+" учить":"На сегодня всё выучено. Молодец!")+(deStreak()?" · 🔥 "+deStreak()+" "+plural(deStreak(),"день","дня","дней")+" подряд":"")+'</span></div><span class="go">›</span></button>';
 }
 var deSearch="";
 function renderDe(){
   deInit();if(deIntroduce())save();
   var D=state.de,due=deDue(),tw=deToday(),known=D.words.filter(function(w){return w.box>=3}).length,st=deStreak();
-  view.innerHTML=
-    '<div class="de-hero"><div><span class="q-label">Deutsch</span><b>'+(due.length?due.length+" "+plural(due.length,"слово","слова","слов")+" на сегодня":"Всё выучено на сегодня")+'</b><span>🔥 '+st+' '+plural(st,"день","дня","дней")+' подряд · '+known+' '+plural(known,"слово","слова","слов")+' уже знаешь</span>'+
+  view.innerHTML=learnChips()+
+    '<div class="de-hero"><div><span class="q-label">'+LL().flag+' '+LL().name+'</span><b>'+(due.length?due.length+" "+plural(due.length,"слово","слова","слов")+" на сегодня":"Всё выучено на сегодня")+'</b><span>🔥 '+st+' '+plural(st,"день","дня","дней")+' подряд · '+known+' '+plural(known,"слово","слова","слов")+' уже знаешь</span>'+
     '<button class="btn accent" id="de-start"'+(due.length?"":" disabled")+'>'+(due.length?"Учить":"Готово ✓")+'</button></div></div>'+
     '<h2>Слова дня <span class="small">'+nice(today())+'</span></h2>'+
-    (tw.length?'<div class="de-list">'+tw.map(function(w){return '<div class="de-item"><div style="min-width:0">'+deWordHtml(w.de)+'<div class="small">'+esc(w.ru)+'</div></div><button class="icon-btn" data-say="'+esc(w.de)+'" aria-label="Послушать">🔊</button></div>'}).join("")+'</div>':'<p class="empty">Новые слова появятся завтра.</p>')+
-    '<p class="hint">Цвет артикля: <span class="art m">der</span> мужской, <span class="art f">die</span> женский, <span class="art n">das</span> средний.</p>'+
-    '<h2>Записать новое слово</h2><form class="add" id="de-add"><input id="de-in" placeholder="der Hund — собака" autocomplete="off" aria-label="Немецкое слово и перевод"><button class="btn" type="submit">+</button></form>'+
+    (tw.length?'<div class="de-list">'+tw.map(function(w){return '<div class="de-item"><div style="min-width:0">'+deWordHtml(w.de,w.pr)+'<div class="small">'+esc(w.ru)+'</div></div><button class="icon-btn" data-say="'+esc(w.de)+'" aria-label="Послушать">🔊</button></div>'}).join("")+'</div>':'<p class="empty">Новые слова появятся завтра.</p>')+
+    (learnCode()==="de"?'<p class="hint">Цвет артикля: <span class="art m">der</span> мужской, <span class="art f">die</span> женский, <span class="art n">das</span> средний.</p>':LL().hint?'<p class="hint">'+LL().hint+'</p>':'')+
+    '<h2>Записать новое слово</h2><form class="add" id="de-add"><input id="de-in" placeholder="'+esc(LL().ex)+'" autocomplete="off" aria-label="Слово и перевод"><button class="btn" type="submit">+</button></form>'+
     '<p class="hint">Пиши слово, тире и перевод. Своё слово попадёт в «Слова дня» уже завтра.</p>'+
     '<h2>Новых слов в день</h2><div class="chips">'+[3,5,10].map(function(n){return '<button class="chip'+(D.perDay===n?" sel":"")+'" data-perday="'+n+'">'+n+'</button>'}).join("")+'</div>'+
     '<h2>Мой словарь <span class="small">'+D.words.length+'</span></h2><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="de-q" type="search" placeholder="Найти слово" value="'+esc(deSearch)+'" autocomplete="off" aria-label="Поиск слова"></div><div id="de-dict"></div>';
@@ -2080,14 +2259,16 @@ function renderDe(){
 }
 function renderDict(){
   var box=document.getElementById("de-dict");if(!box)return;var q=deSearch.toLowerCase();
-  var l=state.de.words.filter(function(w){return !q||(w.de+" "+w.ru).toLowerCase().indexOf(q)>=0}).slice().reverse();
-  box.innerHTML=l.length?'<div class="de-list">'+l.slice(0,60).map(function(w){var lv=Math.min(w.box||0,5);return '<div class="de-item" data-wid="'+w.id+'"><div style="min-width:0">'+deWordHtml(w.de)+'<div class="small">'+esc(w.ru)+(w.intro?"":" · ждёт своей очереди")+'</div></div><span class="lvl" title="Уровень">'+"●".repeat(lv)+"○".repeat(5-lv)+'</span><button class="del" data-delw="1" aria-label="Удалить слово">×</button></div>'}).join("")+'</div>':'<p class="empty">Ничего не нашёл.</p>';
+  var l=state.de.words.filter(function(w){return !q||(w.de+" "+(w.pr||"")+" "+w.ru).toLowerCase().indexOf(q)>=0}).slice().reverse();
+  box.innerHTML=l.length?'<div class="de-list">'+l.slice(0,60).map(function(w){var lv=Math.min(w.box||0,5);return '<div class="de-item" data-wid="'+w.id+'"><div style="min-width:0">'+deWordHtml(w.de,w.pr)+'<div class="small">'+esc(w.ru)+(w.intro?"":" · ждёт своей очереди")+'</div></div><span class="lvl" title="Уровень">'+"●".repeat(lv)+"○".repeat(5-lv)+'</span><button class="del" data-delw="1" aria-label="Удалить слово">×</button></div>'}).join("")+'</div>':'<p class="empty">Ничего не нашёл.</p>';
 }
 function addDeWord(raw){
   var p=raw.split(/\s+[—–-]\s+|\s*[—–]\s*|\s*=\s*/);if(p.length<2||!p[0].trim()||!p[1].trim())return false;
   var de=p[0].trim(),ru=p.slice(1).join(" — ").trim();
   de=de.replace(/^(der|die|das)\s+/i,function(a){return a.toLowerCase()});
-  state.de.words.push({id:uid(),de:de,ru:ru,own:true});save();return true;
+  var nw={id:uid(),de:de,ru:ru,own:true},c=learnCode();
+  if(c==="zh"||c==="ar"){var sp=splitScript(de,c==="zh"?/[\u3400-\u9fff\uf900-\ufaff]+/g:/[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]+(?:\s+[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]+)*/g);nw.de=sp.w;if(sp.pr)nw.pr=sp.pr}
+  state.de.words.push(nw);save();return true;
 }
 var quiz=null;
 function openQuiz(){
@@ -2100,12 +2281,12 @@ function drawQuiz(){
   var bg=document.getElementById("quiz");if(!bg)return;
   if(!quiz.queue.length){
     state.de.streakDays[today()]=1;save();
-    bg.innerHTML='<div class="sheet quiz-end"><div class="big">🎉</div><h3>Ausgezeichnet!</h3><p>Ты повторил '+quiz.total+' '+plural(quiz.total,"слово","слова","слов")+'. 🔥 '+deStreak()+' '+plural(deStreak(),"день","дня","дней")+' подряд.</p><button class="btn accent" id="q-close" style="width:100%">Закрыть</button></div>';return;
+    bg.innerHTML='<div class="sheet quiz-end"><div class="big">🎉</div><h3><bdi>'+LL().praise+'</bdi></h3><p>Ты повторил '+quiz.total+' '+plural(quiz.total,"слово","слова","слов")+'. 🔥 '+deStreak()+' '+plural(deStreak(),"день","дня","дней")+' подряд.</p><button class="btn accent" id="q-close" style="width:100%">Закрыть</button></div>';return;
   }
   var w=state.de.words.find(function(x){return x.id===quiz.queue[0]});
   bg.innerHTML='<div class="sheet quiz"><div class="q-top"><span class="small">'+quiz.done+' / '+quiz.total+'</span><button class="del" id="q-close" aria-label="Закрыть">×</button></div>'+
     '<div class="q-bar"><i style="width:'+Math.round(quiz.done/quiz.total*100)+'%"></i></div>'+
-    '<div class="q-card">'+deWordHtml(w.de)+'<button class="icon-btn" data-say="'+esc(w.de)+'" aria-label="Послушать">🔊</button>'+
+    '<div class="q-card">'+deWordHtml(w.de,w.pr)+'<button class="icon-btn" data-say="'+esc(w.de)+'" aria-label="Послушать">🔊</button>'+
     (quiz.show?'<div class="q-ans">'+esc(w.ru)+'</div>':'<p class="small">Вспомни перевод</p>')+'</div>'+
     (quiz.show?'<div class="q-btns"><button class="btn ghost" data-q="no">Не помню</button><button class="btn accent" data-q="yes">Помню</button></div>':'<button class="btn" data-q="show" style="width:100%">Показать перевод</button>')+'</div>';
 }
@@ -2128,6 +2309,7 @@ function onMedDeClick(b){
   if(b.id==="rem-open"){openRems(false);return true}
   if(b.dataset.remDone){var rk=b.dataset.remDone;if(state.remDone[rk])delete state.remDone[rk];else{state.remDone[rk]=1;state.remSent[rk]=1;toast("Отмечено ✓")}save();render();return true}
   if(b.id==="de-start"){openQuiz();return true}
+  if(b.dataset.learn){if(setLearn(b.dataset.learn)){deSearch="";render();toast(LL().flag+" "+LL().name)}return true}
   if(b.dataset.say){speak(b.dataset.say);return true}
   if(b.dataset.perday){state.de.perDay=+b.dataset.perday;save();render();return true}
   if(b.dataset.delw){var id=b.closest("[data-wid]").dataset.wid;state.de.words=state.de.words.filter(function(w){return w.id!==id});save();renderDict();return true}
@@ -2337,6 +2519,7 @@ view.addEventListener("keydown",function(e){if(e.target.id==="dq-in"&&e.key==="E
 view.addEventListener("input",function(e){if(e.target.id==="bw-q"){var l=document.getElementById("bw-list");if(l)l.innerHTML=bwItems(e.target.value)}});
 view.addEventListener("submit",function(e){if(e.target.id==="tr-form"){e.preventDefault();var q=document.getElementById("tr-q").value.trim();if(q)showTr(q,q,document.getElementById("tr-q"))}});
 function render(){
+  applyLearn();
   if(trPop){trPop.remove();trPop=null}document.body.classList.remove("reading");
   housekeeping();
   var d=new Date();document.getElementById("today-label").textContent=WD[d.getDay()]+", "+d.getDate()+" "+MONTHS[d.getMonth()];
@@ -2624,6 +2807,7 @@ var I18N=(function(){
   var SKIP="script,style,textarea,.dn-ta,.iman,blockquote,figcaption,.book,.lib-t b,.de-item .small,.q-ans,.tr-pop,.bw,.t-title,.d-note,.pc-head b,.goal-t,.goal-why,.goal-steps,.rem-x,.mini li>span,.chip.move,.learned,.dayblock li,.sw-name-keep";
   var PHR=Object.keys(DATA.T).sort(function(a,b){return b.length-a.length});
   var ONLYNUM={"день":1,"новое":1};function norm(k){var a=k.split(" ");return a.map(function(w,i){var m=w.match(/^([А-Яа-яЁё]+)(.*)$/);if(!m||!DATA.PL[m[1]])return w;if(ONLYNUM[m[1]]&&a[i-1]!=="#")return w;return DATA.PL[m[1]]+m[2]}).join(" ")}
+  (function(x){for(var k in x){if(!DATA.D[k])DATA.D[k]=x[k];var nk=norm(k);if(!DATA.D[nk])DATA.D[nk]=x[k]}})({"Язык для изучения": ["Үйренетін тіл", "Language to learn", "Lernsprache", "لغة للتعلّم"], "Каждый язык помнит свои слова и прогресс. Переключайся когда хочешь.": ["Әр тіл өз сөздері мен прогресін сақтайды. Қалаған кезде ауыстыра бер.", "Each language keeps its own words and progress. Switch any time.", "Jede Sprache behält ihre Wörter und deinen Fortschritt. Wechsle, wann du willst.", "كل لغة تحتفظ بكلماتها وتقدّمك. بدّل متى شئت."], "Немецкий": ["Неміс тілі", "German", "Deutsch", "الألمانية"], "Английский": ["Ағылшын тілі", "English", "Englisch", "الإنجليزية"], "Китайский": ["Қытай тілі", "Chinese", "Chinesisch", "الصينية"], "Арабский": ["Араб тілі", "Arabic", "Arabisch", "العربية"], "Рядом с иероглифом написано, как он читается (пиньинь).": ["Иероглифтің қасында оның қалай оқылатыны жазылған (пиньинь).", "Next to each character you see how to read it (pinyin).", "Neben jedem Zeichen steht, wie man es liest (Pinyin).", "بجانب كل رمز مكتوب كيف يُقرأ (بينيين)."], "Арабский читается справа налево. Рядом написано, как слово звучит.": ["Араб тілі оңнан солға оқылады. Қасында сөздің қалай естілетіні жазылған.", "Arabic is read right to left. Next to each word you see how it sounds.", "Arabisch liest man von rechts nach links. Daneben steht, wie das Wort klingt.", "تُقرأ العربية من اليمين إلى اليسار. وبجانب كل كلمة نطقها بالحروف اللاتينية."], "Слово и перевод": ["Сөз және аудармасы", "Word and translation", "Wort und Übersetzung", "الكلمة والترجمة"], "Время для слов": ["Сөз жаттау уақыты", "Time for your words", "Zeit für deine Wörter", "حان وقت الكلمات"], "Обучение": ["Нұсқаулық", "Tour", "Einführung", "جولة تعريفية"], "Короткий показ, что где находится": ["Не қайда тұрғанын қысқаша көрсету", "A quick look at where everything is", "Kurz zeigen, wo alles ist", "عرض سريع لمكان كل شيء"], "Показать": ["Көрсету", "Show", "Zeigen", "عرض"], "Добро пожаловать в Qadam": ["Qadam-ға қош келдің", "Welcome to Qadam", "Willkommen bei Qadam", "مرحبًا بك في Qadam"], "Здесь твой день: дела, цели, языки, деньги и привычки. Покажу главное за минуту.": ["Мұнда сенің күнің: істер, мақсаттар, тілдер, ақша және әдеттер. Басты нәрсені бір минутта көрсетемін.", "Your whole day in one place: tasks, goals, languages, money and habits. Let me show you the main things in a minute.", "Hier ist dein Tag: Aufgaben, Ziele, Sprachen, Geld und Gewohnheiten. Ich zeige dir das Wichtigste in einer Minute.", "هنا يومك: المهام والأهداف واللغات والمال والعادات. سأريك الأهم في دقيقة."], "Твой день": ["Сенің күнің", "Your day", "Dein Tag", "يومك"], "Дата и сколько дел ты уже сделал сегодня.": ["Бүгінгі күн және бүгін неше іс бітіргенің.", "Today's date and how many tasks you've done.", "Das Datum und wie viele Aufgaben du heute erledigt hast.", "التاريخ وعدد المهام التي أنجزتها اليوم."], "Цели под замком": ["Құлыптағы мақсаттар", "Goals under lock", "Ziele unter Verschluss", "أهداف مقفلة"], "Главные цели жизни. Открываются только твоим PIN-кодом.": ["Өмірдегі басты мақсаттар. Тек сенің PIN-кодыңмен ашылады.", "Your main life goals. Only your PIN opens them.", "Deine wichtigsten Lebensziele. Nur deine PIN öffnet sie.", "أهم أهداف حياتك. لا تُفتح إلا برمزك السري."], "Записывай дела на любой день. Если поставить время, Qadam напомнит.": ["Кез келген күнге іс жаз. Уақытын қойсаң, Qadam еске салады.", "Add tasks for any day. Set a time and Qadam will remind you.", "Plane Aufgaben für jeden Tag. Mit Uhrzeit erinnert dich Qadam.", "أضف مهام لأي يوم. حدّد وقتًا وسيذكّرك Qadam."], "Новое: учи языки": ["Жаңалық: тіл үйрен", "New: learn languages", "Neu: Sprachen lernen", "جديد: تعلّم اللغات"], "Теперь не только немецкий: ещё английский, китайский и арабский. Каждый день новые слова и короткое повторение.": ["Енді тек неміс тілі емес: ағылшын, қытай және араб тілдері де бар. Күн сайын жаңа сөздер және қысқа қайталау.", "Not just German anymore: English, Chinese and Arabic too. New words every day and a short review.", "Nicht nur Deutsch: jetzt auch Englisch, Chinesisch und Arabisch. Jeden Tag neue Wörter und eine kurze Wiederholung.", "ليست الألمانية فقط: الآن الإنجليزية والصينية والعربية أيضًا. كلمات جديدة كل يوم ومراجعة قصيرة."], "Войди, чтобы данные не потерялись и были на любом телефоне.": ["Деректер жоғалмай, кез келген телефонда тұруы үшін аккаунтқа кір.", "Sign in so your data is safe and on any phone.", "Melde dich an, damit nichts verloren geht und alles auf jedem Handy da ist.", "سجّل الدخول لتبقى بياناتك محفوظة وعلى أي هاتف."], "Уведомления, язык приложения, язык для изучения, фон и порядок блоков.": ["Хабарландырулар, қосымша тілі, үйренетін тіл, фон және блоктардың реті.", "Notifications, app language, language to learn, background and block order.", "Benachrichtigungen, App-Sprache, Lernsprache, Hintergrund und Reihenfolge.", "الإشعارات ولغة التطبيق ولغة التعلّم والخلفية وترتيب الأقسام."], "Какой язык хочешь учить?": ["Қай тілді үйренгің келеді?", "Which language do you want to learn?", "Welche Sprache möchtest du lernen?", "أي لغة تريد أن تتعلم؟"], "Выбери сейчас. Потом можно поменять в настройках.": ["Қазір таңда. Кейін баптауларда ауыстыруға болады.", "Pick one now. You can change it later in Settings.", "Wähle jetzt. Später kannst du es in den Einstellungen ändern.", "اختر الآن. يمكنك تغييرها لاحقًا من الإعدادات."], "Позже": ["Кейін", "Later", "Später", "لاحقًا"], "Пропустить": ["Өткізіп жіберу", "Skip", "Überspringen", "تخطٍّ"], "Далее": ["Әрі қарай", "Next", "Weiter", "التالي"], "Назад": ["Артқа", "Back", "Zurück", "رجوع"], "Новое": ["Жаңа", "New", "Neu", "جديد"], "Шаг # из #": ["# / # қадам", "Step # of #", "Schritt # von #", "الخطوة # من #"], "Настройки": ["Баптаулар", "Settings", "Einstellungen", "الإعدادات"], "Аккаунт": ["Аккаунт", "Account", "Konto", "الحساب"], "Планы": ["Жоспарлар", "Plans", "Pläne", "الخطط"]});
   function fill(t,nums){var i=0;return t.replace(/#/g,function(){return nums&&nums[i]!=null?nums[i++]:"#"})}
   function look(s){var nums=s.match(NUM),k0=s.replace(NUM,"#");if(lang==="ru"){var z=DATA.KZ[k0];return z!=null?fill(z,nums):null}var k=norm(k0),v=DATA.D[k];return v?fill(v[IDX[lang]],nums):null}
   function tokens(s){if(lang==="ru")return null;var out=s,hit=false;PHR.forEach(function(p){var re=new RegExp("(^|[^А-Яа-яЁё])"+p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[^А-Яа-яЁё])","g");out=out.replace(re,function(m,a){hit=true;return a+DATA.T[p][IDX[lang]]})});var rest=s;PHR.forEach(function(p){rest=rest.split(p).join(" ")});return hit&&!/[А-Яа-яЁё]/.test(rest)?out.replace(/\s{2,}/g," ").trim():null}
@@ -2804,7 +2988,9 @@ function openSettings(){
     '<div class="st-g"><div class="st-gt">📅 Планы</div>'+
       '<div class="row"><div><b>Переносить несделанное</b><p>Утром само переходит на новый день</p></div><input type="checkbox" class="tg" id="s-move" '+(s.autoMove?"checked":"")+'></div></div>'+
     (state.goalsVault&&state.goalsVault.salt?'<div class="st-g"><div class="st-gt">🔒 Безопасность</div><div class="row"><div><b>PIN-код целей</b><p>Введи старый, потом новый. Цели не удалятся</p></div><button class="btn ghost" id="st-pin">Сменить</button></div></div>':'')+
-    '<div class="st-g"><div class="st-gt">🌐 Язык</div><div class="row"><div><b>Язык приложения</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div></div>'+
+    '<div class="st-g"><div class="st-gt">🌐 Язык</div><div class="row"><div><b>Язык приложения</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div>'+
+      '<div class="row"><div><b>Язык для изучения</b><p>'+LL().flag+' '+LL().name+'</p></div><button class="btn ghost" id="open-learn">Выбрать</button></div>'+
+      '<div class="row"><div><b>Обучение</b><p>Короткий показ, что где находится</p></div><button class="btn ghost" id="st-tour">Показать</button></div></div>'+
     '<div class="st-g"><div class="st-gt">💾 Данные</div>'+
     ((!window.claude||!claude.use)?'<div class="row"><div><b>💾 Резервная копия</b><p>Все данные хранятся на этом телефоне. Сохрани файл, чтобы не потерять</p></div><div style="display:flex;gap:6px"><button class="btn ghost" id="bk-save">Сохранить</button><label class="btn ghost" style="display:grid;place-items:center">Вернуть<input type="file" id="bk-load" accept=".json,application/json" hidden></label></div></div>':"")+
     '</div>'+
@@ -2828,6 +3014,8 @@ function openSettings(){
     if(e.target.id==="st-awards"){close();openAwards();return}
 
     if(e.target.id==="open-lang2"){close();openLang();return}
+    if(e.target.id==="open-learn"){close();openLearn();return}
+    if(e.target.id==="st-tour"){close();setTimeout(function(){Tour.start(true)},250);return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
     if(e.target.id==="ask-perm"){try{Notification.requestPermission().then(function(p){close();openSettings();if(p==="granted")notify("Уведомления включены","Теперь я буду напоминать о делах.")})}catch(err){toast("Не получилось включить уведомления здесь.")}}
   });
@@ -3007,7 +3195,7 @@ function tick(){
   if(remTick(T,H))changed=true;
   if(H>=s.evening&&sent.finAsk!==T&&!(state.fin&&state.fin.tx.some(function(t){return t.date===T&&t.amt<0}))){sent.finAsk=T;changed=true;notify("💸 Сколько потратил сегодня?","Запиши сумму на главном экране, это секунда.")}
   if(H>=s.evening&&sent.fin!==T&&state.fin&&state.fin.tx.length){sent.fin=T;changed=true;var fr=finDayReport(T);notify("💳 Отчёт за день","Доход +"+money(fr.i)+", расход −"+money(fr.o)+(fr.top?". Больше всего: "+finCat(fr.top)[2]:""))}
-  deInit();if(H>="19:00"&&sent.de!==T&&!state.de.streakDays[T]&&deDue().length){sent.de=T;changed=true;notify("🇩🇪 Время немецкого","Сегодня "+deDue().length+" "+plural(deDue().length,"слово","слова","слов")+". Пять минут!")}
+  deInit();if(H>="19:00"&&sent.de!==T&&!state.de.streakDays[T]&&deDue().length){sent.de=T;changed=true;notify(LL().flag+" Время для слов","Сегодня "+deDue().length+" "+plural(deDue().length,"слово","слова","слов")+". Пять минут!")}
   applyTheme();
   if(changed)save();
 }
@@ -3079,7 +3267,7 @@ var Ann=(function(){var lastCheck=0;
   function publish(title,text){return FB.boot().then(function(){var u=firebase.auth().currentUser;if(!u||u.email!==ADMIN_EMAIL)throw new Error("Только владелец приложения может публиковать");
     var a={id:String(Date.now()),title:title,text:text,at:new Date().toLocaleDateString("ru-RU")};return firebase.firestore().collection("meta").doc("announcement").set(a).then(function(){return a})})}
   return {check:check,show:show,publish:publish}})();
-setTimeout(function(){Ann.check()},2500);document.addEventListener("visibilitychange",function(){if(!document.hidden)Ann.check()});
+setTimeout(function(){if(!Tour.open())Ann.check()},2500);document.addEventListener("visibilitychange",function(){if(!document.hidden&&!Tour.open())Ann.check()});
 
 /* ---------- account sheet (top-right avatar) ---------- */
 function accHtml(){var I=FB.info();return '<div class="st-g st-acc"><div class="st-gt">☁️ Аккаунт и облако</div>'+(I.user?
@@ -3143,6 +3331,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){quo
 window.__moiDen={parseQuick:parseQuick};
 I18N.start(state.settings.lang||"ru");applyTheme(true);applyTabs();
 render();tick();Cloud.start();
+setTimeout(function(){Tour.start()},900);
 })();
 </script>
 
