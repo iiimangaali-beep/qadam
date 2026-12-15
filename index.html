@@ -1133,6 +1133,13 @@ nav.tabs button{transition:none!important}
 .nw-list li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.35}
 .nw-list em{font-style:normal;font-size:24px;line-height:1;flex:none;width:28px;text-align:center}
 .nw-btn{display:block;width:100%;margin-top:16px;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(90deg,#3b7be8,#2fc6b0);box-shadow:0 8px 20px rgba(47,198,176,.25)}
+
+.icon-note{text-align:center}
+.in-ic{width:76px;height:76px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.25);margin:4px auto 10px;display:block}
+.in-steps{text-align:start;margin:0 0 12px;padding-inline-start:22px;display:grid;gap:10px;font-size:15px;line-height:1.4}
+.in-steps .btn{margin-top:6px;min-height:38px;padding:0 16px}
+.in-ok{color:#2fb37a;font-weight:700;white-space:nowrap}
+.in-warn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,69,44,.12);color:#e8452c;font-size:14px;text-align:start}
 </style>
 
 <div class="wrap">
@@ -1513,6 +1520,7 @@ function renderIman(){var B=todayBlocks();view.innerHTML=backBar("🌙 Иман"
 function renderRemsPage(){var B=todayBlocks();view.innerHTML=backBar("⏰ Напоминания")+'<div class="pg-top">'+B.rems()+B.meds()+'</div>'}
 function imanSub(){try{var h=hijri(new Date()),nx=hijriNext();if(h.m===9)return "Рамадан · "+h.d+"-й день";if(!nx)return "Аят и хадис дня";var l=nx.ru.replace(/^[^A-Za-zА-Яа-яЁё]+/,"");return nx.days===0?l.replace(/^До\s+/,"")+" — сегодня!":l+" "+nx.days+" "+plural(nx.days,"день","дня","дней")}catch(e){return "Аят и хадис дня"}}
 var CHANGES=[
+ ["2026-12-16","🪜","Новая иконка: слово QADAM идёт вверх по ступенькам"],
  ["2026-12-16","📱","Главный экран как на iPhone: удерживай плитку, чтобы менять размер и место"],
  ["2026-12-16","🌙","Новая плитка «Иман»: сколько дней до Рамадана, аят и хадис дня"],
  ["2026-12-16","⚡","Экран загрузки с логотипом Qadam"],
@@ -2926,6 +2934,7 @@ view.addEventListener("click",function(e){
   if(b.id==="next-quote"){quoteIdx=pickQuote();render();return}
   if(b.id==="clear-ex"){state.tasks=state.tasks.filter(function(t){return !t.ex});state.debts=state.debts.filter(function(d){return !d.ex});state.routines=state.routines.filter(function(r){return !r.ex});Object.keys(state.days).forEach(function(k){var d=state.days[k];if(d.learned&&d.learned.indexOf("Пример:")===0)delete state.days[k]});state.examples=false;save();render();toast("Примеры убраны. Теперь всё твоё.");return}
   if(b.id==="nw-more"){openNews();return}
+  if(b.id==="st-icon"){iconNote(true);return}
   if(b.dataset.goto){tab=b.dataset.goto;render();scrollTo(0,0);return}
   if(b.dataset.tile){var tl=b.dataset.tile;if(tl==="goals")Goals.open();else if(tl==="rems"){tab="rems";render();scrollTo(0,0)}else if(tl==="themes")openThemes();else{tab=tl;render();scrollTo(0,0)}return}
   if(b.dataset.week){weekOffset=Math.min(0,weekOffset+(+b.dataset.week));render();return}
@@ -2971,6 +2980,7 @@ var I18N=(function(){
   (function(x){for(var k in x){if(!DATA.D[k])DATA.D[k]=x[k];var nk=norm(k);if(!DATA.D[nk])DATA.D[nk]=x[k]}})({"Удерживай плитку, чтобы изменить размер": ["Өлшемін өзгерту үшін батырманы басып тұр", "Hold a tile to resize it", "Halte eine Kachel gedrückt, um die Größe zu ändern", "اضغط مطولًا على البلاطة لتغيير حجمها"], "Нажми ⤢, чтобы поменять размер. Перетаскивай, чтобы поменять место.": ["Өлшемін өзгерту үшін ⤢ бас. Орнын ауыстыру үшін сүйре.", "Tap ⤢ to change the size. Drag to move.", "Tippe auf ⤢ für die Größe. Ziehen zum Verschieben.", "اضغط ⤢ لتغيير الحجم. اسحب للنقل."], "Значок": ["Белгі", "Icon", "Symbol", "أيقونة"], "Маленький": ["Кіші", "Small", "Klein", "صغير"], "Средний": ["Орта", "Medium", "Mittel", "متوسط"], "Высокий": ["Биік", "Tall", "Hoch", "طويل"], "Широкий": ["Кең", "Wide", "Breit", "عريض"], "Скрыть": ["Жасыру", "Hide", "Ausblenden", "إخفاء"], "Тренировка и прогресс": ["Жаттығу және прогресс", "Workouts and progress", "Training und Fortschritt", "التمرين والتقدم"], "Читать и учить слова": ["Оқу және сөз жаттау", "Read and learn words", "Lesen und Wörter lernen", "اقرأ وتعلّم الكلمات"], "Напоминания на сегодня": ["Бүгінгі еске салғыштар", "Today's reminders", "Erinnerungen für heute", "تذكيرات اليوم"], "Итоги недели": ["Апта қорытындысы", "Week summary", "Wochenbilanz", "ملخص الأسبوع"], "Твои достижения": ["Жетістіктерің", "Your achievements", "Deine Erfolge", "إنجازاتك"], "Фон и цвета": ["Фон мен түстер", "Background and colors", "Hintergrund und Farben", "الخلفية والألوان"], "# день осталось": ["# күн қалды", "# day left", "noch # Tag", "بقي # يوم"], "# дня осталось": ["# күн қалды", "# days left", "noch # Tage", "بقي # أيام"], "# дней осталось": ["# күн қалды", "# days left", "noch # Tage", "بقي # يومًا"], "сегодня!": ["бүгін!", "today!", "heute!", "اليوم!"]});
   (function(x){for(var k in x){if(!DATA.D[k])DATA.D[k]=x[k];var nk=norm(k);if(!DATA.D[nk])DATA.D[nk]=x[k]}})({"Иман": ["Иман", "Faith", "Glaube", "الإيمان"], "Аят и хадис дня": ["Күннің аяты мен хадисі", "Verse and hadith of the day", "Vers und Hadith des Tages", "آية وحديث اليوم"], "Скоро здесь будет больше: время намаза, дуа, Рамадан-календарь.": ["Жақында мұнда көбірек болады: намаз уақыты, дұғалар, Рамазан күнтізбесі.", "More coming soon: prayer times, duas, a Ramadan calendar.", "Bald mehr: Gebetszeiten, Duas, Ramadan-Kalender.", "قريبًا المزيد: مواقيت الصلاة، الأدعية، تقويم رمضان."], "Что нового в Qadam": ["Qadam-дағы жаңалықтар", "What's new in Qadam", "Neu in Qadam", "الجديد في Qadam"], "Все": ["Барлығы", "All", "Alle", "الكل"], "Свернуть": ["Жию", "Show less", "Weniger", "إخفاء"], "Назад": ["Артқа", "Back", "Zurück", "رجوع"], "Напоминания": ["Еске салғыштар", "Reminders", "Erinnerungen", "التذكيرات"], "Главный экран как на iPhone: удерживай плитку, чтобы менять размер и место": ["iPhone сияқты басты бет: өлшемі мен орнын өзгерту үшін батырманы басып тұр", "Home screen like iPhone: hold a tile to change its size and place", "Startseite wie beim iPhone: Kachel gedrückt halten, um Größe und Platz zu ändern", "شاشة رئيسية مثل iPhone: اضغط مطولًا على البلاطة لتغيير حجمها ومكانها"], "Новая плитка «Иман»: сколько дней до Рамадана, аят и хадис дня": ["Жаңа «Иман» батырмасы: Рамазанға неше күн қалды, күннің аяты мен хадисі", "New «Faith» tile: days until Ramadan, verse and hadith of the day", "Neue Kachel «Glaube»: Tage bis Ramadan, Vers und Hadith des Tages", "بلاطة «الإيمان» الجديدة: الأيام حتى رمضان، آية وحديث اليوم"], "Экран загрузки с логотипом Qadam": ["Qadam логотипі бар жүктелу экраны", "Loading screen with the Qadam logo", "Ladebildschirm mit Qadam-Logo", "شاشة تحميل بشعار Qadam"], "Учи 4 языка: немецкий, английский, китайский и арабский": ["4 тіл үйрен: неміс, ағылшын, қытай және араб", "Learn 4 languages: German, English, Chinese and Arabic", "Lerne 4 Sprachen: Deutsch, Englisch, Chinesisch und Arabisch", "تعلّم 4 لغات: الألمانية والإنجليزية والصينية والعربية"], "Короткое обучение при первом входе": ["Алғаш кіргенде қысқа нұсқаулық", "A short tour on first launch", "Kurze Einführung beim ersten Start", "جولة قصيرة عند أول تشغيل"], "До Рамадана # день": ["Рамазанға # күн", "# day until Ramadan", "Noch # Tag bis Ramadan", "# يوم حتى رمضان"], "До Рамадана # дня": ["Рамазанға # күн", "# days until Ramadan", "Noch # Tage bis Ramadan", "# أيام حتى رمضان"], "До Рамадана # дней": ["Рамазанға # күн", "# days until Ramadan", "Noch # Tage bis Ramadan", "# يومًا حتى رمضان"]});
   (function(x){for(var k in x){if(!DATA.D[k])DATA.D[k]=x[k];var nk=norm(k);if(!DATA.D[nk])DATA.D[nk]=x[k]}})({"Что нового в Qadam ✨": ["Qadam-дағы жаңалықтар ✨", "What's new in Qadam ✨", "Neu in Qadam ✨", "الجديد في Qadam ✨"], "Все новости": ["Барлық жаңалықтар", "All news", "Alle Neuigkeiten", "كل الأخبار"], "Понятно": ["Түсінікті", "Got it", "Verstanden", "فهمت"]});
+  (function(x){for(var k in x){if(!DATA.D[k])DATA.D[k]=x[k];var nk=norm(k);if(!DATA.D[nk])DATA.D[nk]=x[k]}})({"У Qadam новая иконка": ["Qadam-ның жаңа белгісі бар", "Qadam has a new icon", "Qadam hat ein neues Symbol", "لـ Qadam أيقونة جديدة"], "iPhone сам её не обновит. Это займёт минуту:": ["iPhone оны өзі жаңартпайды. Бір минут қана кетеді:", "iPhone won't update it by itself. It takes a minute:", "Das iPhone aktualisiert es nicht selbst. Es dauert eine Minute:", "لن يحدّثها iPhone تلقائيًا. يستغرق الأمر دقيقة:"], "Войди в аккаунт": ["Аккаунтқа кір", "Sign in", "Melde dich an", "سجّل الدخول"], ", чтобы ничего не потерять.": [", ештеңе жоғалмауы үшін.", ", so you don't lose anything.", ", damit nichts verloren geht.", "، حتى لا تفقد شيئًا."], "Войти": ["Кіру", "Sign in", "Anmelden", "دخول"], "✓ Готово": ["✓ Дайын", "✓ Done", "✓ Fertig", "✓ تم"], "Удержи иконку Qadam на экране «Домой» →": ["Басты беттегі Qadam белгісін басып тұр →", "Hold the Qadam icon on the Home Screen →", "Halte das Qadam-Symbol auf dem Home-Bildschirm gedrückt →", "اضغط مطولًا على أيقونة Qadam في الشاشة الرئيسية ←"], "Без входа в аккаунт дела, цели и долги удалятся вместе с иконкой.": ["Аккаунтқа кірмесең, істер, мақсаттар мен қарыздар белгімен бірге өшіп кетеді.", "Without signing in, your tasks, goals and debts are deleted with the icon.", "Ohne Anmeldung werden Aufgaben, Ziele und Schulden mit dem Symbol gelöscht.", "بدون تسجيل الدخول ستُحذف المهام والأهداف والديون مع الأيقونة."], "Скопировать ссылку": ["Сілтемені көшіру", "Copy link", "Link kopieren", "نسخ الرابط"], "Ссылка скопирована": ["Сілтеме көшірілді", "Link copied", "Link kopiert", "تم نسخ الرابط"], "Позже": ["Кейін", "Later", "Später", "لاحقًا"], "Понятно": ["Түсінікті", "Got it", "Verstanden", "فهمت"], "Иконка на телефоне": ["Телефондағы белгі", "Phone icon", "Symbol auf dem Handy", "أيقونة الهاتف"], "Как поставить новую иконку Qadam": ["Qadam-ның жаңа белгісін қалай қою керек", "How to set the new Qadam icon", "So setzt du das neue Qadam-Symbol", "كيف تضع أيقونة Qadam الجديدة"], "Как": ["Қалай", "How", "Wie", "كيف"], "Новая иконка: слово QADAM идёт вверх по ступенькам": ["Жаңа белгі: QADAM сөзі баспалдақпен жоғары жүріп барады", "New icon: the word QADAM walks up the stairs", "Neues Symbol: das Wort QADAM geht die Treppe hinauf", "أيقونة جديدة: كلمة QADAM تصعد الدرج"]});
   function fill(t,nums){var i=0;return t.replace(/#/g,function(){return nums&&nums[i]!=null?nums[i++]:"#"})}
   function look(s){var nums=s.match(NUM),k0=s.replace(NUM,"#");if(lang==="ru"){var z=DATA.KZ[k0];return z!=null?fill(z,nums):null}var k=norm(k0),v=DATA.D[k];return v?fill(v[IDX[lang]],nums):null}
   function tokens(s){if(lang==="ru")return null;var out=s,hit=false;PHR.forEach(function(p){var re=new RegExp("(^|[^А-Яа-яЁё])"+p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[^А-Яа-яЁё])","g");out=out.replace(re,function(m,a){hit=true;return a+DATA.T[p][IDX[lang]]})});var rest=s;PHR.forEach(function(p){rest=rest.split(p).join(" ")});return hit&&!/[А-Яа-яЁё]/.test(rest)?out.replace(/\s{2,}/g," ").trim():null}
@@ -3153,7 +3163,8 @@ function openSettings(){
     (state.goalsVault&&state.goalsVault.salt?'<div class="st-g"><div class="st-gt">🔒 Безопасность</div><div class="row"><div><b>PIN-код целей</b><p>Введи старый, потом новый. Цели не удалятся</p></div><button class="btn ghost" id="st-pin">Сменить</button></div></div>':'')+
     '<div class="st-g"><div class="st-gt">🌐 Язык</div><div class="row"><div><b>Язык приложения</b><p>'+I18N.langs.filter(function(l){return l[0]===I18N.cur()})[0][1]+'</p></div><button class="btn ghost" id="open-lang2">Выбрать</button></div>'+
       '<div class="row"><div><b>Язык для изучения</b><p>'+LL().flag+' '+LL().name+'</p></div><button class="btn ghost" id="open-learn">Выбрать</button></div>'+
-      '<div class="row"><div><b>Обучение</b><p>Короткий показ, что где находится</p></div><button class="btn ghost" id="st-tour">Показать</button></div></div>'+
+      '<div class="row"><div><b>Обучение</b><p>Короткий показ, что где находится</p></div><button class="btn ghost" id="st-tour">Показать</button></div>'+
+      '<div class="row"><div><b>Иконка на телефоне</b><p>Как поставить новую иконку Qadam</p></div><button class="btn ghost" id="st-icon2">Как</button></div></div>'+
     '<div class="st-g"><div class="st-gt">💾 Данные</div>'+
     ((!window.claude||!claude.use)?'<div class="row"><div><b>💾 Резервная копия</b><p>Все данные хранятся на этом телефоне. Сохрани файл, чтобы не потерять</p></div><div style="display:flex;gap:6px"><button class="btn ghost" id="bk-save">Сохранить</button><label class="btn ghost" style="display:grid;place-items:center">Вернуть<input type="file" id="bk-load" accept=".json,application/json" hidden></label></div></div>':"")+
     '</div>'+
@@ -3179,6 +3190,7 @@ function openSettings(){
     if(e.target.id==="open-lang2"){close();openLang();return}
     if(e.target.id==="open-learn"){close();openLearn();return}
     if(e.target.id==="st-tour"){close();setTimeout(function(){Tour.start(true)},250);return}
+    if(e.target.id==="st-icon2"){close();setTimeout(function(){iconNote(true)},250);return}
     if(e.target.id==="bk-save"){try{var d={app:"qadam",v:1,at:new Date().toISOString(),data:{}};[KEY,KEY+"-own",KEY+"-dict"].forEach(function(k){var x=localStorage.getItem(k);if(x!=null)d.data[k]=x});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));a.download="qadam-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}catch(err){toast("Не получилось сохранить файл")}return}
     if(e.target.id==="ask-perm"){try{Notification.requestPermission().then(function(p){close();openSettings();if(p==="granted")notify("Уведомления включены","Теперь я буду напоминать о делах.")})}catch(err){toast("Не получилось включить уведомления здесь.")}}
   });
@@ -3431,6 +3443,30 @@ var Ann=(function(){var lastCheck=0;
     var a={id:String(Date.now()),title:title,text:text,at:new Date().toLocaleDateString("ru-RU")};return firebase.firestore().collection("meta").doc("announcement").set(a).then(function(){return a})})}
   return {check:check,show:show,publish:publish}})();
 setTimeout(function(){if(!Tour.open())Ann.check()},2500);document.addEventListener("visibilitychange",function(){if(!document.hidden&&!Tour.open())Ann.check()});
+
+/* ---------- new home-screen icon: iPhone keeps the old icon until it is added again, so explain how (once, with a "later" reminder next day) ---------- */
+var ICON_V=2;
+function iconNote(force){
+  var st=state.settings,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var standalone=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  if(!force){if(!ios||!standalone||(st.iconV||0)>=ICON_V||st.iconLater===today())return;if((st.tourSeen||0)<TOUR_V||document.querySelector(".sheet-bg,.goals-bg,.tour-bg"))return}
+  var bg=document.createElement("div");bg.className="sheet-bg";
+  function draw(){var i=FB.info(),ok=!!(i.user&&i.hasKey);
+    bg.innerHTML='<div class="sheet icon-note" role="dialog" aria-modal="true" aria-labelledby="in-h"><img class="in-ic" src="icon-192.png" alt=""><h3 id="in-h">У Qadam новая иконка</h3><p class="small" style="margin:0 0 10px">iPhone сам её не обновит. Это займёт минуту:</p>'+
+      '<ol class="in-steps"><li><b>Войди в аккаунт</b>, чтобы ничего не потерять. '+(ok?'<span class="in-ok">✓ Готово</span>':'<button class="btn accent" id="in-acc">Войти</button>')+'</li>'+
+      '<li>Удержи иконку Qadam на экране «Домой» → <b>«Удалить закладку»</b>.</li>'+
+      '<li>Открой в Safari <b>iiimangaali-beep.github.io/qadam</b> → <b>«Поделиться»</b> → <b>«На экран „Домой“»</b>.</li></ol>'+
+      (ok?'':'<p class="in-warn">Без входа в аккаунт дела, цели и долги удалятся вместе с иконкой.</p>')+
+      '<button class="btn ghost" id="in-copy" style="width:100%">Скопировать ссылку</button>'+
+      '<div class="goal-act" style="margin-top:8px"><button class="btn accent" id="in-done" style="flex:1">Понятно</button><button class="btn ghost" id="in-later">Позже</button></div></div>'}
+  draw();document.body.appendChild(bg);
+  bg.addEventListener("click",function(e){var id=e.target.id;
+    if(id==="in-acc"){bg.remove();openAccount();return}
+    if(id==="in-copy"){try{navigator.clipboard.writeText("https://iiimangaali-beep.github.io/qadam/").then(function(){toast("Ссылка скопирована")})}catch(_){}return}
+    if(id==="in-done"){st.iconV=ICON_V;save();bg.remove();return}
+    if(id==="in-later"||e.target===bg){st.iconLater=today();save();bg.remove()}});
+}
+setTimeout(function(){try{iconNote()}catch(e){}},4500);window.iconNote=iconNote;
 
 /* ---------- account sheet (top-right avatar) ---------- */
 function accHtml(){var I=FB.info();return '<div class="st-g st-acc"><div class="st-gt">☁️ Аккаунт и облако</div>'+(I.user?
