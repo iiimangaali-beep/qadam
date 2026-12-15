@@ -14,6 +14,28 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 </head>
 <body>
+<style>
+#qsplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 70% at 50% 45%,#12203a 0%,#070b16 70%);transition:opacity .35s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+#qsplash.out{opacity:0;pointer-events:none}
+#qsplash .qs-c{position:relative;display:grid;place-items:center;width:96px;height:96px}
+#qsplash .qs-lg{width:96px;height:96px;border-radius:22px;background:linear-gradient(170deg,#2c6fe3,#33b3a3);display:grid;place-items:center;box-shadow:0 6px 24px #2fc6b033}
+#qsplash .qs-lg svg{width:66%;height:66%}
+#qsplash .qs-r{position:absolute;inset:-32px;border-radius:50%;border:5px solid transparent;border-top-color:#3b7be8;border-right-color:#2fc6b0;animation:qsSp 1.3s linear infinite;filter:drop-shadow(0 0 6px #2fc6b088)}
+#qsplash .qs-r2{inset:-52px;border-width:3px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:#2fc6b0aa;border-left-color:#3b7be8aa;animation-duration:2.2s;animation-direction:reverse}
+#qsplash .qs-w{position:absolute;left:0;right:0;bottom:calc(22% + env(safe-area-inset-bottom));text-align:center;color:#dfe8f7;font-weight:800;font-size:14px;letter-spacing:.35em;text-indent:.35em}
+#qsplash .qs-t{position:absolute;left:0;right:0;bottom:calc(12% + env(safe-area-inset-bottom));text-align:center;color:#ffffffa0;font-size:14px;font-weight:500}
+#qsplash .qs-t i{font-style:normal;animation:qsDt 1.4s infinite}#qsplash .qs-t i:nth-child(2){animation-delay:.2s}#qsplash .qs-t i:nth-child(3){animation-delay:.4s}
+@keyframes qsSp{to{transform:rotate(360deg)}}@keyframes qsDt{0%,100%{opacity:.2}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#qsplash *{animation-duration:3s!important}}
+</style>
+<div id="qsplash" role="status" aria-live="polite"><div class="qs-c"><i class="qs-r"></i><i class="qs-r qs-r2"></i><div class="qs-lg"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="62" width="21" height="24" fill="#fff"/><rect x="30" y="46" width="21" height="40" fill="#fff"/><rect x="50" y="30" width="21" height="56" fill="#fff"/><rect x="70" y="12" width="21" height="74" fill="#fff"/></svg></div></div><div class="qs-w">QADAM</div><div class="qs-t"><span id="qs-txt">Приложение загружается</span><i>.</i><i>.</i><i>.</i></div></div>
+<script>
+(function(){window.__qsT0=Date.now();var T={ru:"Приложение загружается",kk:"Қосымша жүктеліп жатыр",en:"Loading Qadam",de:"Qadam wird geladen",ar:"جارٍ تحميل التطبيق"},l="ru";
+try{var st=JSON.parse(localStorage.getItem("moi-den-v1")||"null");if(st&&st.settings&&T[st.settings.lang])l=st.settings.lang}catch(e){}
+var el=document.getElementById("qs-txt");el.textContent=T[l];if(l==="ar")el.parentNode.dir="rtl";
+window.__qsHide=function(){var s=document.getElementById("qsplash");if(!s||s.__h)return;s.__h=1;var wait=Math.max(0,700-(Date.now()-window.__qsT0));setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},400)},wait)};
+setTimeout(window.__qsHide,10000);window.addEventListener("error",function(){setTimeout(window.__qsHide,1500)});})();
+</script>
 <title>Qadam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3331,7 +3353,8 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){quo
 window.__moiDen={parseQuick:parseQuick};
 I18N.start(state.settings.lang||"ru");applyTheme(true);applyTabs();
 render();tick();Cloud.start();
-setTimeout(function(){Tour.start()},900);
+try{window.__qsHide&&window.__qsHide()}catch(e){}
+setTimeout(function(){Tour.start()},1300);
 })();
 </script>
 
