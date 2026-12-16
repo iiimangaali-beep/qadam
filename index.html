@@ -1144,6 +1144,16 @@ nav.tabs button{transition:none!important}
 .in-steps .btn{margin-top:6px;min-height:38px;padding:0 16px}
 .in-ok{color:#2fb37a;font-weight:700;white-space:nowrap}
 .in-warn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,69,44,.12);color:#e8452c;font-size:14px;text-align:start}
+.st-g.fold{padding:0 14px;margin-top:8px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.st-g.fold>.st-gt{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:0;cursor:pointer}
+.st-g.fold>.st-gt .st-stk{width:42px;height:42px;margin:0;vertical-align:0}
+.st-chev{margin-inline-start:auto;color:var(--muted);font-size:22px;transition:transform .2s}
+.st-g.fold.open>.st-gt .st-chev{transform:rotate(90deg)}
+.st-g.fold:not(.open)>:not(.st-gt){display:none!important}
+.st-g.fold.open>.st-gt{border-bottom:1px solid var(--line)}
+.st-h{font-size:18px!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important;font-weight:800;display:flex;align-items:center;gap:8px}
+.st-h .st-stk{width:34px!important;height:34px!important;vertical-align:0!important;margin:0!important}
+.st-qi .st-stk{width:52px!important;height:52px!important}
 </style>
 
 <div class="wrap">
@@ -3177,6 +3187,8 @@ function openSettings(){
   bg.addEventListener("change",function(e){var t=e.target;if(t.dataset.visB){s.hidden=s.hidden||{};if(t.checked)delete s.hidden[t.dataset.visB];else s.hidden[t.dataset.visB]=true;save();render();return}
     if(t.dataset.visT){var to=tilesOn();if(t.checked)to[t.dataset.visT]=1;else delete to[t.dataset.visT];save();render();return}});
   document.body.appendChild(bg);
+  bg.querySelectorAll(".st-g").forEach(function(g){var h=g.querySelector(".st-gt");if(!h)return;g.classList.add("fold");h.setAttribute("role","button");h.tabIndex=0;h.insertAdjacentHTML("beforeend",'<span class="st-chev" aria-hidden="true">›</span>');
+    h.addEventListener("click",function(e){e.stopPropagation();g.classList.toggle("open")});h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();g.classList.toggle("open")}})});
   var bl=bg.querySelector("#bk-load");if(bl)bl.addEventListener("change",function(){var f=bl.files[0];if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(!d||d.app!=="qadam"||!d.data||!d.data[KEY])throw 0;Object.keys(d.data).forEach(function(k){if(k.indexOf(KEY)===0)localStorage.setItem(k,d.data[k])});toast("Данные восстановлены");setTimeout(function(){location.reload()},700)}).catch(function(){toast("Это не файл резервной копии Qadam")})});
   function close(){s.morning=bg.querySelector("#s-morning").value||s.morning;s.evening=bg.querySelector("#s-evening").value||s.evening;s.remind=bg.querySelector("#s-remind").checked;s.autoMove=bg.querySelector("#s-move").checked;var mo=bg.querySelector("#s-motto");if(mo)s.motto=mo.value.trim();save();bg.remove();render()}
 
