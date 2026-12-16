@@ -1309,7 +1309,7 @@ var Cloud=(function(){
     info:function(){return {status:status,email:me&&me.email,name:me&&me.name}}};
 })();
 state=load();
-state.rems=state.rems||[];if(!state.settings.crystalSet){state.settings.crystalSet=1;state.settings.themeDay='crystal';state.settings.themeEve='crystal'}if(!state.settings.qadamSet){state.settings.qadamSet=1;state.settings.greenSet=1;state.settings.themeDay='qadam';state.settings.themeEve='qadam'}if(!state.settings.greenSet){state.settings.greenSet=1;state.settings.themeDay='green';state.settings.themeEve='green'}state.goalsVault=state.goalsVault||{};state.remDone=state.remDone||{};state.remSent=state.remSent||{};state.remSnooze=state.remSnooze||{};
+state.rems=state.rems||[];if(!state.settings.crystalSet){state.settings.crystalSet=1;state.settings.themeDay='crystal';state.settings.themeEve='crystal'}if(!state.settings.qadamSet){state.settings.qadamSet=1;state.settings.greenSet=1;state.settings.themeDay='qadam';state.settings.themeEve='qadam'}if(!state.settings.greenSet){state.settings.greenSet=1;state.settings.themeDay='green';state.settings.themeEve='green'}if(!state.settings.oliveSet){state.settings.oliveSet=1;['themeDay','themeEve'].forEach(function(k){var v=state.settings[k];if(!v||v==='qadam'||v==='green')state.settings[k]='olive'})}state.goalsVault=state.goalsVault||{};state.remDone=state.remDone||{};state.remSent=state.remSent||{};state.remSnooze=state.remSnooze||{};
 
 /* ---------- automatic housekeeping ---------- */
 function ensureRoutines(date){
