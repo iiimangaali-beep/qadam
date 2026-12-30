@@ -3102,8 +3102,7 @@ var I18N=(function(){
   return {start:start,set:set,langs:LANGS,cur:function(){return lang},t:function(s){return lang==="ru"?s:(tr(s)||s)}};
 })();
 var LANG_FACE={kk:["Абай",["Abai_Qunanbaiuly","Abai_Kunanbaiuly"]],ru:["Пушкин",["Alexander_Pushkin"]],en:["Shakespeare",["William_Shakespeare"]],de:["Goethe",["Johann_Wolfgang_von_Goethe"]],ar:["ابن خلدون",["Ibn_Khaldun"]],zh:["孔子",["Confucius"]]};
-function langFaces(cb){var C={};try{C=JSON.parse(localStorage.getItem("qadam-lang-ava")||"{}")}catch(e){}
-  Object.keys(LANG_FACE).forEach(function(k){if(C[k])return;var ts=LANG_FACE[k][1].slice();(function next(){var t=ts.shift();if(!t)return;fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+t).then(function(r){return r.ok?r.json():null}).then(function(j){var u=j&&j.thumbnail&&j.thumbnail.source;if(u&&/^https:\/\/upload\.wikimedia\.org\//.test(u)){C[k]=u;try{localStorage.setItem("qadam-lang-ava",JSON.stringify(C))}catch(e){}cb(k,u)}else next()}).catch(function(){})})()});return C}
+function langFaces(cb){var C={};Object.keys(LANG_FACE).forEach(function(k){C[k]="icons/faces/"+k+".jpg"});return C}
 function openLang(){
   var bg=document.createElement("div");bg.className="sheet-bg";
   function draw(){var c=I18N.cur(),C=langFaces(function(){if(document.body.contains(bg))draw()});
